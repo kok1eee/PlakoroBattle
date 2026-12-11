@@ -6,7 +6,7 @@
 <title>プラコロバトル</title>
 <link rel="icon" href="image/ICON/favicon.png">
 <link rel="apple-touch-icon" href="image/ICON/favicon.png">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="data/plakoro-data.js"></script>
 <style>
   @font-face{
     font-family:'851Gkktt';
@@ -519,13 +519,7 @@ window.addEventListener('orientationchange', layoutStage);
 
 layoutStage();</script>
 
-<script>const SUPABASE_URL = 'https://yyrsscvofuoufkujetgf.supabase.co';
-
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5cnNzY3ZvZnVvdWZrdWpldGdmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQwMzIxMjksImV4cCI6MjA3OTYwODEyOX0.mNPIAGFKhJ65dsSllBprGYk3yZfnJXfYmDcdljW8xA4';
-
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-const TYPE_KANJI = {
+<script>const TYPE_KANJI = {
   "くさ": "草",
   "ほのお": "炎",
   "みず": "水",
@@ -638,34 +632,18 @@ let isLoading = true;
 
 let loadError = null;
 
-async function fetchSupabaseData() {
+async function loadData() {
   isLoading = true;
   loadError = null;
   render();
-  let charaData, wazaData, charaErr, wazaErr;
-  try {
-    ({data: charaData, error: charaErr} = await supabaseClient.from('PLAKORO_CHARA').select('*'));
-    ({data: wazaData, error: wazaErr} = await supabaseClient.from('PLAKORO_WAZA').select('*'));
-  } catch (e) {
-    console.error("通信エラーでデータ取得に失敗しました。", e);
-    isLoading = false;
-    loadError = "通信エラーが発生しました: " + (e && e.message ? e.message : e);
-    render();
-    return;
-  }
-  console.log("取得したキャラデータ:", charaData);
-  console.log("取得したワザデータ:", wazaData);
-  if (charaErr || wazaErr) {
-    console.error("LOADINGに失敗しました。", charaErr, wazaErr);
-    isLoading = false;
-    loadError = charaErr && charaErr.message || wazaErr && wazaErr.message || "データの取得に失敗しました。";
-    render();
-    return;
-  }
+  // マスターデータは data/plakoro-data.js に同梱（外部DBに依存しない）
+  const source = window.PLAKORO_DATA || {};
+  const charaData = source.chara;
+  const wazaData = source.waza;
   if (!charaData || charaData.length === 0 || !wazaData || wazaData.length === 0) {
     console.error("キャラ/ワザデータが0件でした。", charaData, wazaData);
     isLoading = false;
-    loadError = "ポケモンまたはワザのデータが1件も見つかりませんでした。データベースの登録内容をご確認ください。";
+    loadError = "データ（data/plakoro-data.js）が読み込めませんでした。ファイルの配置をご確認ください。";
     render();
     return;
   }
@@ -716,7 +694,7 @@ async function fetchSupabaseData() {
       name: c.name,
       type: c.type,
       weakness: c.weakness_type1 || c.weakness || "",
-      weaknessDamage: parseInt(c.weakness_damage, 10) || 20,
+      weaknessDamage: parseInt(c.weakness_damage1, 10) || 20,
       hp: parseInt(c.HP, 10) || 100,
       imageUrl: c.image_URL || c.image_url || "",
       moves: charaMoves
@@ -832,7 +810,7 @@ function render() {
     const btn = document.createElement("button");
     btn.className = "btn";
     btn.textContent = "もう一度読み込む";
-    btn.onclick = () => fetchSupabaseData();
+    btn.onclick = () => loadData();
     errWrap.appendChild(msg);
     errWrap.appendChild(sub);
     errWrap.appendChild(btn);
@@ -2381,6 +2359,6 @@ function renderWinOverlay() {
   return ov;
 }
 
-fetchSupabaseData();</script>
+loadData();</script>
 </body>
 </html>
