@@ -10,7 +10,7 @@ const player = (o: Partial<Player> = {}): Player => ({
   moveIds: [], locked: false, hp: 100, maxHp: 100, lastMoveId: null, incomingDamageMod: 0, incomingDamageNullify: null,
   diceMod: 0, diceModBadges: [], bannedMoveIds: [], bannedMoveSourceName: "", committedBannedMoveIds: [],
   committedBannedMoveSourceName: "", charaDiceBlocked: false, fixCharaDice: null, lastMoveFailed: false,
-  committedLastMoveId: null, committedLastMoveFailed: false, ...o,
+  committedLastMoveId: null, committedLastMoveFailed: false, energyDice: 3, nextMoveFailFaces: [], ...o,
 });
 const move = (o: Partial<Move> = {}): Move => ({
   id: "m", chara_name: "c", name: "m", type: "ほのお", cost: [], baseDamage: 50, effect: "", effectType: "", effectValue: 0, chara: [], ...o,

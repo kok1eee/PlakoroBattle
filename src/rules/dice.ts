@@ -21,3 +21,8 @@ export function isCharaColorConditionMet(effType: string, owner: Player | null, 
 }
 
 export { lastSucceeded };
+
+/** 相手の効果で「この向きが出たらワザ失敗」を課されているとき、その出目なら失敗。 */
+export function moveFailsOnFace(faces: string[], face: string | null): boolean {
+  return !!face && faces.includes(face);
+}

@@ -10,6 +10,9 @@ export interface RawChara {
   weakness_type2: string | null;
   weakness_damage2: number | null;
   image_URL: string | null;
+  stage?: 1 | 2 | 3;
+  evolves_to?: string | null;
+  energy_dice?: number;
 }
 
 export type RawWaza = {
@@ -58,6 +61,10 @@ export interface Character {
   hp: number;
   imageUrl: string;
   moves: string[];
+  // 進化セット用。未設定なら従来どおり（進化しない・エネコロは 3 個）
+  stage?: 1 | 2 | 3;
+  evolvesTo?: string | null;
+  energyDice?: number;
 }
 
 export interface FixCharaDice {
@@ -93,6 +100,10 @@ export interface Player {
   lastMoveFailed: boolean;
   committedLastMoveId: string | null;
   committedLastMoveFailed: boolean;
+  /** 振れるエネコロの数（進化で増える） */
+  energyDice: number;
+  /** 次の自分のワザで、この向きがキャラコロで出たら失敗する */
+  nextMoveFailFaces: string[];
 }
 
 export type DamageMode = "normal" | "weak" | "up" | "down";

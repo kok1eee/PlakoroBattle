@@ -178,7 +178,9 @@ function newPlayer(name) {
     fixCharaDiceDisplay: undefined,
     lastMoveFailed: false,
     committedLastMoveId: null,
-    committedLastMoveFailed: false
+    committedLastMoveFailed: false,
+    energyDice: 3,
+    nextMoveFailFaces: []
   };
 }
 
@@ -559,6 +561,7 @@ function buildMoveModal(sheet, m) {
     if (m.tempMoves.length !== 4) return;
     const p = state.players[m.playerKey];
     p.character = m.tempChar;
+    p.energyDice = m.tempChar.energyDice ?? 3;
     p.moveIds = m.tempMoves;
     p.locked = true;
     p.hp = m.tempChar.hp;
@@ -721,7 +724,7 @@ function renderDiceOverlay() {
   const opp = state.players[opponentKey(state.turnPlayer)];
   const dmgInfo = computeDisplayDamage(mv, p, opp);
   const isFirstTurn = state.turnCount === 0;
-  const energyCount = Math.max(0, (isFirstTurn ? 2 : 3) + (p.diceMod || 0));
+  const energyCount = Math.max(0, (isFirstTurn ? 2 : (p.energyDice ?? 3)) + (p.diceMod || 0));
   const hasChara = mv.chara && mv.chara.length > 0 && !p.charaDiceBlocked;
   const topRow = document.createElement("div");
   topRow.className = "dr-top-row";
@@ -1437,7 +1440,7 @@ function showTurnCutIn(key) {
   if (!app) return;
   const p = state.players[key];
   const isFirstTurn = state.turnCount === 0;
-  const energyCount = Math.max(0, (isFirstTurn ? 2 : 3) + (p.diceMod || 0));
+  const energyCount = Math.max(0, (isFirstTurn ? 2 : (p.energyDice ?? 3)) + (p.diceMod || 0));
   const hasChara = !p.charaDiceBlocked;
   let diceHtml = "";
   if (hasChara) {

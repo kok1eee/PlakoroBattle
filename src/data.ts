@@ -48,6 +48,9 @@ export function buildCharacters(chara: RawChara[], moves: Record<string, Move>):
     weaknessDamage: c.weakness_damage1 || 20,
     hp: c.HP || 100,
     imageUrl: c.image_URL || "",
+    stage: c.stage,
+    evolvesTo: c.evolves_to ?? null,
+    energyDice: c.energy_dice,
     moves: Object.values(moves).filter((m) => m.chara_name === c.name).map((m) => m.id).sort(byId),
   }));
 }

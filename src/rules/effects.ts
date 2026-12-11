@@ -63,6 +63,11 @@ export function runEffectQueue(host: EffectHost, queue: Effect[], idx: number, c
       next();
     });
   }
+  if ((m = /^SPECIAL_FAIL_ON_OPPONENT_CHARA_(.+)$/.exec(t))) {
+    // 次の相手の番、相手のキャラコロでこの向きが出たら相手のワザは失敗する
+    opp.nextMoveFailFaces = list(m[1]);
+    return next();
+  }
   if ((m = /^FIX_CHARADICE_ENEMY_(.+)$/.exec(t))) {
     opp.fixCharaDice = { value: v, orientations: list(m[1]) };
     badge(opp);
@@ -91,6 +96,8 @@ export function runEffectQueue(host: EffectHost, queue: Effect[], idx: number, c
     case "MOD_CHARADICE_ENEMY": opp.charaDiceBlocked = true; badge(opp); return next();
     case "MOD_DICE-CHARADICE_ENEMY": opp.charaDiceBlocked = true; opp.diceMod += v; badge(opp); return next();
     case "SPECIAL_REPEAT": ctx.repeatValue = v; return next();
+    // 進化はワザ解決の前段（進化サイコロ）で処理済み。ここでは何もしない
+    case "SPECIAL_EVOLUTION": return next();
     case "MOD_DICE_SELF": mover.diceMod += v; badge(mover); return next();
     case "DAMAGE_MULTIPLY": ctx.dmgToOpp *= v; return next();
     case "MOD_DICE_STEAL":
