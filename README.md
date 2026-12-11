@@ -4,7 +4,7 @@
 元リポジトリの更新が止まっていたため、データ更新を続けられる形にして維持しています。
 
 - 元リポジトリ: [beymetchannel/PlakoroBattle](https://github.com/beymetchannel/PlakoroBattle)
-- 公開ページ: https://tazawa-masayoshi.github.io/PlakoroBattle/
+- 公開ページ: https://kok1eee.github.io/PlakoroBattle/
 
 ## 元リポジトリからの変更点
 
