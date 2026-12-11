@@ -125,6 +125,8 @@ export interface EffectCtx {
   dmgToSelf: number;
   repeatValue?: number;
   isMiss?: boolean;
+  /** この番をもう一度行う（進化チャンス！のキャラコロ効果） */
+  extraTurn?: boolean;
 }
 
 export interface Effect {

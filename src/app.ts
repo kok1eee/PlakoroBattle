@@ -17,6 +17,7 @@ const effectHost: EffectHost = {
   charaDiceEnemyManual: (o, v, ctx, cb) => showCharaDiceEnemyManualPrompt(o, v, ctx, cb),
   charaDiceComboEnemy: (n, o, v, ctx, cb) => showCharaDiceComboEnemyPrompt(n, o, v, ctx, cb),
   charaDiceSelect: (o, v, ctx, who, cb) => showCharaDiceSelectPrompt(o, v, ctx, who, cb),
+  eneTypeCount: (t, v, ctx, cb) => showEneCountPrompt(v, ctx, cb),
 };
 function runEffectQueue(queue, idx, ctx, done) {
   runQueue(effectHost, queue, idx, ctx, done);

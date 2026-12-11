@@ -60,6 +60,7 @@ const fakeHost = (n: number): EffectHost => ({
   charaDiceEnemyManual: (_o, _v, _c, cb) => cb(n > 0),
   charaDiceComboEnemy: (_n, _o, _v, _c, cb) => cb(n),
   charaDiceSelect: (o, _v, _c, _w, cb) => cb(o[0]),
+  eneTypeCount: (_t, _v, _c, cb) => cb(2),
 });
 const run = (queue: { type: string; value: number }[], ctx: Partial<EffectCtx> = {}, n = 2) => {
   const c: EffectCtx = { moverKey: "a", mover: player(), oppKey: "b", opp: player(), mv: move(), dmgToOpp: 10, dmgToSelf: 0, ...ctx };
@@ -96,8 +97,8 @@ describe("effects", () => {
 describe("data", () => {
   const { MOVES: M, CHARACTERS: C } = load(rawData);
   it("件数", () => {
-    expect(C).toHaveLength(15);
-    expect(Object.keys(M)).toHaveLength(127);
+    expect(C).toHaveLength(21);
+    expect(Object.keys(M)).toHaveLength(166);
   });
   it("図鑑との照合で直した値を固定する", () => {
     // 2026-12 に plakoro-dex.com と突き合わせて修正した 3 件 + 追加 1 件

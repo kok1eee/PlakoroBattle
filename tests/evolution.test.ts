@@ -118,6 +118,7 @@ const host: EffectHost = {
   charaDiceEnemyManual: (_o, _v, _c, cb) => cb(true),
   charaDiceComboEnemy: (_n, _o, _v, _c, cb) => cb(1),
   charaDiceSelect: (o, _v, _c, _w, cb) => cb(o[0]),
+  eneTypeCount: (_t, _v, _c, cb) => cb(2),
 };
 
 const run = (queue: { type: string; value: number }[], ctx: Partial<EffectCtx> = {}) => {
@@ -146,11 +147,29 @@ describe("進化と妨害の効果", () => {
   });
 });
 
-describe("既存データは進化なしで従来どおり", () => {
-  it("進化先もステージも持たない", async () => {
+describe("実データの進化", () => {
+  it("たね 3 体だけが進化先を持ち、進化先の id が実在する", async () => {
     const { load } = await import("../src/data");
     const raw = (await import("../data/plakoro-data.json")).default;
     const { CHARACTERS } = load(raw as never);
-    expect(CHARACTERS.every((c) => !c.evolvesTo && !c.stage)).toBe(true);
+    const byId = new Map(CHARACTERS.map((c) => [c.id, c]));
+    const withEvolution = CHARACTERS.filter((c) => c.evolvesTo);
+    expect(withEvolution.map((c) => c.id).sort()).toEqual(["STC01-001", "STC01-002", "STC02-001", "STC02-002", "STC03-001", "STC03-002"]);
+    for (const c of withEvolution) expect(byId.has(c.evolvesTo!)).toBe(true);
+  });
+  it("進化セットのカードは HP とエネコロ数が段階的に増える", async () => {
+    const { load } = await import("../src/data");
+    const raw = (await import("../data/plakoro-data.json")).default;
+    const byId = new Map(load(raw as never).CHARACTERS.map((c) => [c.id, c]));
+    expect([1, 2, 3].map((i) => byId.get(`STC01-00${i}`)!.hp)).toEqual([120, 150, 180]);
+    expect([1, 2, 3].map((i) => byId.get(`STC01-00${i}`)!.energyDice)).toEqual([3, 4, 5]);
+  });
+  it("進化チャンス！はエネコロを使わず SPECIAL_EVOLUTION を持つ", async () => {
+    const { load } = await import("../src/data");
+    const raw = (await import("../data/plakoro-data.json")).default;
+    const moves = Object.values(load(raw as never).MOVES);
+    const evo = moves.filter((m) => m.effectType === "SPECIAL_EVOLUTION");
+    expect(evo).toHaveLength(6);
+    for (const m of evo) expect(m.cost).toEqual([]);
   });
 });

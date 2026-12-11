@@ -218,7 +218,7 @@ const RULES: Rule[] = [
     re: /^次の相手の番相手のエネコロをN個少なくする次の自分の番自分のエネコロをN個多くする$/,
     to: ([n]) => ({ type: "MOD_DICE_STEAL", value: n }),
   },
-  { re: /^次の相手の番相手のエネコロをN個少なくする$/, to: ([n]) => ({ type: "MOD_DICE_ENEMY", value: -n }) },
+  { re: /^次の相手の番相手の(振る)?エネコロをN個少なくする$/, to: ([n]) => ({ type: "MOD_DICE_ENEMY", value: -n }) },
   { re: /^次の自分の番自分のエネコロをN個多くする$/, to: ([n]) => ({ type: "MOD_DICE_SELF", value: n }) },
   { re: /^次の自分の番自分の(振る)?エネコロをN個少なくする$/, to: ([n]) => ({ type: "MOD_DICE_SELF", value: -n }) },
   { re: /^このワザで与えるダメージはN倍になる$/, to: ([n]) => ({ type: "DAMAGE_MULTIPLY", value: n }) },
@@ -246,6 +246,13 @@ const RULES: Rule[] = [
     to: ([n], text, ctx) => {
       const id = ctx.resolveWazaId?.(text.match(/「(.+?)」/)?.[1] ?? "");
       return id ? { type: `DAMAGE_SELF_DICE_SUCCESS_SELF_${id}`, value: -n } : null;
+    },
+  },
+  {
+    re: /^次の相手の番相手が使うワザのキャラコロで.+が出たならそのワザは失敗する$/,
+    to: (_n, text) => {
+      const o = orientationsIn(text);
+      return o ? { type: `SPECIAL_FAIL_ON_OPPONENT_CHARA_${o.join(",")}`, value: 0 } : null;
     },
   },
   {
@@ -297,6 +304,22 @@ const RULES: Rule[] = [
     re: /^このワザでキャラコロが成功するたびNダメージ追加$/,
     to: ([n], _t, ctx) =>
       ctx.charaSpinCount ? { type: `DAMAGE_EXTRA_${ctx.charaSpinCount}CHARADICE`, value: n } : null,
+  },
+  {
+    re: /^このワザは進化サイコロとキャラコロを同時に振り進が出たら進化/,
+    to: (nums) => ({ type: "SPECIAL_EVOLUTION", value: nums[nums.length - 1] }),
+  },
+  {
+    re: /^もうN回自分の番を行う(進化サイコロが失敗でも行う)?$/,
+    to: () => ({ type: "SPECIAL_EXTRA_TURN", value: 1 }),
+  },
+  {
+    re: /^エネコロで出た(草|くさ)エネルギーの数N個につきこのポケモンのHPをN回復する$/,
+    to: (nums) => ({ type: "DAMAGE_SELF_BY_ENE_くさ", value: -nums[nums.length - 1] }),
+  },
+  {
+    re: /^次の相手の番このポケモンが受けるダメージをこのワザのエネコロで出た(水|みず)エネルギーの数N個につき-Nする$/,
+    to: (nums) => ({ type: "MOD_REDUCE_TAKEN_BY_ENE_みず", value: -nums[nums.length - 1] }),
   },
   {
     re: /^このワザはキャラコロを合計N回振る$/,

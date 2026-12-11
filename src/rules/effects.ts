@@ -10,6 +10,8 @@ export interface EffectHost {
   charaDiceEnemyManual(orientations: string[], value: number, ctx: EffectCtx, cb: (success: boolean) => void): void;
   charaDiceComboEnemy(n: number, orientations: string[], value: number, ctx: EffectCtx, cb: (n: number) => void): void;
   charaDiceSelect(orientations: string[], value: number, ctx: EffectCtx, who: "self" | "enemy", cb: (o: string) => void): void;
+  /** そのタイプのエネルギーがいくつ出たか（エネコロの結果を聞く） */
+  eneTypeCount(type: string, value: number, ctx: EffectCtx, cb: (count: number) => void): void;
 }
 
 const list = (s: string) => s.split(",").map((x) => x.trim()).filter((x) => x !== "");
@@ -63,6 +65,14 @@ export function runEffectQueue(host: EffectHost, queue: Effect[], idx: number, c
       next();
     });
   }
+  if ((m = /^(DAMAGE_SELF_BY_ENE|MOD_REDUCE_TAKEN_BY_ENE)_(.+)$/.exec(t))) {
+    const kind = m[1];
+    return host.eneTypeCount(m[2], v, ctx, (count) => {
+      if (kind === "DAMAGE_SELF_BY_ENE") ctx.dmgToSelf += count * v;
+      else mover.incomingDamageMod += count * v;
+      next();
+    });
+  }
   if ((m = /^SPECIAL_FAIL_ON_OPPONENT_CHARA_(.+)$/.exec(t))) {
     // 次の相手の番、相手のキャラコロでこの向きが出たら相手のワザは失敗する
     opp.nextMoveFailFaces = list(m[1]);
@@ -96,6 +106,7 @@ export function runEffectQueue(host: EffectHost, queue: Effect[], idx: number, c
     case "MOD_CHARADICE_ENEMY": opp.charaDiceBlocked = true; badge(opp); return next();
     case "MOD_DICE-CHARADICE_ENEMY": opp.charaDiceBlocked = true; opp.diceMod += v; badge(opp); return next();
     case "SPECIAL_REPEAT": ctx.repeatValue = v; return next();
+    case "SPECIAL_EXTRA_TURN": ctx.extraTurn = true; return next();
     // 進化はワザ解決の前段（進化サイコロ）で処理済み。ここでは何もしない
     case "SPECIAL_EVOLUTION": return next();
     case "MOD_DICE_SELF": mover.diceMod += v; badge(mover); return next();
