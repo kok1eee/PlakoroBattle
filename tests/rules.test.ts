@@ -97,7 +97,15 @@ describe("data", () => {
   const { MOVES: M, CHARACTERS: C } = load(rawData);
   it("件数", () => {
     expect(C).toHaveLength(15);
-    expect(Object.keys(M)).toHaveLength(126);
+    expect(Object.keys(M)).toHaveLength(127);
+  });
+  it("図鑑との照合で直した値を固定する", () => {
+    // 2026-12 に plakoro-dex.com と突き合わせて修正した 3 件 + 追加 1 件
+    expect(M["EBW01-053"].baseDamage).toBe(0);
+    expect(M["STW05-007"].chara[0]).toMatchObject({ type: "DAMAGE_EXTRA", value: 10 });
+    expect(M["EBW01-057"].chara[0]).toMatchObject({ type: "DAMAGE_EXTRA_CHARADICE_ENEMY_下,逆,右,左", orientations: ["下", "逆", "右", "左"] });
+    expect(M["PRW01-5-08"]).toMatchObject({ chara_name: "イーブイ", name: "ねころぶ", type: "無色", baseDamage: 0, cost: ["無色", "無色"] });
+    expect(M["PRW01-5-08"].chara[0]).toMatchObject({ type: "DAMAGE_SELF", value: -20 });
   });
   it("全ワザに持ち主キャラがいる", () => {
     const names = new Set(C.map((c) => c.name));
