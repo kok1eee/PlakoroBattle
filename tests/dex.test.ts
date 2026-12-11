@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { inferEffect, parseCharacterCard, parseMoveCard, parseProduct } from "../scripts/dex/parse";
+import { collectIssues, diffMoves, guessEffects, moveKey } from "../scripts/dex/diff";
 
 const hero = (type: string, name: string, cost: string, damage: number, usable: string) => `
 <section class="detail-hero" data-astro-cid="x"><div>
@@ -108,5 +109,54 @@ describe("inferEffect", () => {
         selfOrientations: ["立", "上", "右", "左"],
       }),
     ).toEqual({ type: "FIX_CHARADICE_SELECT_SELF_立,上,右,左", value: 1 });
+  });
+});
+
+describe("未判定の出力（黙って落とさない）", () => {
+  const card = parseMoveCard(movePage, "thunderbolt-starter-pikachu-04");
+
+  it("未知の効果文は必ず issue になる", () => {
+    const weird = { ...card, charaEffects: [{ text: "このポケモンはとてもつよい。", orientations: ["立"] as ("立" | "上" | "下" | "右" | "左" | "逆")[], unmappedOrientations: [] }] };
+    const { guesses, issues } = guessEffects(weird, new Map());
+    expect(guesses[0].type).toBeNull();
+    expect(issues).toEqual([{ where: card.slug, text: "このポケモンはとてもつよい。", reason: "キャラコロ効果の未対応文" }]);
+  });
+  it("使い方が分からないカードは issue になる", () => {
+    expect(collectIssues({ ...card, usableBy: null }, new Map())).toEqual([
+      { where: card.slug, text: card.name, reason: "使用可能が不明" },
+    ]);
+  });
+  it("未知の向き・未知のタイプも issue になる", () => {
+    const issues = collectIssues({ ...card, unmappedTypes: ["ドラゴン"], charaEffects: [{ text: "x", orientations: [], unmappedOrientations: ["よこ"] }] }, new Map());
+    expect(issues.map((i) => i.reason)).toEqual(["未知のタイプ", "未知の向き"]);
+  });
+});
+
+describe("図鑑と既存データの突き合わせ", () => {
+  const existing = {
+    chara_name: "ピカチュウ",
+    name: "10まんボルト",
+    type: "かみなり",
+    baseDamage: 30,
+    cost: ["かみなり", "かみなり", "かみなり"],
+  };
+
+  it("一致するカードは差分に出ない（順序が違っても同じ扱い）", () => {
+    const card = parseMoveCard(movePage, "thunderbolt-starter-pikachu-04");
+    expect(moveKey(existing)).toBe(moveKey({ ...existing, cost: [...existing.cost].reverse() }));
+    expect(diffMoves([card], [existing])).toEqual([]);
+  });
+  it("値が違うカードは差分に出る", () => {
+    const card = parseMoveCard(movePage, "thunderbolt-starter-pikachu-04");
+    expect(diffMoves([card], [{ ...existing, baseDamage: 0 }])).toHaveLength(1);
+  });
+  it("実データで図鑑の全カードがデータに入っている（回帰）", async () => {
+    const { load } = await import("../src/data");
+    const raw = (await import("../data/plakoro-data.json")).default;
+    const draft = (await import("../draft/dex-draft.json")).default as unknown as { moveCards: ReturnType<typeof parseMoveCard>[]; products: unknown[]; characterCards: unknown[]; unmatched: unknown[] };
+    const moves = Object.values(load(raw as never).MOVES);
+    expect(draft.moveCards).toHaveLength(127);
+    expect(draft.unmatched).toEqual([]);
+    expect(diffMoves(draft.moveCards, moves)).toEqual([]);
   });
 });

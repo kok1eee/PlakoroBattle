@@ -5,13 +5,8 @@
 import { mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import {
-  inferEffect,
-  parseCharacterCard,
-  parseMoveCard,
-  parseProduct,
-  type DexMoveCard,
-} from "./dex/parse";
+import { parseCharacterCard, parseMoveCard, parseProduct, type DexMoveCard } from "./dex/parse";
+import { collectIssues, diffMoves, guessEffects } from "./dex/diff";
 import { load } from "../src/data";
 import existing from "../data/plakoro-data.json";
 
@@ -83,30 +78,10 @@ async function main() {
     const html = await fetchOrNull(url);
     if (!html) continue;
     const card = parseMoveCard(html, slug);
-    if (!card.usableBy) draft.unmatched.push({ where: slug, text: card.name, reason: "使用可能が不明" });
-    for (const t of card.unmappedTypes) draft.unmatched.push({ where: slug, text: t, reason: "未知のタイプ" });
-    for (const ce of card.charaEffects) {
-      for (const o of ce.unmappedOrientations) draft.unmatched.push({ where: slug, text: o, reason: "未知の向き" });
-    }
-    const ctx = {
-      damage: card.damage,
-      charaSpinCount: card.charaSpinCount ?? undefined,
-      selfOrientations: card.charaEffects[0]?.orientations,
-      resolveWazaId: (name: string) => {
-        const hit = idByName.get(`${card.usableBy}|${name}`);
-        return hit ?? null;
-      },
-    };
-    const effectGuess = card.charaEffects.map((ce) => {
-      const g = inferEffect(ce.text, ctx);
-      if (!g) draft.unmatched.push({ where: slug, text: ce.text, reason: "キャラコロ効果の未対応文" });
-      return { text: ce.text, type: g?.type ?? null, value: g?.value ?? null };
-    });
-    for (const text of card.effectTexts) {
-      const g = inferEffect(text, ctx);
-      if (!g) draft.unmatched.push({ where: slug, text, reason: "ワザ効果の未対応文" });
-    }
-    draft.moveCards.push({ ...card, effectGuess });
+    draft.unmatched.push(...collectIssues(card, idByName));
+    const { guesses, issues } = guessEffects(card, idByName);
+    draft.unmatched.push(...issues);
+    draft.moveCards.push({ ...card, effectGuess: guesses });
   }
 
   for (const url of productUrls) {
@@ -127,13 +102,8 @@ async function main() {
   await Bun.write(join(OUT, "dex-draft.json"), JSON.stringify(draft, null, 1) + "\n");
 
   // 既存データとの突き合わせ（正規化はアプリ本体と同じ load() を通す）
-  const key = (name: string, move: string, type: string, dmg: number, cost: string[]) =>
-    [name, move, type, dmg, [...cost].sort().join(",")].join("|");
   const existingMoves = Object.values(load(existing as never).MOVES);
-  const have = new Set(existingMoves.map((m) => key(m.chara_name, m.name, m.type, m.baseDamage, m.cost)));
-  const missing = draft.moveCards.filter(
-    (c) => c.usableBy && !have.has(key(c.usableBy, c.name, c.type ?? "", c.damage, c.cost)),
-  );
+  const missing = diffMoves(draft.moveCards, existingMoves);
 
   console.log(`moveCards=${draft.moveCards.length} products=${draft.products.length} characterCards=${draft.characterCards.length}`);
   console.log(`existing=${existing.waza.length} 図鑑にあって既存に無い候補=${missing.length} 未判定=${draft.unmatched.length}`);

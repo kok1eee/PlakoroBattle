@@ -1,0 +1,5128 @@
+{
+ "generatedAt": "2026-12-11",
+ "source": "https://plakoro-dex.com (robots.txt 準拠。/api/ は使用しない)",
+ "moveCards": [
+  {
+   "slug": "thunderbolt-starter-pikachu-04",
+   "name": "10まんボルト",
+   "type": "かみなり",
+   "damage": 30,
+   "cost": [
+    "かみなり",
+    "かみなり",
+    "かみなり"
+   ],
+   "usableBy": "ピカチュウ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "30ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "次の自分の番、自分のエネコロを2個少なくする。",
+     "orientations": [
+      "逆",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-pikachu-04",
+    "plakoro-experience-move-card-pack-vol-0-1",
+    "plakoro-experience-move-card-pack-vol-1-1"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "30ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 30
+    },
+    {
+     "text": "次の自分の番、自分のエネコロを2個少なくする。",
+     "type": "MOD_DICE_SELF",
+     "value": -2
+    }
+   ]
+  },
+  {
+   "slug": "charm-starter-eevee-05",
+   "name": "あまえる",
+   "type": "ちょう",
+   "damage": 20,
+   "cost": [
+    "ちょう"
+   ],
+   "usableBy": "イーブイ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、相手のエネコロを2個少なくする。",
+     "orientations": [
+      "立",
+      "上",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-eevee-05",
+    "plakoro-experience-move-card-pack-vol-1-2",
+    "plakoro-experience-move-card-pack-vol-0-2"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、相手のエネコロを2個少なくする。",
+     "type": "MOD_DICE_ENEMY",
+     "value": -2
+    }
+   ]
+  },
+  {
+   "slug": "frozen-blade-exploration-01-articuno-a",
+   "name": "いてつくやいば",
+   "type": "みず",
+   "damage": 30,
+   "cost": [
+    "みず",
+    "みず",
+    "みず"
+   ],
+   "usableBy": "フリーザー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、相手はキャラコロを振れない。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、相手はキャラコロを振れない。",
+     "type": "MOD_CHARADICE_ENEMY",
+     "value": -1
+    }
+   ]
+  },
+  {
+   "slug": "harassment-venom-exploration-01-grimer-b",
+   "name": "いやがらせベノム",
+   "type": "あく",
+   "damage": 20,
+   "cost": [
+    "あく",
+    "あく",
+    "あく",
+    "あく"
+   ],
+   "usableBy": "ベトベター",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "前の相手の番、相手のワザのエネコロが失敗していたなら、50ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "前の相手の番、相手のワザのエネコロが失敗していたなら、50ダメージ追加。",
+     "type": "DAMAGE_EXTRA_DICE_MISS_ENEMY",
+     "value": 50
+    }
+   ]
+  },
+  {
+   "slug": "rock-throw-exploration-01-onix-a",
+   "name": "いわおとし",
+   "type": "かくとう",
+   "damage": 20,
+   "cost": [
+    "かくとう",
+    "かくとう",
+    "かくとう"
+   ],
+   "usableBy": "イワーク",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "30ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "30ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "rock-slide-exploration-01-onix-b",
+   "name": "いわなだれ",
+   "type": "かくとう",
+   "damage": 20,
+   "cost": [
+    "かくとう",
+    "かくとう"
+   ],
+   "usableBy": "イワーク",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "flamethrower-exploration-01-moltres-a",
+   "name": "かえんほうしゃ",
+   "type": "ほのお",
+   "damage": 40,
+   "cost": [
+    "ほのお",
+    "ほのお",
+    "ほのお",
+    "ほのお"
+   ],
+   "usableBy": "ファイヤー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "40ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "次の自分の番、自分のエネコロを2個少なくする。",
+     "orientations": [
+      "逆",
+      "下",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "40ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 40
+    },
+    {
+     "text": "次の自分の番、自分のエネコロを2個少なくする。",
+     "type": "MOD_DICE_SELF",
+     "value": -2
+    }
+   ]
+  },
+  {
+   "slug": "flamethrower-starter-charmander-02",
+   "name": "かえんほうしゃ",
+   "type": "ほのお",
+   "damage": 40,
+   "cost": [
+    "ほのお",
+    "ほのお",
+    "ほのお"
+   ],
+   "usableBy": "ヒトカゲ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "次の自分の番、自分のエネコロを1個少なくする。",
+     "orientations": [
+      "逆",
+      "下",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-charmander-02",
+    "plakoro-promo-move-card-pack-2026-vol-1-02"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    },
+    {
+     "text": "次の自分の番、自分のエネコロを1個少なくする。",
+     "type": "MOD_DICE_SELF",
+     "value": -1
+    }
+   ]
+  },
+  {
+   "slug": "kageshibari-starter-gengar-07",
+   "name": "かげしばり",
+   "type": "あく",
+   "damage": 30,
+   "cost": [
+    "あく",
+    "あく",
+    "あく"
+   ],
+   "usableBy": "ゲンガー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、相手はキャラコロを振れない。",
+     "orientations": [
+      "立",
+      "上",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-gengar-07"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、相手はキャラコロを振れない。",
+     "type": "MOD_CHARADICE_ENEMY",
+     "value": -1
+    }
+   ]
+  },
+  {
+   "slug": "bite-starter-pikachu-04",
+   "name": "かじる",
+   "type": "かみなり",
+   "damage": 10,
+   "cost": [
+    "かみなり"
+   ],
+   "usableBy": "ピカチュウ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "30ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-pikachu-04",
+    "plakoro-experience-move-card-pack-vol-0-1",
+    "plakoro-experience-move-card-pack-vol-1-1"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "30ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "bite-eevee-starter-eevee-05",
+   "name": "かみつく",
+   "type": "あく",
+   "damage": 10,
+   "cost": [
+    "あく",
+    "無色",
+    "無色"
+   ],
+   "usableBy": "イーブイ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "10ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-eevee-05",
+    "plakoro-experience-move-card-pack-vol-1-2",
+    "plakoro-experience-move-card-pack-vol-0-2"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "10ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 10
+    }
+   ]
+  },
+  {
+   "slug": "thunder-starter-pikachu-04",
+   "name": "かみなり",
+   "type": "かみなり",
+   "damage": 20,
+   "cost": [
+    "かみなり",
+    "かみなり",
+    "かみなり"
+   ],
+   "usableBy": "ピカチュウ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "60ダメージ追加。",
+     "orientations": [
+      "立"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-pikachu-04",
+    "plakoro-experience-move-card-pack-vol-0-1",
+    "plakoro-experience-move-card-pack-vol-1-1"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "60ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 60
+    }
+   ]
+  },
+  {
+   "slug": "thunder-punch-starter-charmander-02",
+   "name": "かみなりパンチ",
+   "type": "かみなり",
+   "damage": 10,
+   "cost": [
+    "かみなり",
+    "無色",
+    "無色"
+   ],
+   "usableBy": "ヒトカゲ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-charmander-02",
+    "plakoro-promo-move-card-pack-2026-vol-1-02"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "withdraw-starter-squirtle-03",
+   "name": "からにこもる",
+   "type": "みず",
+   "damage": 0,
+   "cost": [
+    "みず"
+   ],
+   "usableBy": "ゼニガメ",
+   "effectTexts": [
+    "次の相手の番、このポケモンが受けるダメージを-20する。"
+   ],
+   "charaEffects": [
+    {
+     "text": "このポケモンのHPを30回復する。",
+     "orientations": [
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-squirtle-03",
+    "plakoro-promo-move-card-pack-2026-vol-1-03"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "このポケモンのHPを30回復する。",
+     "type": "DAMAGE_SELF",
+     "value": -30
+    }
+   ]
+  },
+  {
+   "slug": "brick-break-exploration-01-pinsir-a",
+   "name": "かわらわり",
+   "type": "かくとう",
+   "damage": 20,
+   "cost": [
+    "かくとう"
+   ],
+   "usableBy": "カイロス",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "rock-tackle-exploration-01-onix-a",
+   "name": "がんせきタックル",
+   "type": "かくとう",
+   "damage": 10,
+   "cost": [
+    "かくとう",
+    "かくとう"
+   ],
+   "usableBy": "イワーク",
+   "effectTexts": [
+    "次の相手の番、このポケモンが受けるダメージを-10する。"
+   ],
+   "charaEffects": [
+    {
+     "text": "受けるダメージをさらに-20する。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "受けるダメージをさらに-20する。",
+     "type": "MOD_REDUCE_TAKEN",
+     "value": -20
+    }
+   ]
+  },
+  {
+   "slug": "rock-barrier-exploration-01-onix-b",
+   "name": "がんせきバリア",
+   "type": "かくとう",
+   "damage": 40,
+   "cost": [
+    "かくとう",
+    "かくとう",
+    "かくとう",
+    "かくとう"
+   ],
+   "usableBy": "イワーク",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、このポケモンが受けるダメージを-50する。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、このポケモンが受けるダメージを-50する。",
+     "type": "MOD_REDUCE_TAKEN",
+     "value": -50
+    }
+   ]
+  },
+  {
+   "slug": "rage-swing-exploration-01-pinsir-b",
+   "name": "ぎゃくじょうスイング",
+   "type": "くさ",
+   "damage": 10,
+   "cost": [
+    "くさ",
+    "くさ",
+    "くさ"
+   ],
+   "usableBy": "カイロス",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "前の自分の番、自分のワザのエネコロが失敗していたなら、40ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "前の自分の番、自分のワザのエネコロが失敗していたなら、40ダメージ追加。",
+     "type": "DAMAGE_EXTRA_DICE_MISS_SELF",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "slug": "grass-knot-starter-bulbasaur-01",
+   "name": "くさむすび",
+   "type": "くさ",
+   "damage": 30,
+   "cost": [
+    "くさ",
+    "くさ",
+    "くさ"
+   ],
+   "usableBy": "フシギダネ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "相手のワザを1つ選ぶ。次の相手の番、そのワザは使えない。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-bulbasaur-01",
+    "plakoro-promo-move-card-pack-2026-vol-1-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "相手のワザを1つ選ぶ。次の相手の番、そのワザは使えない。",
+     "type": "SPECIAL_BIND_WAZA",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "slug": "shisoku-enzan-starter-metagross-08",
+   "name": "しそくえんざん",
+   "type": "はがね",
+   "damage": 20,
+   "cost": [
+    "はがね",
+    "はがね"
+   ],
+   "usableBy": "メタグロス",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の自分の番、自分が振るキャラコロの向きを、このワザで出たキャラコロの向きにする。",
+     "orientations": [
+      "立",
+      "上",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-metagross-08"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の自分の番、自分が振るキャラコロの向きを、このワザで出たキャラコロの向きにする。",
+     "type": "FIX_CHARADICE_SELECT_SELF_立,上,右,左",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "slug": "tail-whip-starter-eevee-05",
+   "name": "しっぽではたく",
+   "type": "無色",
+   "damage": 10,
+   "cost": [
+    "ひこう"
+   ],
+   "usableBy": "イーブイ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "10ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-eevee-05",
+    "plakoro-experience-move-card-pack-vol-1-2",
+    "plakoro-experience-move-card-pack-vol-0-2"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "10ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 10
+    }
+   ]
+  },
+  {
+   "slug": "focus-exploration-01-pinsir-a",
+   "name": "しゅうちゅう",
+   "type": "くさ",
+   "damage": 0,
+   "cost": [
+    "くさ"
+   ],
+   "usableBy": "カイロス",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の自分の番、自分のエネコロを2個多くする。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の自分の番、自分のエネコロを2個多くする。",
+     "type": "MOD_DICE_SELF",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "slug": "submission-exploration-01-pinsir-b",
+   "name": "じごくぐるま",
+   "type": "かくとう",
+   "damage": 30,
+   "cost": [
+    "かくとう",
+    "無色",
+    "無色",
+    "無色"
+   ],
+   "usableBy": "カイロス",
+   "effectTexts": [
+    "このポケモンにも20ダメージ。"
+   ],
+   "charaEffects": [
+    {
+     "text": "30ダメージ追加。",
+     "orientations": [
+      "立",
+      "逆",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "30ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "sheer-cold-exploration-01-articuno-b",
+   "name": "ぜったいれいど",
+   "type": "みず",
+   "damage": 40,
+   "cost": [
+    "みず",
+    "みず",
+    "みず",
+    "みず"
+   ],
+   "usableBy": "フリーザー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、相手のエネコロを2個少なくする。さらにキャラコロを振れない。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、相手のエネコロを2個少なくする。さらにキャラコロを振れない。",
+     "type": "MOD_DICE-CHARADICE_ENEMY",
+     "value": -2
+    }
+   ]
+  },
+  {
+   "slug": "full-power-dash-starter-eevee-05",
+   "name": "ぜんりょくダッシュ",
+   "type": "無色",
+   "damage": 40,
+   "cost": [
+    "無色",
+    "無色",
+    "無色",
+    "無色",
+    "無色"
+   ],
+   "usableBy": "イーブイ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "40ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-eevee-05",
+    "plakoro-experience-move-card-pack-vol-1-2",
+    "plakoro-experience-move-card-pack-vol-0-2"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "40ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "slug": "fly-exploration-01-articuno-b",
+   "name": "そらをとぶ",
+   "type": "ひこう",
+   "damage": 30,
+   "cost": [
+    "ひこう",
+    "無色",
+    "無色"
+   ],
+   "usableBy": "フリーザー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、このポケモンはワザのダメージを受けない。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "このワザは失敗する。",
+     "orientations": [
+      "逆",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、このポケモンはワザのダメージを受けない。",
+     "type": "MOD_NULLIFY_TAKEN",
+     "value": 0
+    },
+    {
+     "text": "このワザは失敗する。",
+     "type": "DAMAGE_EXTRA",
+     "value": -30
+    }
+   ]
+  },
+  {
+   "slug": "fly-exploration-01-moltres-b",
+   "name": "そらをとぶ",
+   "type": "ひこう",
+   "damage": 30,
+   "cost": [
+    "ひこう",
+    "無色",
+    "無色"
+   ],
+   "usableBy": "ファイヤー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、このポケモンはワザのダメージを受けない。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "このワザは失敗する。",
+     "orientations": [
+      "逆",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、このポケモンはワザのダメージを受けない。",
+     "type": "MOD_NULLIFY_TAKEN",
+     "value": 0
+    },
+    {
+     "text": "このワザは失敗する。",
+     "type": "DAMAGE_EXTRA",
+     "value": -30
+    }
+   ]
+  },
+  {
+   "slug": "fly-exploration-01-zapdos-b",
+   "name": "そらをとぶ",
+   "type": "ひこう",
+   "damage": 30,
+   "cost": [
+    "ひこう",
+    "無色",
+    "無色"
+   ],
+   "usableBy": "サンダー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、このポケモンはワザのダメージを受けない。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "このワザは失敗する。",
+     "orientations": [
+      "逆",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、このポケモンはワザのダメージを受けない。",
+     "type": "MOD_NULLIFY_TAKEN",
+     "value": 0
+    },
+    {
+     "text": "このワザは失敗する。",
+     "type": "DAMAGE_EXTRA",
+     "value": -30
+    }
+   ]
+  },
+  {
+   "slug": "tackle-starter-eevee-05",
+   "name": "たいあたり",
+   "type": "無色",
+   "damage": 10,
+   "cost": [
+    "ひこう",
+    "ひこう"
+   ],
+   "usableBy": "イーブイ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-eevee-05",
+    "plakoro-experience-move-card-pack-vol-1-2",
+    "plakoro-experience-move-card-pack-vol-0-2"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "endure-exploration-01-pinsir-a",
+   "name": "たえる",
+   "type": "くさ",
+   "damage": 0,
+   "cost": [
+    "くさ",
+    "くさ"
+   ],
+   "usableBy": "カイロス",
+   "effectTexts": [
+    "次の相手の番、このポケモンが受けるダメージを-20する。"
+   ],
+   "charaEffects": [
+    {
+     "text": "受けるダメージをさらに-20する。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "受けるダメージをさらに-20する。",
+     "type": "MOD_REDUCE_TAKEN",
+     "value": -20
+    }
+   ]
+  },
+  {
+   "slug": "explosion-starter-metagross-08",
+   "name": "だいばくはつ",
+   "type": "無色",
+   "damage": 100,
+   "cost": [
+    "無色",
+    "無色",
+    "無色",
+    "無色",
+    "無色"
+   ],
+   "usableBy": "メタグロス",
+   "effectTexts": [
+    "このポケモンにも120ダメージ。"
+   ],
+   "charaEffects": [
+    {
+     "text": "このワザの自分へのダメージをなくす。",
+     "orientations": [
+      "立"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-metagross-08"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "このワザの自分へのダメージをなくす。",
+     "type": "DAMAGE_SELF",
+     "value": -120
+    }
+   ]
+  },
+  {
+   "slug": "horn-attack-exploration-01-pinsir-a",
+   "name": "つのでたたく",
+   "type": "くさ",
+   "damage": 20,
+   "cost": [
+    "くさ",
+    "くさ",
+    "くさ"
+   ],
+   "usableBy": "カイロス",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "30ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "30ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "aerial-ace-exploration-01-zapdos-a",
+   "name": "つばめがえし",
+   "type": "ひこう",
+   "damage": 20,
+   "cost": [
+    "ひこう"
+   ],
+   "usableBy": "サンダー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "vine-whip-starter-bulbasaur-01",
+   "name": "つるのムチ",
+   "type": "くさ",
+   "damage": 10,
+   "cost": [
+    "くさ"
+   ],
+   "usableBy": "フシギダネ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-bulbasaur-01",
+    "plakoro-promo-move-card-pack-2026-vol-1-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "thunder-shock-exploration-01-zapdos-a",
+   "name": "でんきショック",
+   "type": "かみなり",
+   "damage": 10,
+   "cost": [
+    "かみなり"
+   ],
+   "usableBy": "サンダー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "10ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "10ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 10
+    }
+   ]
+  },
+  {
+   "slug": "thunder-shock-starter-pikachu-04",
+   "name": "でんきショック",
+   "type": "かみなり",
+   "damage": 10,
+   "cost": [
+    "かみなり",
+    "かみなり"
+   ],
+   "usableBy": "ピカチュウ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "逆",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-pikachu-04",
+    "plakoro-experience-move-card-pack-vol-0-1",
+    "plakoro-experience-move-card-pack-vol-1-1"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "electromagnetic-flash-exploration-01-zapdos-a",
+   "name": "でんじフラッシュ",
+   "type": "かみなり",
+   "damage": 20,
+   "cost": [
+    "かみなり",
+    "かみなり"
+   ],
+   "usableBy": "サンダー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "30ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "30ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "take-down-starter-eevee-05",
+   "name": "とっしん",
+   "type": "無色",
+   "damage": 30,
+   "cost": [
+    "ひこう",
+    "ひこう"
+   ],
+   "usableBy": "イーブイ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "このポケモンにも20ダメージ追加。",
+     "orientations": [
+      "逆",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-eevee-05",
+    "plakoro-experience-move-card-pack-vol-1-2",
+    "plakoro-experience-move-card-pack-vol-0-2"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    },
+    {
+     "text": "このポケモンにも20ダメージ追加。",
+     "type": "DAMAGE_SELF",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "assault-exploration-01-pinsir-b",
+   "name": "とつげき",
+   "type": "くさ",
+   "damage": 30,
+   "cost": [
+    "くさ",
+    "くさ",
+    "くさ"
+   ],
+   "usableBy": "カイロス",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "このポケモンにも20ダメージ。",
+     "orientations": [
+      "逆",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    },
+    {
+     "text": "このポケモンにも20ダメージ。",
+     "type": "DAMAGE_SELF",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "totsugeki-starter-bulbasaur-01",
+   "name": "とつげき",
+   "type": "くさ",
+   "damage": 30,
+   "cost": [
+    "くさ",
+    "くさ",
+    "くさ"
+   ],
+   "usableBy": "フシギダネ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "40ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "このポケモンにも30ダメージ。",
+     "orientations": [
+      "逆",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-bulbasaur-01",
+    "plakoro-promo-move-card-pack-2026-vol-1-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "40ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 40
+    },
+    {
+     "text": "このポケモンにも30ダメージ。",
+     "type": "DAMAGE_SELF",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "toxic-heal-exploration-01-grimer-a",
+   "name": "どくどくヒール",
+   "type": "あく",
+   "damage": 0,
+   "cost": [
+    "あく",
+    "あく",
+    "あく"
+   ],
+   "usableBy": "ベトベター",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "前の自分の番、「どくガス」のエネコロが成功していたなら、このポケモンのHPを30回復する。",
+     "orientations": [
+      "立",
+      "上",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "前の自分の番、「どくガス」のエネコロが成功していたなら、このポケモンのHPを30回復する。",
+     "type": "DAMAGE_SELF_DICE_SUCCESS_SELF_EBW01-051",
+     "value": -30
+    }
+   ]
+  },
+  {
+   "slug": "toxic-bomber-exploration-01-grimer-b",
+   "name": "どくどくボンバー",
+   "type": "あく",
+   "damage": 30,
+   "cost": [
+    "あく",
+    "あく",
+    "あく"
+   ],
+   "usableBy": "ベトベター",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "前の自分の番、「どくガス」のエネコロが成功していたなら、30ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "前の自分の番、「どくガス」のエネコロが成功していたなら、30ダメージ追加。",
+     "type": "DAMAGE_EXTRA_DICE_SUCCESS_SELF_EBW01-051",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "poison-gas-exploration-01-grimer",
+   "name": "どくガス",
+   "type": "あく",
+   "damage": 10,
+   "cost": [
+    "あく"
+   ],
+   "usableBy": "ベトベター",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、相手のエネコロを1個少なくする。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、相手のエネコロを1個少なくする。",
+     "type": "MOD_DICE_ENEMY",
+     "value": -1
+    }
+   ]
+  },
+  {
+   "slug": "lie-down-move-card-pack-vol-1-2",
+   "name": "ねころぶ",
+   "type": "無色",
+   "damage": 0,
+   "cost": [
+    "無色",
+    "無色"
+   ],
+   "usableBy": "イーブイ",
+   "effectTexts": [
+    "このポケモンのHPを10回復する。"
+   ],
+   "charaEffects": [
+    {
+     "text": "さらに20回復する。",
+     "orientations": [
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-experience-move-card-pack-vol-1-2"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "さらに20回復する。",
+     "type": "DAMAGE_SELF",
+     "value": -20
+    }
+   ]
+  },
+  {
+   "slug": "heat-wave-exploration-01-moltres-a",
+   "name": "ねっぷう",
+   "type": "ほのお",
+   "damage": 30,
+   "cost": [
+    "ほのお",
+    "ほのお",
+    "ほのお"
+   ],
+   "usableBy": "ファイヤー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "confusion-starter-mew-06",
+   "name": "ねんりき",
+   "type": "ちょう",
+   "damage": 10,
+   "cost": [
+    "ちょう"
+   ],
+   "usableBy": "ミュウ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-mew-06"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "force-palm-starter-lucario-09",
+   "name": "はっけい",
+   "type": "かくとう",
+   "damage": 20,
+   "cost": [
+    "かくとう",
+    "かくとう"
+   ],
+   "usableBy": "ルカリオ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、相手のエネコロを1個少なくする。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-lucario-09"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、相手のエネコロを1個少なくする。",
+     "type": "MOD_DICE_ENEMY",
+     "value": -1
+    }
+   ]
+  },
+  {
+   "slug": "razor-leaf-starter-bulbasaur-01",
+   "name": "はっぱカッター",
+   "type": "くさ",
+   "damage": 20,
+   "cost": [
+    "くさ",
+    "くさ"
+   ],
+   "usableBy": "フシギダネ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-bulbasaur-01",
+    "plakoro-promo-move-card-pack-2026-vol-1-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "aura-sphere-starter-lucario-09",
+   "name": "はどうだん",
+   "type": "かくとう",
+   "damage": 40,
+   "cost": [
+    "かくとう",
+    "かくとう",
+    "かくとう",
+    "かくとう"
+   ],
+   "usableBy": "ルカリオ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "このポケモンの残りHPが40以下なら、50ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-lucario-09"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "このポケモンの残りHPが40以下なら、50ダメージ追加。",
+     "type": "DAMAGE_EXTRA_40HP_LOW",
+     "value": 50
+    }
+   ]
+  },
+  {
+   "slug": "aura-knuckle-starter-lucario-09",
+   "name": "はどうナックル",
+   "type": "かくとう",
+   "damage": 20,
+   "cost": [
+    "かくとう",
+    "かくとう"
+   ],
+   "usableBy": "ルカリオ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "このポケモンの残りHPが80以下なら、30ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-lucario-09"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "このポケモンの残りHPが80以下なら、30ダメージ追加。",
+     "type": "DAMAGE_EXTRA_80HP_LOW",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "bounce-around-starter-eevee-05",
+   "name": "はねまわる",
+   "type": "無色",
+   "damage": 0,
+   "cost": [
+    "ひこう",
+    "ひこう",
+    "ひこう"
+   ],
+   "usableBy": "イーブイ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "70ダメージ追加。",
+     "orientations": [
+      "立"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "40ダメージ追加。",
+     "orientations": [
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "20ダメージ与える。",
+     "orientations": [
+      "逆",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-eevee-05",
+    "plakoro-experience-move-card-pack-vol-1-2",
+    "plakoro-experience-move-card-pack-vol-0-2"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "70ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 70
+    },
+    {
+     "text": "40ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 40
+    },
+    {
+     "text": "20ダメージ与える。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "roost-exploration-01-articuno-a",
+   "name": "はねやすめ",
+   "type": "ひこう",
+   "damage": 0,
+   "cost": [
+    "ひこう",
+    "ひこう"
+   ],
+   "usableBy": "フリーザー",
+   "effectTexts": [
+    "このポケモンのHPを20回復する。"
+   ],
+   "charaEffects": [
+    {
+     "text": "さらに20回復する。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "さらに20回復する。",
+     "type": "DAMAGE_SELF",
+     "value": -20
+    }
+   ]
+  },
+  {
+   "slug": "finishing-pincers-exploration-01-pinsir-b",
+   "name": "ひっさつばさみ",
+   "type": "くさ",
+   "damage": 20,
+   "cost": [
+    "くさ",
+    "くさ",
+    "くさ",
+    "くさ"
+   ],
+   "usableBy": "カイロス",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "80ダメージ追加。",
+     "orientations": [
+      "立"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "80ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 80
+    }
+   ]
+  },
+  {
+   "slug": "ember-starter-charmander-02",
+   "name": "ひのこ",
+   "type": "ほのお",
+   "damage": 20,
+   "cost": [
+    "ほのお",
+    "ほのお"
+   ],
+   "usableBy": "ヒトカゲ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "30ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-charmander-02",
+    "plakoro-promo-move-card-pack-2026-vol-1-02"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "30ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "collide-exploration-01-onix-b",
+   "name": "ぶつかる",
+   "type": "かくとう",
+   "damage": 10,
+   "cost": [
+    "かくとう"
+   ],
+   "usableBy": "イワーク",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "10ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "10ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 10
+    }
+   ]
+  },
+  {
+   "slug": "discharge-exploration-01-zapdos-b",
+   "name": "ほうでん",
+   "type": "かみなり",
+   "damage": 30,
+   "cost": [
+    "かみなり",
+    "かみなり",
+    "かみなり"
+   ],
+   "usableBy": "サンダー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "fire-spin-exploration-01-moltres-b",
+   "name": "ほのおのうず",
+   "type": "ほのお",
+   "damage": 20,
+   "cost": [
+    "ほのお",
+    "ほのお"
+   ],
+   "usableBy": "ファイヤー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "40ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "次の自分の番、自分のエネコロを2個少なくする。",
+     "orientations": [
+      "逆",
+      "下",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "40ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 40
+    },
+    {
+     "text": "次の自分の番、自分のエネコロを2個少なくする。",
+     "type": "MOD_DICE_SELF",
+     "value": -2
+    }
+   ]
+  },
+  {
+   "slug": "fiery-wings-exploration-01-moltres-a",
+   "name": "ほのおのつばさ",
+   "type": "ほのお",
+   "damage": 30,
+   "cost": [
+    "ほのお",
+    "ほのお"
+   ],
+   "usableBy": "ファイヤー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "30ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "このポケモンにも20ダメージ。",
+     "orientations": [
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "30ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 30
+    },
+    {
+     "text": "このポケモンにも20ダメージ。",
+     "type": "DAMAGE_SELF",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "fire-fang-starter-charmander-02",
+   "name": "ほのおのキバ",
+   "type": "ほのお",
+   "damage": 30,
+   "cost": [
+    "ほのお",
+    "ほのお",
+    "ほのお",
+    "ほのお"
+   ],
+   "usableBy": "ヒトカゲ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "30ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-charmander-02",
+    "plakoro-promo-move-card-pack-2026-vol-1-02"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "30ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "hurricane-exploration-01-moltres-a",
+   "name": "ぼうふう",
+   "type": "ひこう",
+   "damage": 20,
+   "cost": [
+    "ひこう",
+    "無色",
+    "無色",
+    "無色"
+   ],
+   "usableBy": "ファイヤー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "60ダメージ追加。",
+     "orientations": [
+      "立"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "60ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 60
+    }
+   ]
+  },
+  {
+   "slug": "massakasama-starter-gengar-07",
+   "name": "まっさかさま",
+   "type": "あく",
+   "damage": 20,
+   "cost": [
+    "あく",
+    "あく"
+   ],
+   "usableBy": "ゲンガー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、相手のキャラコロの向きを逆立ちにする。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-gengar-07"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、相手のキャラコロの向きを逆立ちにする。",
+     "type": "FIX_CHARADICE_ENEMY_逆",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "slug": "roundhouse-kick-starter-lucario-09",
+   "name": "まわしげり",
+   "type": "かくとう",
+   "damage": 20,
+   "cost": [
+    "かくとう",
+    "かくとう",
+    "かくとう"
+   ],
+   "usableBy": "ルカリオ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "30ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-lucario-09"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "30ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "water-gun-starter-squirtle-03",
+   "name": "みずでっぽう",
+   "type": "みず",
+   "damage": 10,
+   "cost": [
+    "みず"
+   ],
+   "usableBy": "ゼニガメ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-squirtle-03",
+    "plakoro-promo-move-card-pack-2026-vol-1-03"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "water-pulse-starter-squirtle-03",
+   "name": "みずのはどう",
+   "type": "みず",
+   "damage": 20,
+   "cost": [
+    "みず",
+    "みず"
+   ],
+   "usableBy": "ゼニガメ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-squirtle-03",
+    "plakoro-promo-move-card-pack-2026-vol-1-03"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "burn-up-exploration-01-moltres-b",
+   "name": "もえつきる",
+   "type": "ほのお",
+   "damage": 80,
+   "cost": [
+    "ほのお",
+    "ほのお",
+    "ほのお",
+    "ほのお"
+   ],
+   "usableBy": "ファイヤー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "このワザは失敗する。",
+     "orientations": [
+      "逆",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "このワザは失敗する。",
+     "type": "DAMAGE_EXTRA",
+     "value": -80
+    }
+   ]
+  },
+  {
+   "slug": "leech-seed-starter-bulbasaur-01",
+   "name": "やどりぎのタネ",
+   "type": "くさ",
+   "damage": 10,
+   "cost": [
+    "くさ",
+    "くさ"
+   ],
+   "usableBy": "フシギダネ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、相手のエネコロを1個少なくする。次の自分の番、自分のエネコロを1個多くする。",
+     "orientations": [
+      "立",
+      "上",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-bulbasaur-01",
+    "plakoro-promo-move-card-pack-2026-vol-1-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、相手のエネコロを1個少なくする。次の自分の番、自分のエネコロを1個多くする。",
+     "type": "MOD_DICE_STEAL",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "slug": "iron-tail-exploration-01-onix-b",
+   "name": "アイアンテール",
+   "type": "はがね",
+   "damage": 20,
+   "cost": [
+    "はがね",
+    "無色",
+    "無色"
+   ],
+   "usableBy": "イワーク",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、このポケモンが受けるダメージを-10する。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、このポケモンが受けるダメージを-10する。",
+     "type": "MOD_REDUCE_TAKEN",
+     "value": -10
+    }
+   ]
+  },
+  {
+   "slug": "iron-tail-starter-pikachu-04",
+   "name": "アイアンテール",
+   "type": "はがね",
+   "damage": 20,
+   "cost": [
+    "はがね"
+   ],
+   "usableBy": "ピカチュウ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、このポケモンが受けるダメージを-10する。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-pikachu-04",
+    "plakoro-experience-move-card-pack-vol-0-1",
+    "plakoro-experience-move-card-pack-vol-1-1"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、このポケモンが受けるダメージを-10する。",
+     "type": "MOD_REDUCE_TAKEN",
+     "value": -10
+    }
+   ]
+  },
+  {
+   "slug": "ice-wing-exploration-01-articuno-a",
+   "name": "アイスウイング",
+   "type": "みず",
+   "damage": 10,
+   "cost": [
+    "みず",
+    "みず"
+   ],
+   "usableBy": "フリーザー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、相手のエネコロを1個少なくする。",
+     "orientations": [
+      "立",
+      "上",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、相手のエネコロを1個少なくする。",
+     "type": "MOD_DICE_ENEMY",
+     "value": -1
+    }
+   ]
+  },
+  {
+   "slug": "ice-shot-exploration-01-articuno-b",
+   "name": "アイスショット",
+   "type": "みず",
+   "damage": 20,
+   "cost": [
+    "みず",
+    "みず"
+   ],
+   "usableBy": "フリーザー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "acid-bomb-starter-bulbasaur-01",
+   "name": "アシッドボム",
+   "type": "あく",
+   "damage": 10,
+   "cost": [
+    "あく",
+    "無色",
+    "無色"
+   ],
+   "usableBy": "フシギダネ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-bulbasaur-01",
+    "plakoro-promo-move-card-pack-2026-vol-1-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "aroma-storm-promo-2026-vol-1-01",
+   "name": "アロマストーム",
+   "type": "くさ",
+   "damage": 30,
+   "cost": [
+    "くさ",
+    "くさ",
+    "くさ",
+    "くさ"
+   ],
+   "usableBy": "フシギダネ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "このポケモンのHPを50回復する。",
+     "orientations": [
+      "立"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-promo-move-card-pack-2026-vol-1-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "このポケモンのHPを50回復する。",
+     "type": "DAMAGE_SELF",
+     "value": -50
+    }
+   ]
+  },
+  {
+   "slug": "wing-rush-exploration-01-moltres-b",
+   "name": "ウイングラッシュ",
+   "type": "ひこう",
+   "damage": 20,
+   "cost": [
+    "ひこう"
+   ],
+   "usableBy": "ファイヤー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "10ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "10ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 10
+    }
+   ]
+  },
+  {
+   "slug": "air-cutter-exploration-01-articuno-a",
+   "name": "エアカッター",
+   "type": "ひこう",
+   "damage": 40,
+   "cost": [
+    "ひこう",
+    "無色",
+    "無色",
+    "無色"
+   ],
+   "usableBy": "フリーザー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "30ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "30ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "electro-arrow-exploration-01-zapdos-b",
+   "name": "エレキアロー",
+   "type": "かみなり",
+   "damage": 20,
+   "cost": [
+    "かみなり",
+    "かみなり"
+   ],
+   "usableBy": "サンダー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "40ダメージ追加。",
+     "orientations": [
+      "立"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "40ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "slug": "electric-rush-starter-pikachu-04",
+   "name": "エレキラッシュ",
+   "type": "かみなり",
+   "damage": 20,
+   "cost": [
+    "かみなり",
+    "かみなり"
+   ],
+   "usableBy": "ピカチュウ",
+   "effectTexts": [
+    "このワザは弱点を計算しない。"
+   ],
+   "charaEffects": [
+    {
+     "text": "もう1回「エレキラッシュ」を使う。（失敗するまで繰り返せる。）",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-pikachu-04",
+    "plakoro-experience-move-card-pack-vol-0-1",
+    "plakoro-experience-move-card-pack-vol-1-1"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "もう1回「エレキラッシュ」を使う。（失敗するまで繰り返せる。）",
+     "type": "SPECIAL_REPEAT",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "slug": "aura-thrust-starter-lucario-09",
+   "name": "オーラづき",
+   "type": "かくとう",
+   "damage": 30,
+   "cost": [
+    "かくとう",
+    "かくとう",
+    "かくとう"
+   ],
+   "usableBy": "ルカリオ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "このポケモンの残りHPが80以下なら、次の相手の番、このポケモンが受けるダメージを-20する。",
+     "orientations": [
+      "立",
+      "上",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-lucario-09"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "このポケモンの残りHPが80以下なら、次の相手の番、このポケモンが受けるダメージを-20する。",
+     "type": "MOD_REDUCE_TAKEN_80HP_LOW",
+     "value": -20
+    }
+   ]
+  },
+  {
+   "slug": "kachikachi-shell-promo-2026-vol-1-03",
+   "name": "カチカチこうら",
+   "type": "みず",
+   "damage": 20,
+   "cost": [
+    "みず",
+    "みず",
+    "みず"
+   ],
+   "usableBy": "ゼニガメ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、このポケモンが受けるダメージを-50する。",
+     "orientations": [
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-promo-move-card-pack-2026-vol-1-03"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、このポケモンが受けるダメージを-50する。",
+     "type": "MOD_REDUCE_TAKEN",
+     "value": -50
+    }
+   ]
+  },
+  {
+   "slug": "gas-de-tsutsumu-starter-gengar-07",
+   "name": "ガスでつつむ",
+   "type": "あく",
+   "damage": 10,
+   "cost": [
+    "あく"
+   ],
+   "usableBy": "ゲンガー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "10ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-gengar-07"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "10ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 10
+    }
+   ]
+  },
+  {
+   "slug": "kick-starter-lucario-09",
+   "name": "キック",
+   "type": "かくとう",
+   "damage": 10,
+   "cost": [
+    "かくとう"
+   ],
+   "usableBy": "ルカリオ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "10ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-lucario-09"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "10ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 10
+    }
+   ]
+  },
+  {
+   "slug": "giga-drain-starter-bulbasaur-01",
+   "name": "ギガドレイン",
+   "type": "くさ",
+   "damage": 40,
+   "cost": [
+    "くさ",
+    "くさ",
+    "くさ",
+    "くさ"
+   ],
+   "usableBy": "フシギダネ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "このポケモンのHPを40回復する。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-bulbasaur-01",
+    "plakoro-promo-move-card-pack-2026-vol-1-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "このポケモンのHPを40回復する。",
+     "type": "DAMAGE_SELF",
+     "value": -40
+    }
+   ]
+  },
+  {
+   "slug": "critical-bolt-move-card-pack-vol-1-1",
+   "name": "クリティカルボルト",
+   "type": "かみなり",
+   "damage": 30,
+   "cost": [
+    "かみなり",
+    "かみなり",
+    "かみなり",
+    "かみなり"
+   ],
+   "usableBy": "ピカチュウ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "60ダメージ追加。",
+     "orientations": [
+      "立"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-experience-move-card-pack-vol-1-1"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "60ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 60
+    }
+   ]
+  },
+  {
+   "slug": "meteor-mash-starter-metagross-08",
+   "name": "コメットパンチ",
+   "type": "はがね",
+   "damage": 20,
+   "cost": [
+    "はがね",
+    "はがね",
+    "はがね"
+   ],
+   "usableBy": "メタグロス",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "40ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-metagross-08"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "40ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "slug": "cold-breath-exploration-01-articuno-b",
+   "name": "コールドブレス",
+   "type": "みず",
+   "damage": 20,
+   "cost": [
+    "みず",
+    "みず",
+    "みず"
+   ],
+   "usableBy": "フリーザー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、相手のエネコロを2個少なくする。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、相手のエネコロを2個少なくする。",
+     "type": "MOD_DICE_ENEMY",
+     "value": -2
+    }
+   ]
+  },
+  {
+   "slug": "psybeam-starter-mew-06",
+   "name": "サイケこうせん",
+   "type": "ちょう",
+   "damage": 20,
+   "cost": [
+    "ちょう",
+    "ちょう"
+   ],
+   "usableBy": "ミュウ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "30ダメージ追加。",
+     "orientations": [
+      "立",
+      "逆"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-mew-06"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "30ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "psywave-starter-gengar-07",
+   "name": "サイコウェーブ",
+   "type": "ちょう",
+   "damage": 30,
+   "cost": [
+    "ちょう",
+    "無色",
+    "無色",
+    "無色"
+   ],
+   "usableBy": "ゲンガー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "40ダメージ追加。",
+     "orientations": [
+      "立"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-gengar-07"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "40ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "slug": "psychic-starter-mew-06",
+   "name": "サイコキネシス",
+   "type": "ちょう",
+   "damage": 20,
+   "cost": [
+    "ちょう",
+    "ちょう",
+    "ちょう"
+   ],
+   "usableBy": "ミュウ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "相手はエネコロを3個振る。一番多く出たタイプのエネルギーの数×10ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-mew-06"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "相手はエネコロを3個振る。一番多く出たタイプのエネルギーの数×10ダメージ追加。",
+     "type": "DAMAGE_BY_ENEMY_3DICE",
+     "value": 10
+    }
+   ]
+  },
+  {
+   "slug": "psyshot-starter-mew-06",
+   "name": "サイコショット",
+   "type": "ちょう",
+   "damage": 30,
+   "cost": [
+    "ちょう",
+    "ちょう",
+    "ちょう"
+   ],
+   "usableBy": "ミュウ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "逆",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-mew-06"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "thunder-chain-exploration-01-zapdos-b",
+   "name": "サンダーチェイン",
+   "type": "かみなり",
+   "damage": 30,
+   "cost": [
+    "かみなり",
+    "かみなり",
+    "かみなり",
+    "かみなり"
+   ],
+   "usableBy": "サンダー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "30ダメージ追加。もう1回キャラコロを振る。（失敗するまで繰り返せる。）",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "30ダメージ追加。もう1回キャラコロを振る。（失敗するまで繰り返せる。）",
+     "type": "DAMAGE_EXTRA_CHARADICE_REPEAT",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "shell-attack-starter-squirtle-03",
+   "name": "シェルアタック",
+   "type": "みず",
+   "damage": 30,
+   "cost": [
+    "みず",
+    "みず",
+    "みず"
+   ],
+   "usableBy": "ゼニガメ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、このポケモンが受けるダメージを-20する。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-squirtle-03",
+    "plakoro-promo-move-card-pack-2026-vol-1-03"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、このポケモンが受けるダメージを-20する。",
+     "type": "MOD_REDUCE_TAKEN",
+     "value": -20
+    }
+   ]
+  },
+  {
+   "slug": "gyro-ball-exploration-01-onix-a",
+   "name": "ジャイロボール",
+   "type": "はがね",
+   "damage": 20,
+   "cost": [
+    "はがね",
+    "無色",
+    "無色"
+   ],
+   "usableBy": "イワーク",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "相手もキャラコロを振って、逆立ち、うつぶせが出たなら、60ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "右",
+      "左",
+      "逆",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "相手もキャラコロを振って、逆立ち、うつぶせが出たなら、60ダメージ追加。",
+     "type": "DAMAGE_EXTRA_CHARADICE_ENEMY_逆,下",
+     "value": 60
+    }
+   ]
+  },
+  {
+   "slug": "straight-stamp-starter-metagross-08",
+   "name": "ストレートスタンプ",
+   "type": "はがね",
+   "damage": 30,
+   "cost": [
+    "はがね",
+    "はがね",
+    "はがね"
+   ],
+   "usableBy": "メタグロス",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-metagross-08"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "double-thunder-exploration-01-zapdos-b",
+   "name": "ダブルサンダー",
+   "type": "かみなり",
+   "damage": 0,
+   "cost": [
+    "かみなり"
+   ],
+   "usableBy": "サンダー",
+   "effectTexts": [
+    "このワザはキャラコロを合計2回振る。"
+   ],
+   "charaEffects": [
+    {
+     "text": "このワザでキャラコロが成功するたび、20ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": 2,
+   "effectGuess": [
+    {
+     "text": "このワザでキャラコロが成功するたび、20ダメージ追加。",
+     "type": "DAMAGE_EXTRA_2CHARADICE",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "charging-pincers-exploration-01-pinsir-b",
+   "name": "チャージばさみ",
+   "type": "くさ",
+   "damage": 20,
+   "cost": [
+    "くさ",
+    "くさ"
+   ],
+   "usableBy": "カイロス",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の自分の番、自分のエネコロを1個多くする。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の自分の番、自分のエネコロを1個多くする。",
+     "type": "MOD_DICE_SELF",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "slug": "hydro-anger-starter-squirtle-03",
+   "name": "ハイドロアンガー",
+   "type": "みず",
+   "damage": 40,
+   "cost": [
+    "みず",
+    "みず",
+    "みず",
+    "みず"
+   ],
+   "usableBy": "ゼニガメ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "このポケモンの残りHPが40以下なら、60ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-squirtle-03",
+    "plakoro-promo-move-card-pack-2026-vol-1-03"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "このポケモンの残りHPが40以下なら、60ダメージ追加。",
+     "type": "DAMAGE_EXTRA_40HP_LOW",
+     "value": 60
+    }
+   ]
+  },
+  {
+   "slug": "guillotine-exploration-01-pinsir-a",
+   "name": "ハサミギロチン",
+   "type": "無色",
+   "damage": 0,
+   "cost": [
+    "くさ",
+    "くさ",
+    "くさ",
+    "くさ",
+    "くさ"
+   ],
+   "usableBy": "カイロス",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "150ダメージ与える。",
+     "orientations": [
+      "立"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "150ダメージ与える。",
+     "type": "DAMAGE_EXTRA",
+     "value": 150
+    }
+   ]
+  },
+  {
+   "slug": "hard-impact-exploration-01-onix-a",
+   "name": "ハードインパクト",
+   "type": "かくとう",
+   "damage": 30,
+   "cost": [
+    "かくとう",
+    "かくとう",
+    "かくとう",
+    "かくとう"
+   ],
+   "usableBy": "イワーク",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "30ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "次の自分の番、自分のエネコロを1個少なくする。",
+     "orientations": [
+      "逆"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "30ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 30
+    },
+    {
+     "text": "次の自分の番、自分のエネコロを1個少なくする。",
+     "type": "MOD_DICE_SELF",
+     "value": -1
+    }
+   ]
+  },
+  {
+   "slug": "bubble-beam-starter-squirtle-03",
+   "name": "バブルこうせん",
+   "type": "みず",
+   "damage": 30,
+   "cost": [
+    "みず",
+    "みず",
+    "みず"
+   ],
+   "usableBy": "ゼニガメ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、相手のエネコロを1個少なくする。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-squirtle-03",
+    "plakoro-promo-move-card-pack-2026-vol-1-03"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、相手のエネコロを1個少なくする。",
+     "type": "MOD_DICE_ENEMY",
+     "value": -1
+    }
+   ]
+  },
+  {
+   "slug": "barrier-starter-mew-06",
+   "name": "バリアー",
+   "type": "ちょう",
+   "damage": 0,
+   "cost": [
+    "ちょう",
+    "ちょう"
+   ],
+   "usableBy": "ミュウ",
+   "effectTexts": [
+    "次の相手の番、このポケモンが受けるダメージを-20する。"
+   ],
+   "charaEffects": [
+    {
+     "text": "受けるダメージをさらに-30する。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-mew-06"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "受けるダメージをさらに-30する。",
+     "type": "MOD_REDUCE_TAKEN",
+     "value": -30
+    }
+   ]
+  },
+  {
+   "slug": "baribari-wing-exploration-01-zapdos-a",
+   "name": "バリバリウイング",
+   "type": "ひこう",
+   "damage": 40,
+   "cost": [
+    "ひこう",
+    "無色",
+    "無色",
+    "無色",
+    "無色"
+   ],
+   "usableBy": "サンダー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "40ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "40ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "slug": "heat-up-starter-charmander-02",
+   "name": "ヒートアップ",
+   "type": "ほのお",
+   "damage": 10,
+   "cost": [
+    "ほのお",
+    "ほのお"
+   ],
+   "usableBy": "ヒトカゲ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の自分の番、自分のエネコロを2個多くする。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-charmander-02",
+    "plakoro-promo-move-card-pack-2026-vol-1-02"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の自分の番、自分のエネコロを2個多くする。",
+     "type": "MOD_DICE_SELF",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "slug": "heat-breath-exploration-01-moltres-b",
+   "name": "ヒートブレス",
+   "type": "ほのお",
+   "damage": 40,
+   "cost": [
+    "ほのお",
+    "ほのお",
+    "ほのお"
+   ],
+   "usableBy": "ファイヤー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "40ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "このポケモンにも30ダメージ。",
+     "orientations": [
+      "逆",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "40ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 40
+    },
+    {
+     "text": "このポケモンにも30ダメージ。",
+     "type": "DAMAGE_SELF",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "beam-starter-metagross-08",
+   "name": "ビーム",
+   "type": "はがね",
+   "damage": 10,
+   "cost": [
+    "はがね"
+   ],
+   "usableBy": "メタグロス",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-metagross-08"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "phantom-trick-starter-gengar-07",
+   "name": "ファントムトリック",
+   "type": "あく",
+   "damage": 10,
+   "cost": [
+    "あく",
+    "あく",
+    "あく",
+    "あく"
+   ],
+   "usableBy": "ゲンガー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "相手はキャラコロを3回振って、逆立ち、うつぶせが出るたび40ダメージ追加。",
+     "orientations": [
+      "立",
+      "逆",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-gengar-07"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "相手はキャラコロを3回振って、逆立ち、うつぶせが出るたび40ダメージ追加。",
+     "type": "DAMAGE_EXTRA_CHARADICE_3COMBO_ENEMY_逆,下",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "slug": "freeze-dive-exploration-01-articuno-b",
+   "name": "フリーズダイブ",
+   "type": "みず",
+   "damage": 10,
+   "cost": [
+    "みず"
+   ],
+   "usableBy": "フリーザー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "flare-storm-starter-charmander-02",
+   "name": "フレアストーム",
+   "type": "ほのお",
+   "damage": 20,
+   "cost": [
+    "無色",
+    "無色",
+    "無色",
+    "無色",
+    "無色"
+   ],
+   "usableBy": "ヒトカゲ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "エネコロで出た炎エネルギーの数×10ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-charmander-02",
+    "plakoro-promo-move-card-pack-2026-vol-1-02"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "エネコロで出た炎エネルギーの数×10ダメージ追加。",
+     "type": "DAMAGE_EXTRA_ENE",
+     "value": 10
+    }
+   ]
+  },
+  {
+   "slug": "flare-blitz-exploration-01-moltres-a",
+   "name": "フレアドライブ",
+   "type": "ほのお",
+   "damage": 50,
+   "cost": [
+    "ほのお",
+    "ほのお",
+    "ほのお",
+    "ほのお",
+    "ほのお"
+   ],
+   "usableBy": "ファイヤー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "40ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "このポケモンにも40ダメージ。",
+     "orientations": [
+      "逆",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "40ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 40
+    },
+    {
+     "text": "このポケモンにも40ダメージ。",
+     "type": "DAMAGE_SELF",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "slug": "flame-up-promo-2026-vol-1-02",
+   "name": "フレイムアップ",
+   "type": "ほのお",
+   "damage": 20,
+   "cost": [
+    "ほのお",
+    "ほのお",
+    "ほのお"
+   ],
+   "usableBy": "ヒトカゲ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の自分の番、自分のエネコロを2個多くする。",
+     "orientations": [
+      "立"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "次の自分の番、自分の振るエネコロを2個少なくする。",
+     "orientations": [
+      "逆"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-promo-move-card-pack-2026-vol-1-02"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の自分の番、自分のエネコロを2個多くする。",
+     "type": "MOD_DICE_SELF",
+     "value": 2
+    },
+    {
+     "text": "次の自分の番、自分の振るエネコロを2個少なくする。",
+     "type": "MOD_DICE_SELF",
+     "value": -2
+    }
+   ]
+  },
+  {
+   "slug": "blizzard-storm-exploration-01-articuno-a",
+   "name": "ブリザードストーム",
+   "type": "みず",
+   "damage": 30,
+   "cost": [
+    "みず",
+    "みず",
+    "みず",
+    "みず"
+   ],
+   "usableBy": "フリーザー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "30ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "30ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "sludge-trap-exploration-01-grimer-a",
+   "name": "ヘドロでかこむ",
+   "type": "あく",
+   "damage": 30,
+   "cost": [
+    "あく",
+    "あく",
+    "あく"
+   ],
+   "usableBy": "ベトベター",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "相手のワザを1つ選ぶ。次の相手の番、そのワザは使えない。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "相手のワザを1つ選ぶ。次の相手の番、そのワザは使えない。",
+     "type": "SPECIAL_BIND_WAZA",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "slug": "sludge-bomb-starter-gengar-07",
+   "name": "ヘドロばくだん",
+   "type": "あく",
+   "damage": 30,
+   "cost": [
+    "あく",
+    "あく",
+    "あく"
+   ],
+   "usableBy": "ゲンガー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-gengar-07"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "sludge-tackle-exploration-01-grimer-b",
+   "name": "ヘドロタックル",
+   "type": "あく",
+   "damage": 20,
+   "cost": [
+    "あく",
+    "あく",
+    "あく"
+   ],
+   "usableBy": "ベトベター",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "40ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "このポケモンにも20ダメージ。",
+     "orientations": [
+      "逆",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "40ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 40
+    },
+    {
+     "text": "このポケモンにも20ダメージ。",
+     "type": "DAMAGE_SELF",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "heavy-slam-starter-metagross-08",
+   "name": "ヘビーボンバー",
+   "type": "はがね",
+   "damage": 40,
+   "cost": [
+    "はがね",
+    "はがね",
+    "はがね",
+    "はがね"
+   ],
+   "usableBy": "メタグロス",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "40ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "次の自分の番、自分のエネコロを2個少なくする。",
+     "orientations": [
+      "逆",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-metagross-08"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "40ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 40
+    },
+    {
+     "text": "次の自分の番、自分のエネコロを2個少なくする。",
+     "type": "MOD_DICE_SELF",
+     "value": -2
+    }
+   ]
+  },
+  {
+   "slug": "sticky-toss-exploration-01-grimer-a",
+   "name": "ベトベトなげ",
+   "type": "あく",
+   "damage": 20,
+   "cost": [
+    "あく",
+    "あく"
+   ],
+   "usableBy": "ベトベター",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "venom-slip-exploration-01-grimer-b",
+   "name": "ベノムスリップ",
+   "type": "あく",
+   "damage": 20,
+   "cost": [
+    "あく",
+    "あく"
+   ],
+   "usableBy": "ベトベター",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "相手もキャラコロを振って、うつぶせ、逆立ち、横向きが出たなら、20ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "右",
+      "左",
+      "逆",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "相手もキャラコロを振って、うつぶせ、逆立ち、横向きが出たなら、20ダメージ追加。",
+     "type": "DAMAGE_EXTRA_CHARADICE_ENEMY_下,逆,右,左",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "venom-punch-exploration-01-grimer-a",
+   "name": "ベノムパンチ",
+   "type": "あく",
+   "damage": 40,
+   "cost": [
+    "あく",
+    "あく",
+    "あく",
+    "あく"
+   ],
+   "usableBy": "ベトベター",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "30ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "30ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "hollow-shot-starter-gengar-07",
+   "name": "ホロウショット",
+   "type": "あく",
+   "damage": 20,
+   "cost": [
+    "あく",
+    "あく"
+   ],
+   "usableBy": "ゲンガー",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-gengar-07"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "slug": "volt-tackle-starter-pikachu-04",
+   "name": "ボルテッカー",
+   "type": "かみなり",
+   "damage": 40,
+   "cost": [
+    "かみなり",
+    "かみなり",
+    "かみなり",
+    "かみなり"
+   ],
+   "usableBy": "ピカチュウ",
+   "effectTexts": [
+    "このポケモンにも30ダメージ。"
+   ],
+   "charaEffects": [
+    {
+     "text": "40ダメージ追加。",
+     "orientations": [
+      "立",
+      "上",
+      "下"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-pikachu-04",
+    "plakoro-experience-move-card-pack-vol-0-1",
+    "plakoro-experience-move-card-pack-vol-1-1"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "40ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "slug": "bolt-rush-exploration-01-zapdos-a",
+   "name": "ボルトラッシュ",
+   "type": "かみなり",
+   "damage": 10,
+   "cost": [
+    "かみなり",
+    "かみなり",
+    "かみなり",
+    "かみなり"
+   ],
+   "usableBy": "サンダー",
+   "effectTexts": [
+    "このワザはキャラコロを合計3回振る。"
+   ],
+   "charaEffects": [
+    {
+     "text": "このワザでキャラコロが成功するたび、30ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": 3,
+   "effectGuess": [
+    {
+     "text": "このワザでキャラコロが成功するたび、30ダメージ追加。",
+     "type": "DAMAGE_EXTRA_3CHARADICE",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "mud-shot-starter-squirtle-03",
+   "name": "マッドショット",
+   "type": "かくとう",
+   "damage": 30,
+   "cost": [
+    "かくとう",
+    "無色",
+    "無色",
+    "無色"
+   ],
+   "usableBy": "ゼニガメ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "30ダメージ追加。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-squirtle-03",
+    "plakoro-promo-move-card-pack-2026-vol-1-03"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "30ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "metal-claw-starter-charmander-02",
+   "name": "メタルクロー",
+   "type": "はがね",
+   "damage": 20,
+   "cost": [
+    "はがね",
+    "無色",
+    "無色"
+   ],
+   "usableBy": "ヒトカゲ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "40ダメージ追加。",
+     "orientations": [
+      "立"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-charmander-02",
+    "plakoro-promo-move-card-pack-2026-vol-1-02"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "40ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "slug": "metal-claw-starter-lucario-09",
+   "name": "メタルクロー",
+   "type": "はがね",
+   "damage": 30,
+   "cost": [
+    "はがね",
+    "無色",
+    "無色",
+    "無色"
+   ],
+   "usableBy": "ルカリオ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "40ダメージ追加。",
+     "orientations": [
+      "立"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-lucario-09"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "40ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "slug": "memory-skip-starter-mew-06",
+   "name": "メモリースキップ",
+   "type": "ちょう",
+   "damage": 20,
+   "cost": [
+    "ちょう",
+    "ちょう"
+   ],
+   "usableBy": "ミュウ",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "相手のワザを1つ選ぶ。次の相手の番、そのワザは使えない。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-mew-06"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "相手のワザを1つ選ぶ。次の相手の番、そのワザは使えない。",
+     "type": "SPECIAL_BIND_WAZA",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "slug": "reflection-starter-mew-06",
+   "name": "リフレクション",
+   "type": "ちょう",
+   "damage": 0,
+   "cost": [
+    "ちょう",
+    "ちょう",
+    "ちょう",
+    "ちょう"
+   ],
+   "usableBy": "ミュウ",
+   "effectTexts": [
+    "相手が最後に選んだワザにかかれているダメージを相手に与える。（選んだワザのキャラコロの効果は無視する。）"
+   ],
+   "charaEffects": [
+    {
+     "text": "このワザで与えるダメージは2倍になる。",
+     "orientations": [
+      "立",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-mew-06"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "このワザで与えるダメージは2倍になる。",
+     "type": "DAMAGE_MULTIPLY",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "slug": "rock-wall-exploration-01-onix-a",
+   "name": "ロックウォール",
+   "type": "かくとう",
+   "damage": 30,
+   "cost": [
+    "かくとう",
+    "かくとう",
+    "かくとう"
+   ],
+   "usableBy": "イワーク",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "次の相手の番、このポケモンが受けるダメージを-30する。",
+     "orientations": [
+      "立",
+      "上",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "次の相手の番、このポケモンが受けるダメージを-30する。",
+     "type": "MOD_REDUCE_TAKEN",
+     "value": -30
+    }
+   ]
+  },
+  {
+   "slug": "wide-press-starter-metagross-08",
+   "name": "ワイドプレス",
+   "type": "はがね",
+   "damage": 20,
+   "cost": [
+    "はがね",
+    "はがね"
+   ],
+   "usableBy": "メタグロス",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "30ダメージ追加。",
+     "orientations": [
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-start-metagross-08"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "30ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "slug": "wild-tackle-exploration-01-onix-b",
+   "name": "ワイルドタックル",
+   "type": "かくとう",
+   "damage": 30,
+   "cost": [
+    "かくとう",
+    "かくとう",
+    "かくとう"
+   ],
+   "usableBy": "イワーク",
+   "effectTexts": [],
+   "charaEffects": [
+    {
+     "text": "20ダメージ追加。",
+     "orientations": [
+      "立",
+      "上"
+     ],
+     "unmappedOrientations": []
+    },
+    {
+     "text": "このポケモンにも20ダメージ。",
+     "orientations": [
+      "逆",
+      "下",
+      "右",
+      "左"
+     ],
+     "unmappedOrientations": []
+    }
+   ],
+   "products": [
+    "plakoro-exploration-01"
+   ],
+   "unmappedTypes": [],
+   "charaSpinCount": null,
+   "effectGuess": [
+    {
+     "text": "20ダメージ追加。",
+     "type": "DAMAGE_EXTRA",
+     "value": 20
+    },
+    {
+     "text": "このポケモンにも20ダメージ。",
+     "type": "DAMAGE_SELF",
+     "value": 20
+    }
+   ]
+  }
+ ],
+ "products": [
+  {
+   "slug": "plakoro-start-bulbasaur-01",
+   "name": "プラコロ スタートセット フシギダネ 01",
+   "kind": "STARTER_SET",
+   "moveCards": 7,
+   "charaCards": 1
+  },
+  {
+   "slug": "plakoro-start-charmander-02",
+   "name": "プラコロ スタートセット ヒトカゲ 02",
+   "kind": "STARTER_SET",
+   "moveCards": 7,
+   "charaCards": 1
+  },
+  {
+   "slug": "plakoro-start-squirtle-03",
+   "name": "プラコロ スタートセット ゼニガメ 03",
+   "kind": "STARTER_SET",
+   "moveCards": 7,
+   "charaCards": 1
+  },
+  {
+   "slug": "plakoro-start-pikachu-04",
+   "name": "プラコロ スタートセット ピカチュウ 04",
+   "kind": "STARTER_SET",
+   "moveCards": 7,
+   "charaCards": 1
+  },
+  {
+   "slug": "plakoro-start-eevee-05",
+   "name": "プラコロ スタートセット イーブイ 05",
+   "kind": "STARTER_SET",
+   "moveCards": 7,
+   "charaCards": 1
+  },
+  {
+   "slug": "plakoro-start-mew-06",
+   "name": "プラコロ スタートセット ミュウ 06",
+   "kind": "STARTER_SET",
+   "moveCards": 7,
+   "charaCards": 1
+  },
+  {
+   "slug": "plakoro-start-gengar-07",
+   "name": "プラコロ スタートセット ゲンガー 07",
+   "kind": "STARTER_SET",
+   "moveCards": 7,
+   "charaCards": 1
+  },
+  {
+   "slug": "plakoro-start-metagross-08",
+   "name": "プラコロ スタートセット メタグロス 08",
+   "kind": "STARTER_SET",
+   "moveCards": 7,
+   "charaCards": 1
+  },
+  {
+   "slug": "plakoro-start-lucario-09",
+   "name": "プラコロ スタートセット ルカリオ 09",
+   "kind": "STARTER_SET",
+   "moveCards": 7,
+   "charaCards": 1
+  },
+  {
+   "slug": "pokemon-fan-100",
+   "name": "ポケモンファン 第100号",
+   "kind": "BOOK",
+   "moveCards": 0,
+   "charaCards": 0
+  },
+  {
+   "slug": "plakoro-exploration-01",
+   "name": "プラコロ たんけんボックス 01",
+   "kind": "EXPLORATION_SET",
+   "moveCards": 59,
+   "charaCards": 6
+  },
+  {
+   "slug": "plakoro-experience-move-card-pack-vol-0-1",
+   "name": "プラコロ体験会 ワザカードパック Vol.0-1",
+   "kind": "CARD_PACK",
+   "moveCards": 7,
+   "charaCards": 0
+  },
+  {
+   "slug": "plakoro-experience-move-card-pack-vol-0-2",
+   "name": "プラコロ体験会ワザカードパック Vol.0-2",
+   "kind": "CARD_PACK",
+   "moveCards": 7,
+   "charaCards": 0
+  },
+  {
+   "slug": "plakoro-character-die-set-pokepark-kanto",
+   "name": "キャラコロ ピカチュウ/イーブイ ポケパークカントー",
+   "kind": "CHARACTER_DIE_SET",
+   "moveCards": 0,
+   "charaCards": 2
+  },
+  {
+   "slug": "plakoro-promo-move-card-pack-2026-vol-1-01",
+   "name": "プラコロ プロモワザカードパック2026 Vol.1-01",
+   "kind": "CARD_PACK",
+   "moveCards": 8,
+   "charaCards": 0
+  },
+  {
+   "slug": "plakoro-experience-move-card-pack-vol-1-1",
+   "name": "プラコロ体験会 ワザカードパック Vol.1-1",
+   "kind": "CARD_PACK",
+   "moveCards": 8,
+   "charaCards": 0
+  },
+  {
+   "slug": "plakoro-promo-move-card-pack-2026-vol-1-02",
+   "name": "プラコロ プロモワザカードパック2026 Vol.1-02",
+   "kind": "CARD_PACK",
+   "moveCards": 8,
+   "charaCards": 0
+  },
+  {
+   "slug": "plakoro-promo-move-card-pack-2026-vol-1-03",
+   "name": "プラコロ プロモワザカードパック2026 Vol.1-03",
+   "kind": "CARD_PACK",
+   "moveCards": 8,
+   "charaCards": 0
+  },
+  {
+   "slug": "pikachu-clear-glitter-character-die",
+   "name": "ピカチュウ クリアラメ キャラコロ",
+   "kind": "SINGLE_ITEM",
+   "moveCards": 0,
+   "charaCards": 0
+  },
+  {
+   "slug": "pikachu-gold-metallic-character-die",
+   "name": "ピカチュウ ゴールドメタリック キャラコロ",
+   "kind": "SINGLE_ITEM",
+   "moveCards": 0,
+   "charaCards": 0
+  },
+  {
+   "slug": "plakoro-experience-move-card-pack-vol-1-2",
+   "name": "プラコロ体験会 ワザカードパック Vol.1-2",
+   "kind": "CARD_PACK",
+   "moveCards": 8,
+   "charaCards": 0
+  }
+ ],
+ "characterCards": [
+  {
+   "slug": "starter-bulbasaur-01",
+   "name": "フシギダネ",
+   "type": "くさ",
+   "hp": 120,
+   "weakness": "ほのお",
+   "weaknessDamage": 20
+  },
+  {
+   "slug": "starter-charmander-02",
+   "name": "ヒトカゲ",
+   "type": "ほのお",
+   "hp": 120,
+   "weakness": "みず",
+   "weaknessDamage": 20
+  },
+  {
+   "slug": "starter-squirtle-03",
+   "name": "ゼニガメ",
+   "type": "みず",
+   "hp": 120,
+   "weakness": "かみなり",
+   "weaknessDamage": 20
+  },
+  {
+   "slug": "starter-pikachu-04",
+   "name": "ピカチュウ",
+   "type": "かみなり",
+   "hp": 120,
+   "weakness": "かくとう",
+   "weaknessDamage": 20
+  },
+  {
+   "slug": "exploration-01-grimer",
+   "name": "ベトベター",
+   "type": "あく",
+   "hp": 120,
+   "weakness": "かくとう",
+   "weaknessDamage": 20
+  },
+  {
+   "slug": "starter-gengar-07",
+   "name": "ゲンガー",
+   "type": "あく",
+   "hp": 120,
+   "weakness": "ちょう",
+   "weaknessDamage": 20
+  },
+  {
+   "slug": "exploration-01-onix",
+   "name": "イワーク",
+   "type": "かくとう",
+   "hp": 120,
+   "weakness": "くさ",
+   "weaknessDamage": 20
+  },
+  {
+   "slug": "exploration-01-pinsir",
+   "name": "カイロス",
+   "type": "くさ",
+   "hp": 120,
+   "weakness": "ひこう",
+   "weaknessDamage": 20
+  },
+  {
+   "slug": "starter-eevee-05",
+   "name": "イーブイ",
+   "type": "無色",
+   "hp": 120,
+   "weakness": "かくとう",
+   "weaknessDamage": 20
+  },
+  {
+   "slug": "exploration-01-articuno",
+   "name": "フリーザー",
+   "type": "みず",
+   "hp": 120,
+   "weakness": "はがね",
+   "weaknessDamage": 20
+  },
+  {
+   "slug": "exploration-01-zapdos",
+   "name": "サンダー",
+   "type": "かみなり",
+   "hp": 120,
+   "weakness": "かくとう",
+   "weaknessDamage": 20
+  },
+  {
+   "slug": "exploration-01-moltres",
+   "name": "ファイヤー",
+   "type": "ほのお",
+   "hp": 120,
+   "weakness": "みず",
+   "weaknessDamage": 20
+  },
+  {
+   "slug": "starter-mew-06",
+   "name": "ミュウ",
+   "type": "ちょう",
+   "hp": 120,
+   "weakness": "あく",
+   "weaknessDamage": 20
+  },
+  {
+   "slug": "starter-metagross-08",
+   "name": "メタグロス",
+   "type": "はがね",
+   "hp": 120,
+   "weakness": "はがね",
+   "weaknessDamage": 20
+  },
+  {
+   "slug": "starter-lucario-09",
+   "name": "ルカリオ",
+   "type": "かくとう",
+   "hp": 120,
+   "weakness": "ほのお",
+   "weaknessDamage": 20
+  }
+ ],
+ "unmatched": []
+}
