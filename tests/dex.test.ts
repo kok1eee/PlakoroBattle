@@ -195,3 +195,32 @@ describe("効果の推定が既存データと全件一致する（回帰）", (
     expect(mismatches).toEqual([]);
   });
 });
+
+describe("図鑑の向き展開が既存データと一致する（回帰）", () => {
+  it("全カードで chara_die と向きが一致（順序は無視）", async () => {
+    const { load } = await import("../src/data");
+    const raw = (await import("../data/plakoro-data.json")).default;
+    const draft = (await import("../draft/dex-draft.json")).default as unknown as { moveCards: ReturnType<typeof parseMoveCard>[] };
+    const moves = Object.values(load(raw as never).MOVES);
+    const byKey = new Map(moves.map((m) => [`${m.chara_name}|${m.name}|${m.type}|${m.baseDamage}`, m]));
+    const sorted = (a: string[]) => [...a].sort().join(",");
+    const mismatches: string[] = [];
+    let checked = 0;
+
+    for (const card of draft.moveCards) {
+      if (!card.usableBy || !card.type) continue;
+      const match = byKey.get(`${card.usableBy}|${card.name}|${card.type}|${card.damage}`);
+      if (!match) continue;
+      // 相手のキャラコロを見る効果は、図鑑の「適用される向き」バッジが本文と一致しない
+      //（5 面ぶん並ぶ）ため、向きは型名（..._CHARADICE_ENEMY_...）側で検証する
+      if (match.chara.some((e) => e.type.includes("CHARADICE_ENEMY") || e.type.startsWith("FIX_CHARADICE"))) continue;
+      checked++;
+      // 効果の並び順は図鑑とデータで違うことがあるので、カード内の向きの和集合で比べる
+      const dex = [...new Set(card.charaEffects.flatMap((e) => e.orientations))];
+      const ours = [...new Set(match.chara.flatMap((e) => e.orientations))];
+      if (sorted(dex) !== sorted(ours)) mismatches.push(`${card.slug} 図鑑=[${sorted(dex)}] データ=[${sorted(ours)}]`);
+    }
+    expect(checked).toBeGreaterThan(110);
+    expect(mismatches).toEqual([]);
+  });
+});
