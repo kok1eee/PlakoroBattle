@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>プラコロ データ編集</title>
+<script src="data/plakoro-data.js"></script>
+<style>
+  :root {
+    --bg: #FAFAF6;
+    --card: #FFFFFF;
+    --ink: #3A3A3A;
+    --sub: #7C7C74;
+    --line: #E4E1D8;
+    --accent: #BFE3D0;
+    --accent-strong: #7FBF9E;
+    --danger: #C0504D;
+    --warn-bg: #FFF6DA;
+    --warn-line: #E8D48A;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    line-height: 1.6;
+  }
+  header {
+    padding: 20px clamp(16px, 4vw, 40px) 16px;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+  }
+  h1 { margin: 0 0 4px; font-size: clamp(18px, 2.4vw, 24px); }
+  .lead { margin: 0 0 14px; color: var(--sub); font-size: 13px; max-width: 76ch; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  main { padding: clamp(16px, 3vw, 28px) clamp(16px, 4vw, 40px) 64px; }
+  button {
+    font: inherit;
+    font-size: max(14px, 1rem);
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent-strong); }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, tr:focus-visible {
+    outline: 3px solid #0b57d0;
+    outline-offset: 2px;
+  }
+  button.primary { background: var(--accent); border-color: var(--accent-strong); font-weight: 700; }
+  button.danger { color: var(--danger); border-color: #E8C4C3; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  #status { font-size: 13px; color: var(--sub); }
+  #status.ok { color: #2F7A57; }
+  #status.error { color: var(--danger); }
+  #status.warn { color: #8A6A12; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tabs button { min-height: 44px; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 700; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 430px);
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+  }
+  .pane {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .pane h2 { margin: 0 0 12px; font-size: 15px; }
+  .pane-head { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 12px; }
+  .pane-head h2 { margin: 0; }
+
+  search form { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+  search label { font-size: 13px; color: var(--sub); flex: none; }
+  search input { flex: 1 1 auto; }
+
+  .table-wrapper {
+    overflow: auto;
+    max-block-size: min(62vh, 620px);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; }
+  thead { position: sticky; inset-block-start: 0; z-index: 2; background: #F4F2EA; }
+  th, td { padding: 9px 10px; text-align: start; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  thead th { font-size: 12px; color: var(--sub); font-weight: 700; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: #F7FBF8; }
+  tbody tr[aria-selected="true"] { background: #E8F5EE; }
+  td.name { white-space: normal; min-width: 8em; }
+  .row-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  .empty { padding: 24px 10px; color: var(--sub); text-align: center; }
+
+  form#editor fieldset {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin: 0 0 14px;
+    padding: 12px;
+  }
+  form#editor legend { padding: 0 6px; font-size: 12px; font-weight: 700; color: var(--sub); }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-block-end: 12px; }
+  .field:last-child { margin-block-end: 0; }
+  .field > label { font-size: 13px; font-weight: 700; }
+  .field .hint { font-size: 12px; color: var(--sub); }
+  input, select, textarea {
+    font: inherit;
+    font-size: max(16px, 1em);
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid #B9B6AC;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+  }
+  textarea { min-height: 68px; resize: vertical; }
+  .field [aria-invalid="true"] { border-color: var(--danger); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 420px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .checks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .checks label {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 40px; padding: 6px 10px;
+    border: 1px solid var(--line); border-radius: 999px;
+    font-size: 13px; cursor: pointer; background: #fff;
+  }
+  .checks label:has(input:checked) { background: var(--accent); border-color: var(--accent-strong); font-weight: 700; }
+  .checks input { width: auto; min-height: auto; accent-color: #4C9E77; }
+  .energy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+  .energy-grid .field { margin: 0; }
+  .energy-grid label { font-weight: 400; font-size: 12px; }
+  .energy-grid input { min-height: 40px; }
+
+  .form-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .notice {
+    background: var(--warn-bg); border: 1px solid var(--warn-line);
+    border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px;
+  }
+  .notice[hidden] { display: none; }
+  .visually-hidden {
+    position: absolute; clip-path: inset(50%); overflow: hidden;
+    width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>プラコロ データ編集</h1>
+  <p class="lead">
+    新商品のキャラクター・ワザを追加・修正するページです。編集後に「plakoro-data.js を書き出す」を押し、
+    ダウンロードしたファイルで <code>data/plakoro-data.js</code> を上書きして commit してください。
+    このページとデータはブラウザ内だけで動き、外部には送信しません。
+  </p>
+  <div class="toolbar">
+    <button type="button" class="primary" id="export">plakoro-data.js を書き出す</button>
+    <button type="button" id="copy-json">JSON をコピー</button>
+    <button type="button" id="reset-all">元のデータに戻す</button>
+    <span id="status" role="status" aria-live="polite"></span>
+  </div>
+</header>
+
+<main>
+  <div class="tabs" role="group" aria-label="編集するデータ種別">
+    <button type="button" id="tab-chara" data-tab="chara" aria-pressed="true">キャラクター</button>
+    <button type="button" id="tab-waza" data-tab="waza" aria-pressed="false">ワザ</button>
+  </div>
+
+  <div class="layout">
+    <section class="pane" aria-labelledby="list-heading">
+      <div class="pane-head">
+        <h2 id="list-heading">一覧</h2>
+        <button type="button" id="new-item">＋ 新規追加</button>
+      </div>
+      <search>
+        <form role="search" id="search-form" onsubmit="return false;">
+          <label for="search">絞り込み</label>
+          <input type="search" id="search" name="search" autocomplete="off" spellcheck="false" placeholder="ID・名前・タイプなど">
+        </form>
+      </search>
+      <div class="table-wrapper" id="table-wrapper" role="region" aria-labelledby="list-heading" tabindex="0">
+        <table>
+          <caption class="visually-hidden" id="table-caption">キャラクター一覧</caption>
+          <thead id="table-head"></thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="pane" aria-labelledby="form-heading">
+      <h2 id="form-heading">編集</h2>
+      <div class="notice" id="draft-notice" hidden>
+        前回の編集内容をブラウザから復元しました。書き出し前のデータです。
+      </div>
+      <form id="editor" novalidate>
+        <div id="form-fields"></div>
+        <div class="form-actions">
+          <button type="submit" class="primary" id="save">保存</button>
+          <button type="button" id="duplicate">複製して新規</button>
+          <button type="button" class="danger" id="delete">削除</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</main>
+
+<datalist id="effect-types"></datalist>
+
+<script>
+(() => {
+  "use strict";
+
+  const DRAFT_KEY = "plakoro_editor_draft_v1";
+  const TYPES = ["くさ", "ほのお", "みず", "かみなり", "ちょう", "かくとう", "あく", "はがね", "ひこう", "無色"];
+  const DICE = ["立", "上", "下", "右", "左", "逆"];
+
+  const CHARA_KEYS = ["id", "name", "type", "HP", "weakness_type1", "weakness_damage1", "weakness_type2", "weakness_damage2", "image_URL"];
+  const WAZA_KEYS = [
+    "id", "chara_name", "waza_name", "waza_type", "waza_damage", "waza_effect", "waza_effect_type", "waza_effect_value",
+    "chara_die1", "chara_effect1", "chara_effect_type1", "chara_effect_value1",
+    "chara_die2", "chara_effect2", "chara_effect_type2", "chara_effect_value2",
+    "waza_energy",
+    "chara_die3", "chara_effect3", "chara_effect_type3", "chara_effect_value3"
+  ];
+
+  const CHARA_FIELDS = [
+    { key: "id", label: "ID", type: "text", required: true, placeholder: "例: STC04-002", hint: "半角英数字とハイフン。重複不可。", group: "基本情報" },
+    { key: "name", label: "名前", type: "text", required: true, placeholder: "例: ピカチュウ", group: "基本情報" },
+    { key: "type", label: "タイプ", type: "select", options: TYPES, required: true, group: "基本情報" },
+    { key: "HP", label: "HP", type: "number", min: 0, max: 9999, step: 10, fallback: 120, group: "基本情報" },
+    { key: "weakness_type1", label: "弱点タイプ", type: "select", options: TYPES, allowEmpty: true, group: "弱点" },
+    { key: "weakness_damage1", label: "弱点ダメージ", type: "number", min: 0, max: 9999, step: 10, fallback: 20, group: "弱点" },
+    { key: "weakness_type2", label: "弱点タイプ（2つ目）", type: "select", options: TYPES, allowEmpty: true, group: "弱点" },
+    { key: "weakness_damage2", label: "弱点ダメージ（2つ目）", type: "number", min: 0, max: 9999, step: 10, fallback: 0, group: "弱点" },
+    { key: "image_URL", label: "画像URL", type: "url", placeholder: "https://…", hint: "空欄可。公式ずかんの画像URLなど。", group: "画像" }
+  ];
+
+  const WAZA_FIELDS = [
+    { key: "id", label: "ID", type: "text", required: true, placeholder: "例: STW04-007", hint: "半角英数字とハイフン。重複不可。", group: "ワザ基本情報" },
+    { key: "chara_name", label: "キャラクター", type: "select", optionsFrom: "charaNames", required: true, group: "ワザ基本情報" },
+    { key: "waza_name", label: "ワザ名", type: "text", required: true, placeholder: "例: 10まんボルト", group: "ワザ基本情報" },
+    { key: "waza_type", label: "タイプ", type: "select", options: TYPES, required: true, group: "ワザ基本情報" },
+    { key: "waza_damage", label: "基本ダメージ", type: "number", min: 0, max: 9999, step: 10, fallback: 0, group: "ワザ基本情報" },
+    { key: "waza_energy", label: "必要なエネルギー", type: "energy", hint: "各タイプの個数を指定します。", group: "ワザ基本情報" },
+    { key: "waza_effect", label: "ワザ効果テキスト", type: "textarea", group: "ワザ効果" },
+    { key: "waza_effect_type", label: "ワザ効果タイプ", type: "text", list: "effect-types", hint: "空欄可。既存の値を候補から選べます。", group: "ワザ効果" },
+    { key: "waza_effect_value", label: "ワザ効果の値", type: "number", min: 0, max: 9999, step: 10, fallback: 0, group: "ワザ効果" }
+  ];
+
+  for (let i = 1; i <= 3; i++) {
+    WAZA_FIELDS.push(
+      { key: "chara_die" + i, label: "コロ" + i + "（出目）", type: "dice", group: "コロ効果 " + i },
+      { key: "chara_effect" + i, label: "コロ効果" + i + "テキスト", type: "textarea", group: "コロ効果 " + i },
+      { key: "chara_effect_type" + i, label: "コロ効果" + i + "タイプ", type: "text", list: "effect-types", hint: "空欄可。", group: "コロ効果 " + i },
+      { key: "chara_effect_value" + i, label: "コロ効果" + i + "の値", type: "number", min: 0, max: 9999, step: 10, fallback: 0, group: "コロ効果 " + i }
+    );
+  }
+
+  const el = (id) => document.getElementById(id);
+  const statusEl = el("status");
+  const fieldsEl = el("form-fields");
+  const draftNotice = el("draft-notice");
+  const editorForm = el("editor");
+
+  const baseData = () => {
+    const src = window.PLAKORO_DATA || {};
+    return {
+      chara: JSON.parse(JSON.stringify(src.chara || [])),
+      waza: JSON.parse(JSON.stringify(src.waza || []))
+    };
+  };
+
+  let data = baseData();
+  let tab = "chara";
+  let selected = null;      // { kind, originalId } | null
+  let draftRestored = false;
+
+  const storage = {
+    read() {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.chara) || !Array.isArray(parsed.waza)) return null;
+        return parsed;
+      } catch (e) { return null; }
+    },
+    write() {
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); } catch (e) {}
+    },
+    clear() {
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+    }
+  };
+
+  function setStatus(message, kind) {
+    statusEl.textContent = message || "";
+    statusEl.className = kind || "";
+  }
+
+  const restored = storage.read();
+  if (restored) {
+    data = restored;
+    draftRestored = true;
+    draftNotice.hidden = false;
+  }
+
+  // ---- 候補（effect type） ----
+  function refreshEffectTypeOptions() {
+    const values = new Set();
+    data.waza.forEach((w) => {
+      ["waza_effect_type", "chara_effect_type1", "chara_effect_type2", "chara_effect_type3"].forEach((k) => {
+        if (w[k]) values.add(String(w[k]));
+      });
+    });
+    const list = el("effect-types");
+    list.innerHTML = "";
+    [...values].sort().forEach((v) => {
+      const opt = document.createElement("option");
+      opt.value = v;
+      list.appendChild(opt);
+    });
+  }
+
+  function charaNames() {
+    return [...new Set(data.chara.map((c) => c.name))].sort((a, b) => a.localeCompare(b, "ja"));
+  }
+
+  // ---- フォーム生成 ----
+  function currentFields() {
+    return tab === "chara" ? CHARA_FIELDS : WAZA_FIELDS;
+  }
+
+  function allFields() {
+    return [...CHARA_FIELDS, ...WAZA_FIELDS];
+  }
+
+  function makeId(prefix) {
+    return prefix + "-" + Math.random().toString(36).slice(2, 8);
+  }
+
+  function emptyItem() {
+    if (tab === "chara") {
+      return { id: makeId("CHARA"), name: "", type: "くさ", HP: 120, weakness_type1: "", weakness_damage1: 20, weakness_type2: "", weakness_damage2: 0, image_URL: "" };
+    }
+    return {
+      id: makeId("WAZA"), chara_name: charaNames()[0] || "", waza_name: "", waza_type: "くさ",
+      waza_damage: 0, waza_effect: "", waza_effect_type: "", waza_effect_value: 0,
+      chara_die1: "", chara_effect1: "", chara_effect_type1: "", chara_effect_value1: 0,
+      chara_die2: "", chara_effect2: "", chara_effect_type2: "", chara_effect_value2: 0,
+      waza_energy: "",
+      chara_die3: "", chara_effect3: "", chara_effect_type3: "", chara_effect_value3: 0
+    };
+  }
+
+  function fieldId(field) {
+    return "f-" + tab + "-" + field.key.replace(/[^a-zA-Z0-9_-]/g, "_");
+  }
+
+  function findItem(kind, id) {
+    const list = kind === "chara" ? data.chara : data.waza;
+    return list.find((row) => row.id === id) || null;
+  }
+
+  function renderForm(item) {
+    fieldsEl.innerHTML = "";
+    const fields = currentFields();
+    let currentGroup = null;
+    let fieldset = null;
+
+    fields.forEach((field) => {
+      if (field.group !== currentGroup) {
+        currentGroup = field.group;
+        fieldset = document.createElement("fieldset");
+        const legend = document.createElement("legend");
+        legend.textContent = currentGroup;
+        fieldset.appendChild(legend);
+        fieldsEl.appendChild(fieldset);
+      }
+      fieldset.appendChild(renderField(field, item ? item[field.key] : undefined));
+    });
+
+    // 選択状態に応じたボタン制御
+    const isExisting = item && findItem(tab, item.id);
+    el("delete").disabled = !isExisting;
+    el("duplicate").disabled = !item;
+    el("form-heading").textContent = isExisting ? "編集: " + (item.name || item.waza_name || item.id) : "新規追加";
+  }
+
+  function renderField(field, value) {
+    const wrap = document.createElement("div");
+    wrap.className = "field";
+    const id = fieldId(field);
+
+    const label = document.createElement("label");
+    label.htmlFor = id;
+    label.textContent = field.label;
+    if (field.required) {
+      const star = document.createElement("span");
+      star.textContent = " *";
+      star.setAttribute("aria-hidden", "true");
+      label.appendChild(star);
+    }
+    wrap.appendChild(label);
+
+    let control;
+
+    if (field.type === "select") {
+      control = document.createElement("select");
+      if (field.allowEmpty) {
+        const empty = document.createElement("option");
+        empty.value = "";
+        empty.textContent = "（なし）";
+        control.appendChild(empty);
+      }
+      const options = field.options || (field.optionsFrom === "charaNames" ? charaNames() : []);
+      options.forEach((opt) => {
+        const o = document.createElement("option");
+        o.value = opt;
+        o.textContent = opt;
+        control.appendChild(o);
+      });
+      control.value = value == null ? (field.allowEmpty ? "" : (options[0] || "")) : String(value);
+    } else if (field.type === "textarea") {
+      control = document.createElement("textarea");
+      control.value = value == null ? "" : String(value);
+    } else if (field.type === "dice") {
+      control = document.createElement("div");
+      control.className = "checks";
+      control.id = id;
+      control.setAttribute("role", "group");
+      control.setAttribute("aria-labelledby", "lbl-" + id);
+      label.id = "lbl-" + id;
+      label.htmlFor = "";
+      const selectedDice = new Set(String(value || "").replace(/"/g, "").split(",").map((s) => s.trim()).filter(Boolean));
+      DICE.forEach((die, i) => {
+        const lab = document.createElement("label");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.value = die;
+        cb.checked = selectedDice.has(die);
+        cb.dataset.dice = "1";
+        cb.id = id + "-" + i;
+        lab.htmlFor = cb.id;
+        lab.appendChild(cb);
+        lab.appendChild(document.createTextNode(die));
+        control.appendChild(lab);
+      });
+    } else if (field.type === "energy") {
+      control = document.createElement("div");
+      control.className = "energy-grid";
+      control.id = id;
+      control.setAttribute("role", "group");
+      control.setAttribute("aria-labelledby", "lbl-" + id);
+      label.id = "lbl-" + id;
+      label.htmlFor = "";
+      const tokens = String(value || "").replace(/"/g, "").split(",").map((s) => s.trim()).filter(Boolean);
+      const counts = {};
+      tokens.forEach((t) => { counts[t] = (counts[t] || 0) + 1; });
+      TYPES.forEach((type) => {
+        const f = document.createElement("div");
+        f.className = "field";
+        const l = document.createElement("label");
+        const inputId = id + "-" + TYPES.indexOf(type);
+        l.htmlFor = inputId;
+        l.textContent = type;
+        const inp = document.createElement("input");
+        inp.type = "number";
+        inp.min = "0";
+        inp.max = "9";
+        inp.step = "1";
+        inp.value = String(counts[type] || 0);
+        inp.dataset.energy = type;
+        inp.id = inputId;
+        f.appendChild(l);
+        f.appendChild(inp);
+        control.appendChild(f);
+      });
+    } else {
+      control = document.createElement("input");
+      control.type = field.type === "number" ? "number" : field.type;
+      if (field.type === "number") {
+        if (field.min != null) control.min = String(field.min);
+        if (field.max != null) control.max = String(field.max);
+        control.step = String(field.step || 1);
+        control.inputMode = "numeric";
+      }
+      if (field.placeholder) control.placeholder = field.placeholder;
+      if (field.list) control.setAttribute("list", field.list);
+      let v = value;
+      if ((v == null || v === "") && field.fallback != null) v = field.fallback;
+      control.value = v == null ? "" : String(v);
+    }
+
+    if (control.tagName !== "DIV") control.id = id;
+    control.name = field.key;
+    if (field.required) control.setAttribute("required", "required");
+    if (field.hint) {
+      const hint = document.createElement("span");
+      hint.className = "hint";
+      hint.id = id + "-hint";
+      hint.textContent = field.hint;
+      control.setAttribute("aria-describedby", hint.id);
+      wrap.appendChild(control);
+      wrap.appendChild(hint);
+    } else {
+      wrap.appendChild(control);
+    }
+    return wrap;
+  }
+
+  function readForm() {
+    const out = {};
+    const fields = currentFields();
+    fields.forEach((field) => {
+      const id = fieldId(field);
+      if (field.type === "dice") {
+        const box = document.getElementById(id);
+        const chosen = box ? [...box.querySelectorAll('input[data-dice]:checked')].map((c) => c.value) : [];
+        out[field.key] = chosen.length ? chosen.join(",") : null;
+      } else if (field.type === "energy") {
+        const box = document.getElementById(id);
+        const tokens = [];
+        if (box) {
+          box.querySelectorAll("input[data-energy]").forEach((inp) => {
+            const n = Math.max(0, Math.min(9, parseInt(inp.value, 10) || 0));
+            for (let i = 0; i < n; i++) tokens.push(inp.dataset.energy);
+          });
+        }
+        out[field.key] = tokens.length ? tokens.join(",") : null;
+      } else {
+        const control = document.getElementById(id);
+        if (!control) { out[field.key] = ""; return; }
+        if (field.type === "number") {
+          const n = parseInt(control.value, 10);
+          out[field.key] = Number.isFinite(n) ? n : (field.fallback || 0);
+        } else {
+          out[field.key] = control.value;
+        }
+      }
+    });
+    return out;
+  }
+
+  // ---- 一覧 ----
+  function rowMatches(row, query) {
+    if (!query) return true;
+    const q = query.toLowerCase();
+    return Object.values(row).some((v) => String(v == null ? "" : v).toLowerCase().includes(q));
+  }
+
+  function renderList() {
+    const query = el("search").value.trim();
+    const rows = (tab === "chara" ? data.chara : data.waza).filter((row) => rowMatches(row, query));
+
+    const columns = tab === "chara"
+      ? [
+          { label: "ID", render: (r) => span(r.id, "row-id") },
+          { label: "名前", render: (r) => span(r.name, "name") },
+          { label: "タイプ", render: (r) => span(r.type) },
+          { label: "HP", render: (r) => span(r.HP) }
+        ]
+      : [
+          { label: "ID", render: (r) => span(r.id, "row-id") },
+          { label: "キャラ", render: (r) => span(r.chara_name) },
+          { label: "ワザ名", render: (r) => span(r.waza_name, "name") },
+          { label: "タイプ", render: (r) => span(r.waza_type) },
+          { label: "ダメージ", render: (r) => span(r.waza_damage) }
+        ];
+
+    const head = el("table-head");
+    head.innerHTML = "";
+    const htr = document.createElement("tr");
+    columns.forEach((c) => {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = c.label;
+      htr.appendChild(th);
+    });
+    head.appendChild(htr);
+
+    el("table-caption").textContent = tab === "chara" ? "キャラクター一覧" : "ワザ一覧";
+
+    const body = el("table-body");
+    body.innerHTML = "";
+    if (rows.length === 0) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = columns.length;
+      td.className = "empty";
+      td.textContent = "該当するデータがありません。";
+      tr.appendChild(td);
+      body.appendChild(tr);
+      return;
+    }
+    rows.forEach((row) => {
+      const tr = document.createElement("tr");
+      tr.dataset.id = row.id;
+      tr.setAttribute("aria-selected", selected && selected.originalId === row.id ? "true" : "false");
+      columns.forEach((c) => {
+        const td = document.createElement("td");
+        if (c.label === "ID") {
+          // 行選択はボタンで行う（キーボード操作可能にするため）
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "row-id";
+          btn.style.cssText = "all:unset;cursor:pointer;font:inherit;font-size:12px;";
+          btn.textContent = String(row.id);
+          btn.addEventListener("click", (e) => { e.stopPropagation(); selectItem(row.id); });
+          td.appendChild(btn);
+        } else {
+          td.appendChild(c.render(row));
+        }
+        tr.appendChild(td);
+      });
+      tr.addEventListener("click", () => selectItem(row.id));
+      body.appendChild(tr);
+    });
+
+    el("list-heading").textContent = (tab === "chara" ? "キャラクター" : "ワザ") + "一覧（" + rows.length + " 件）";
+  }
+
+  function span(text, className) {
+    const s = document.createElement("span");
+    s.textContent = text == null ? "" : String(text);
+    if (className) s.className = className;
+    return s;
+  }
+
+  // ---- 操作 ----
+  function selectItem(id) {
+    const item = findItem(tab, id);
+    if (!item) return;
+    selected = { kind: tab, originalId: id };
+    renderForm(JSON.parse(JSON.stringify(item)));
+    renderList();
+    el("form-heading").focus?.();
+  }
+
+  function startNew() {
+    selected = { kind: tab, originalId: null };
+    renderForm(emptyItem());
+    renderList();
+  }
+
+  function validateAndSave(event) {
+    event.preventDefault();
+    const values = readForm();
+    const idControl = document.getElementById(fieldId(currentFields()[0]));
+    const list = tab === "chara" ? data.chara : data.waza;
+    const originalId = selected && selected.originalId;
+    const duplicate = list.some((row) => row.id === values.id && row.id !== originalId);
+
+    // カスタム検証（重複ID）
+    if (duplicate) {
+      idControl.setCustomValidity("このIDは既に使われています。");
+    } else {
+      idControl.setCustomValidity("");
+    }
+
+    if (!editorForm.checkValidity()) {
+      const invalid = editorForm.querySelector(":invalid");
+      if (invalid) {
+        invalid.setAttribute("aria-invalid", "true");
+        invalid.focus();
+      }
+      setStatus("入力内容を確認してください。", "error");
+      editorForm.reportValidity();
+      return;
+    }
+
+    const item = {};
+    const keys = tab === "chara" ? CHARA_KEYS : WAZA_KEYS;
+    keys.forEach((key) => { item[key] = values[key] !== undefined ? values[key] : null; });
+
+    if (tab === "chara") {
+      if (!item.weakness_type1) { item.weakness_type1 = null; item.weakness_damage1 = 0; }
+      if (!item.weakness_type2) { item.weakness_type2 = null; item.weakness_damage2 = 0; }
+    } else {
+      [1, 2, 3].forEach((i) => {
+        if (!item["chara_effect_type" + i]) item["chara_effect_type" + i] = "";
+      });
+    }
+
+    if (originalId != null) {
+      const idx = list.findIndex((row) => row.id === originalId);
+      if (idx >= 0) list[idx] = item;
+    } else {
+      list.push(item);
+    }
+
+    data[tab].sort((a, b) => String(a.id).localeCompare(String(b.id), "ja"));
+    selected = { kind: tab, originalId: item.id };
+    storage.write();
+    refreshEffectTypeOptions();
+    renderList();
+    renderForm(JSON.parse(JSON.stringify(item)));
+    setStatus("保存しました（ブラウザ内）。書き出して commit すると反映されます。", "ok");
+    // 保存後は次の入力をしやすいよう先頭項目へ
+    const first = document.getElementById(fieldId(currentFields()[0]));
+    if (first) first.focus();
+  }
+
+  function duplicateItem() {
+    if (!selected) return;
+    const source = findItem(tab, selected.originalId);
+    if (!source) return;
+    const copy = JSON.parse(JSON.stringify(source));
+    copy.id = makeId(tab === "chara" ? "CHARA" : "WAZA");
+    if (tab === "waza") copy.waza_name = (copy.waza_name || "") + "（コピー）";
+    selected = { kind: tab, originalId: null };
+    renderForm(copy);
+    setStatus("複製しました。ID と内容を直して保存してください。", "warn");
+  }
+
+  function deleteItem() {
+    if (!selected || selected.originalId == null) return;
+    const item = findItem(tab, selected.originalId);
+    if (!item) return;
+    const name = item.name || item.waza_name || item.id;
+    if (!confirm("「" + name + "」を削除します。よろしいですか？")) return;
+    const list = tab === "chara" ? data.chara : data.waza;
+    const idx = list.findIndex((row) => row.id === selected.originalId);
+    if (idx >= 0) list.splice(idx, 1);
+    selected = null;
+    storage.write();
+    refreshEffectTypeOptions();
+    renderList();
+    renderForm(emptyItem());
+    setStatus("削除しました。書き出して commit すると反映されます。", "ok");
+  }
+
+  // ---- 書き出し ----
+  function serialize() {
+    const chara = data.chara.map((row) => orderKeys(row, CHARA_KEYS));
+    const waza = data.waza.map((row) => orderKeys(row, WAZA_KEYS));
+    const indent = (text) => text.split("\n").map((line) => "  " + line).join("\n");
+    const date = new Date().toISOString().slice(0, 10);
+    return [
+      "/* プラコロ マスターデータ（Supabase から移行）",
+      " * 取得元: beymetchannel/PlakoroBattle の PLAKORO_CHARA / PLAKORO_WAZA",
+      " * 最終更新: " + date + " / 文字コード: UTF-8",
+      " * データを直すときは data-editor.html を使う（キー名は元DBのまま）",
+      " */",
+      "window.PLAKORO_DATA = {",
+      "  chara: " + indent(JSON.stringify(chara, null, 2)).trimStart() + ",",
+      "  waza: " + indent(JSON.stringify(waza, null, 2)).trimStart(),
+      "};",
+      ""
+    ].join("\n");
+  }
+
+  function orderKeys(row, keys) {
+    const out = {};
+    keys.forEach((k) => { out[k] = row[k] !== undefined ? row[k] : null; });
+    return out;
+  }
+
+  async function exportFile() {
+    const text = serialize();
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) { /* クリップボード不可でもダウンロードは続行 */ }
+    const blob = new Blob([text], { type: "text/javascript;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "plakoro-data.js";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus("plakoro-data.js を書き出しました。data/ に上書きして commit してください。", "ok");
+  }
+
+  async function copyJson() {
+    const text = JSON.stringify({ chara: data.chara, waza: data.waza }, null, 2);
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus("JSON をコピーしました。", "ok");
+    } catch (e) {
+      setStatus("コピーできませんでした（ブラウザの権限をご確認ください）。", "error");
+    }
+  }
+
+  function switchTab(next) {
+    if (next === tab) return;
+    tab = next;
+    selected = null;
+    el("tab-chara").setAttribute("aria-pressed", String(tab === "chara"));
+    el("tab-waza").setAttribute("aria-pressed", String(tab === "waza"));
+    el("search").value = "";
+    renderList();
+    renderForm(emptyItem());
+  }
+
+  // ---- イベント ----
+  editorForm.addEventListener("submit", validateAndSave);
+  editorForm.addEventListener("input", (e) => {
+    if (e.target.matches("input, select, textarea")) {
+      e.target.setAttribute("aria-invalid", "false");
+      if (e.target.setCustomValidity) e.target.setCustomValidity("");
+    }
+  });
+  el("search").addEventListener("input", renderList);
+  el("new-item").addEventListener("click", startNew);
+  el("duplicate").addEventListener("click", duplicateItem);
+  el("delete").addEventListener("click", deleteItem);
+  el("export").addEventListener("click", exportFile);
+  el("copy-json").addEventListener("click", copyJson);
+  el("reset-all").addEventListener("click", () => {
+    if (!confirm("ブラウザ内の編集内容を破棄して、ファイルの元データに戻します。よろしいですか？")) return;
+    storage.clear();
+    data = baseData();
+    draftRestored = false;
+    draftNotice.hidden = true;
+    selected = null;
+    refreshEffectTypeOptions();
+    renderList();
+    renderForm(emptyItem());
+    setStatus("元のデータに戻しました。", "ok");
+  });
+  el("tab-chara").addEventListener("click", () => switchTab("chara"));
+  el("tab-waza").addEventListener("click", () => switchTab("waza"));
+
+  // ---- 初期描画 ----
+  refreshEffectTypeOptions();
+  renderList();
+  renderForm(emptyItem());
+  if (draftRestored) setStatus("未書き出しの編集を復元しました。", "warn");
+})();
+</script>
+</body>
+</html>
