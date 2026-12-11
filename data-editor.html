@@ -660,6 +660,7 @@
 
   function validateAndSave(event) {
     event.preventDefault();
+    let renameNote = "";
     const values = readForm();
     const idControl = document.getElementById(fieldId(currentFields()[0]));
     const list = tab === "chara" ? data.chara : data.waza;
@@ -699,7 +700,18 @@
 
     if (originalId != null) {
       const idx = list.findIndex((row) => row.id === originalId);
-      if (idx >= 0) list[idx] = item;
+      if (idx >= 0) {
+        const previous = list[idx];
+        list[idx] = item;
+        // キャラクター名を変えたら、そのキャラのワザの chara_name も追従させる
+        if (tab === "chara" && previous.name !== item.name) {
+          let renamed = 0;
+          data.waza.forEach((w) => {
+            if (w.chara_name === previous.name) { w.chara_name = item.name; renamed++; }
+          });
+          if (renamed > 0) renameNote = "（ワザ " + renamed + " 件のキャラクター名も更新）";
+        }
+      }
     } else {
       list.push(item);
     }
@@ -710,7 +722,7 @@
     refreshEffectTypeOptions();
     renderList();
     renderForm(JSON.parse(JSON.stringify(item)));
-    setStatus("保存しました（ブラウザ内）。書き出して commit すると反映されます。", "ok");
+    setStatus("保存しました（ブラウザ内）。書き出して commit すると反映されます。" + renameNote, "ok");
     // 保存後は次の入力をしやすいよう先頭項目へ
     const first = document.getElementById(fieldId(currentFields()[0]));
     if (first) first.focus();
@@ -733,7 +745,12 @@
     const item = findItem(tab, selected.originalId);
     if (!item) return;
     const name = item.name || item.waza_name || item.id;
-    if (!confirm("「" + name + "」を削除します。よろしいですか？")) return;
+    let warning = "「" + name + "」を削除します。よろしいですか？";
+    if (tab === "chara") {
+      const related = data.waza.filter((w) => w.chara_name === item.name).length;
+      if (related > 0) warning = "「" + name + "」にはワザが " + related + " 件あります。キャラクターだけを削除すると、ワザは紐づかないまま残ります。削除しますか？";
+    }
+    if (!confirm(warning)) return;
     const list = tab === "chara" ? data.chara : data.waza;
     const idx = list.findIndex((row) => row.id === selected.originalId);
     if (idx >= 0) list.splice(idx, 1);
