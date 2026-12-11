@@ -12,6 +12,7 @@ import {
   parseProduct,
   type DexMoveCard,
 } from "./dex/parse";
+import { load } from "../src/data";
 import existing from "../data/plakoro-data.json";
 
 const BASE = "https://plakoro-dex.com";
@@ -22,9 +23,10 @@ const DELAY_MS = 1100;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 let lastFetch = 0;
-async function getHtml(path: string): Promise<string> {
+// sitemap は新しい商品を拾う入口なので、キャッシュを使わず毎回取り直す
+async function getHtml(path: string, fresh = false): Promise<string> {
   const file = join(CACHE, path.replace(/^\//, "").replace(/\//g, "__") + ".html");
-  if (existsSync(file)) return Bun.file(file).text();
+  if (!fresh && existsSync(file)) return Bun.file(file).text();
   const wait = lastFetch + DELAY_MS - Date.now();
   if (wait > 0) await sleep(wait);
   lastFetch = Date.now();
@@ -45,8 +47,10 @@ interface Draft {
   unmatched: Array<{ where: string; text: string; reason: string }>;
 }
 
+const idByName = new Map(existing.waza.map((w) => [`${w.chara_name}|${w.waza_name}`, w.id]));
+
 async function main() {
-  const sitemap = await getHtml("/sitemap.xml");
+  const sitemap = await getHtml("/sitemap.xml", true);
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(BASE, ""));
   const moveUrls = locs.filter((p) => p.startsWith("/move-cards/"));
   const productUrls = locs.filter((p) => p.startsWith("/products/"));
@@ -62,21 +66,35 @@ async function main() {
     unmatched: [],
   };
 
+  const failures: string[] = [];
+  const fetchOrNull = async (url: string) => {
+    try {
+      return await getHtml(url);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      failures.push(url);
+      draft.unmatched.push({ where: url, text: msg, reason: "取得失敗" });
+      return null;
+    }
+  };
+
   for (const url of moveUrls) {
     const slug = url.replace("/move-cards/", "");
-    const card = parseMoveCard(await getHtml(url), slug);
+    const html = await fetchOrNull(url);
+    if (!html) continue;
+    const card = parseMoveCard(html, slug);
+    if (!card.usableBy) draft.unmatched.push({ where: slug, text: card.name, reason: "使用可能が不明" });
     for (const t of card.unmappedTypes) draft.unmatched.push({ where: slug, text: t, reason: "未知のタイプ" });
     for (const ce of card.charaEffects) {
       for (const o of ce.unmappedOrientations) draft.unmatched.push({ where: slug, text: o, reason: "未知の向き" });
     }
-    const spin = /キャラコロを合計(\d+)回振る/.exec(card.effectTexts.join(" "))?.[1];
     const ctx = {
       damage: card.damage,
-      charaSpinCount: spin ? Number(spin) : undefined,
+      charaSpinCount: card.charaSpinCount ?? undefined,
       selfOrientations: card.charaEffects[0]?.orientations,
       resolveWazaId: (name: string) => {
-        const hit = existing.waza.find((w) => w.chara_name === card.usableBy && w.waza_name === name);
-        return hit ? hit.id : null;
+        const hit = idByName.get(`${card.usableBy}|${name}`);
+        return hit ?? null;
       },
     };
     const effectGuess = card.charaEffects.map((ce) => {
@@ -92,22 +110,27 @@ async function main() {
   }
 
   for (const url of productUrls) {
-    const p = parseProduct(await getHtml(url), url.replace("/products/", ""));
+    const html = await fetchOrNull(url);
+    if (!html) continue;
+    const p = parseProduct(html, url.replace("/products/", ""));
     draft.products.push({ slug: p.slug, name: p.name, kind: p.kind, moveCards: p.moveCards.length, charaCards: p.charaCards.length });
   }
 
   for (const url of charaUrls) {
-    const c = parseCharacterCard(await getHtml(url), url.replace("/character-cards/", ""));
+    const html = await fetchOrNull(url);
+    if (!html) continue;
+    const c = parseCharacterCard(html, url.replace("/character-cards/", ""));
     draft.characterCards.push({ slug: c.slug, name: c.name, type: c.type, hp: c.hp, weakness: c.weakness, weaknessDamage: c.weaknessDamage });
   }
 
   await mkdir(OUT, { recursive: true });
   await Bun.write(join(OUT, "dex-draft.json"), JSON.stringify(draft, null, 1) + "\n");
 
-  // 既存データとの突き合わせ
+  // 既存データとの突き合わせ（正規化はアプリ本体と同じ load() を通す）
   const key = (name: string, move: string, type: string, dmg: number, cost: string[]) =>
     [name, move, type, dmg, [...cost].sort().join(",")].join("|");
-  const have = new Set(existing.waza.map((w) => key(w.chara_name, w.waza_name, w.waza_type, Number(w.waza_damage), String(w.waza_energy ?? "").split(",").filter(Boolean))));
+  const existingMoves = Object.values(load(existing as never).MOVES);
+  const have = new Set(existingMoves.map((m) => key(m.chara_name, m.name, m.type, m.baseDamage, m.cost)));
   const missing = draft.moveCards.filter(
     (c) => c.usableBy && !have.has(key(c.usableBy, c.name, c.type ?? "", c.damage, c.cost)),
   );
@@ -118,6 +141,10 @@ async function main() {
   const byReason = new Map<string, number>();
   for (const u of draft.unmatched) byReason.set(u.reason, (byReason.get(u.reason) ?? 0) + 1);
   for (const [r, n] of byReason) console.log(`  未判定 ${r}: ${n}`);
+  if (failures.length) {
+    console.error(`取得に失敗: ${failures.length} 件（draft は残りの結果で書き出した）`);
+    process.exitCode = 1;
+  }
 }
 
 await main();

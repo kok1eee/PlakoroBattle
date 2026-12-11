@@ -1,7 +1,9 @@
 // plakoro-dex.com の詳細ページ（サーバー描画 HTML）を読む。純関数のみ。
 // /api/ は robots.txt で Disallow なので呼ばない。
 
-export type Orientation = "立" | "上" | "下" | "右" | "左" | "逆";
+import type { Orientation } from "../../src/types";
+
+export type { Orientation };
 
 // 図鑑の 5 区分を 6 面に展開する。既存データで照合済み:
 //   10まんボルト 立,左,右 = 立ち,横向き / かじる 立,上 = 立ち,仰向け / みずでっぽう 立,下 = 立ち,うつぶせ
@@ -45,6 +47,7 @@ export interface DexMoveCard {
   charaEffects: DexCharaEffect[];
   products: string[];
   unmappedTypes: string[];
+  charaSpinCount: number | null;
 }
 
 function orientationsOf(block: string): { orientations: Orientation[]; unmapped: string[] } {
@@ -92,7 +95,20 @@ export function parseMoveCard(html: string, slug: string): DexMoveCard {
   }
 
   const products = [...new Set([...html.matchAll(/href="\/products\/([^"#?]+)"/g)].map((m) => m[1]))];
-  return { slug, name, type, damage, cost, usableBy, effectTexts, charaEffects, products, unmappedTypes };
+  const spin = /キャラコロを合計(\d+)回振る/.exec(effectTexts.join(" "))?.[1];
+  return {
+    slug,
+    name,
+    type,
+    damage,
+    cost,
+    usableBy,
+    effectTexts,
+    charaEffects,
+    products,
+    unmappedTypes,
+    charaSpinCount: spin ? Number(spin) : null,
+  };
 }
 
 export interface DexProduct {
@@ -101,7 +117,6 @@ export interface DexProduct {
   kind: string;
   moveCards: string[];
   charaCards: string[];
-  pokemon: string[];
 }
 
 export function parseProduct(html: string, slug: string): DexProduct {
@@ -109,8 +124,7 @@ export function parseProduct(html: string, slug: string): DexProduct {
   const kind = /<p class="eyebrow"[^>]*>([^<]+)<\/p>/.exec(html)?.[1]?.trim() ?? "";
   const moveCards = [...new Set([...html.matchAll(/href="\/move-cards\/([^"#?]+)"/g)].map((m) => m[1]))];
   const charaCards = [...new Set([...html.matchAll(/href="\/character-cards\/([^"#?]+)"/g)].map((m) => m[1]))];
-  const pokemon = [...new Set([...html.matchAll(/href="\/pokemon\/([^"#?]+)"/g)].map((m) => m[1]).filter((p) => p !== "pikachu" || html.includes("関連ポケモン")))];
-  return { slug, name, kind, moveCards, charaCards, pokemon };
+  return { slug, name, kind, moveCards, charaCards };
 }
 
 export interface DexCharacterCard {
