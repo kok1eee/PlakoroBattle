@@ -19,44 +19,36 @@
 
 ## データ更新（新商品が出たとき）
 
-1. `data-editor.html` を開く（公開ページの `/data-editor.html`、またはローカル）
+1. `bun run dev` で起動し、`/data-editor.html` を開く（公開ページの `/data-editor.html` でも可）
 2. 「キャラクター」「ワザ」タブで **＋ 新規追加** または一覧から既存項目を選択
 3. 内容を入力して **保存**
-4. **plakoro-data.js を書き出す** を押してダウンロード
-5. ダウンロードしたファイルで `data/plakoro-data.js` を上書き
-6. commit して push すると GitHub Pages に自動反映
+4. **plakoro-data.json を書き出す** を押してダウンロード
+5. ダウンロードしたファイルで `data/plakoro-data.json` を上書き
+6. commit して push すると GitHub Actions が typecheck / test / build して Pages に反映
 
-編集内容はブラウザの localStorage に自動保存されます。
-「元のデータに戻す」で破棄できます。このページは外部にデータを送信しません。
+編集内容はブラウザの localStorage に自動保存されます。「元のデータに戻す」で破棄できます。
 
-### 入力フィールドの意味
-
-| フィールド | 意味 |
-| --- | --- |
-| `id` | データの一意ID（半角英数字とハイフン） |
-| `chara_die1`〜`3` | コロの出目。`立,上,下,右,左,逆` のカンマ区切り |
-| `waza_energy` | 必要なエネルギーの並び（例: `かみなり,かみなり,かみなり,かみなり`） |
-| `*_effect_type` | アプリ側の処理を決めるキー。既存の値を候補から選ぶ |
-| `chara_effect_value1`〜`3` | コロ効果の数値 |
-
-## ローカルで動かす
+## 開発
 
 ```sh
-python3 -m http.server 8000
-# http://localhost:8000/
+bun install
+bun run dev        # 開発サーバー
+bun run typecheck  # 型チェック
+bun run test       # ルールのテスト（Vitest）
+bun run build      # dist/ に出力
 ```
-
-`index.html` を直接 `file://` で開いても動きます（データは `<script>` で読み込むため）。
 
 ## 構成
 
 ```
-index.html            アプリ本体
-data-editor.html      データ編集ページ（noindex）
-data/plakoro-data.js  マスターデータ（キャラ15件・ワザ126件）
-image/                カード画像・アイコン
-851Gkktt_005.ttf      フォント
-Corporate-Logo-Bold-ver3.otf
+index.html / data-editor.html   Vite の入口
+data/plakoro-data.json          マスターデータ（唯一の正）
+src/data.ts                     JSON → ワザ/キャラへの正規化
+src/rules/                      DOM 非依存のルール（damage / dice / effects）
+src/app.ts                      UI と状態（元コードの移設）
+src/editor.ts                   編集ページ
+tests/                          ルールのテスト
+public/image/                   カード画像・アイコン
 ```
 
 ## 元リポジトリの変更を取り込む

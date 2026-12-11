@@ -1,0 +1,1507 @@
+// @ts-nocheck  ponytail: UI 層は元の JS を移設しただけ。型付けは段階的に（ルール層は型付け済み）
+import { load, rawData } from "./data";
+import { computeDisplayDamage as computeDamage } from "./rules/damage";
+import { charaDiceOrientationAllowed, isCharaColorConditionMet } from "./rules/dice";
+import { pushDiceModBadge, runEffectQueue as runQueue, type EffectHost } from "./rules/effects";
+
+function computeDisplayDamage(mv, _mover, target) {
+  return computeDamage(mv, target, MOVES);
+}
+
+const effectHost: EffectHost = {
+  diceNumber: (max, mult, _c, cb) => showDicePrompt(max, mult, cb),
+  charaDiceCount: (n, v, ctx, cb) => showCharaDiceCountPrompt(n, v, ctx, cb),
+  charaDiceRepeat: (v, ctx, cb) => showCharaDiceRepeatPrompt(v, ctx, cb),
+  bindWaza: (key, count, _c, cb) => showBindWazaPrompt(key, count, cb),
+  eneCount: (v, ctx, cb) => showEneCountPrompt(v, ctx, cb),
+  charaDiceEnemyManual: (o, v, ctx, cb) => showCharaDiceEnemyManualPrompt(o, v, ctx, cb),
+  charaDiceComboEnemy: (n, o, v, ctx, cb) => showCharaDiceComboEnemyPrompt(n, o, v, ctx, cb),
+  charaDiceSelect: (o, v, ctx, who, cb) => showCharaDiceSelectPrompt(o, v, ctx, who, cb),
+};
+function runEffectQueue(queue, idx, ctx, done) {
+  runQueue(effectHost, queue, idx, ctx, done);
+}
+
+const TYPE_KANJI = {
+  "くさ": "草",
+  "ほのお": "炎",
+  "みず": "水",
+  "かみなり": "電",
+  "エスパー": "超",
+  "かくとう": "闘",
+  "あく": "悪",
+  "はがね": "鋼",
+  "ひこう": "飛",
+  "ドラゴン": "龍",
+  "ノーマル": "無"
+};
+
+function typeVar(t) {
+  return `var(--t-${t})`;
+}
+
+const TYPE_BG_COLORS = {
+  "無色": "#E4DFD2",
+  "ちょう": "#DCC4EC",
+  "かくとう": "#FFC79A",
+  "ほのお": "#FFACAC",
+  "みず": "#A8D4EA",
+  "くさ": "#B8E6C0",
+  "はがね": "#D3D6DA",
+  "あく": "#A3D9CE",
+  "ひこう": "#C6E6FA",
+  "かみなり": "#FFE58A"
+};
+
+const TYPE_BG_FALLBACK = "#ECEAE3";
+
+const CARD_BOTTOM_DARK = "#262420";
+
+function typeBgColor(t) {
+  return TYPE_BG_COLORS[t] || TYPE_BG_FALLBACK;
+}
+
+const PRELOAD_IMAGE_PATHS = [ "image/ICON/キャラコロ.png", "image/ICON/エネコロ1.png", "image/ICON/エネコロ2.png", "image/ICON/エネコロ3.png", "image/ICON/エネコロ4.png", "image/ICON/エネコロ5.png", "image/ICON/エネコロ6.png", ...Object.keys(TYPE_BG_COLORS).map(t => `image/BACK/back_${t}.png`) ];
+
+let preloadedImages = [];
+
+const IMAGE_LOAD_CACHE_KEY = "plakoro_image_load_cache_v1";
+
+function readImageLoadCache() {
+  try {
+    const raw = localStorage.getItem(IMAGE_LOAD_CACHE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function markImageLoaded(src) {
+  try {
+    const cache = readImageLoadCache();
+    if (!cache[src]) {
+      cache[src] = Date.now();
+      localStorage.setItem(IMAGE_LOAD_CACHE_KEY, JSON.stringify(cache));
+    }
+  } catch (e) {}
+}
+
+function loadImageWithTimeout(src, timeoutMs) {
+  return new Promise(resolve => {
+    let settled = false;
+    const img = new Image;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve(img);
+    };
+    img.onload = () => {
+      markImageLoaded(src);
+      finish();
+    };
+    img.onerror = finish;
+    setTimeout(finish, timeoutMs);
+    img.src = src;
+  });
+}
+
+function preloadEssentialImages() {
+  const cache = readImageLoadCache();
+  preloadedImages = PRELOAD_IMAGE_PATHS.map(src => {
+    const timeoutMs = cache[src] ? 1500 : 4e3;
+    return loadImageWithTimeout(src, timeoutMs);
+  });
+  return Promise.all(preloadedImages);
+}
+
+const essentialImagesReadyPromise = preloadEssentialImages();
+
+function preloadCharacterImages(characters) {
+  const cache = readImageLoadCache();
+  const tasks = characters.filter(c => c.imageUrl).map(c => {
+    const timeoutMs = cache[c.imageUrl] ? 1500 : 4e3;
+    return loadImageWithTimeout(c.imageUrl, timeoutMs);
+  });
+  return Promise.all(tasks);
+}
+
+let CHARACTERS = [];
+
+let MOVES = {};
+
+let isLoading = true;
+
+let loadError = null;
+
+async function loadData() {
+  isLoading = true;
+  loadError = null;
+  render();
+  // マスターデータは data/plakoro-data.json に同梱（外部DBに依存しない）
+  const charaData = rawData.chara;
+  const wazaData = rawData.waza;
+  if (!charaData || charaData.length === 0 || !wazaData || wazaData.length === 0) {
+    console.error("キャラ/ワザデータが0件でした。", charaData, wazaData);
+    isLoading = false;
+    loadError = "データ（data/plakoro-data.json）が読み込めませんでした。ファイルの配置をご確認ください。";
+    render();
+    return;
+  }
+  ({ MOVES, CHARACTERS } = load(rawData));
+  await Promise.all([ essentialImagesReadyPromise, preloadCharacterImages(CHARACTERS) ]);
+  isLoading = false;
+  render();
+}
+
+function newPlayer(name) {
+  return {
+    name: name,
+    character: null,
+    moveIds: [],
+    locked: false,
+    hp: 0,
+    maxHp: 0,
+    lastMoveId: null,
+    incomingDamageMod: 0,
+    incomingDamageNullify: null,
+    diceMod: 0,
+    diceModBadges: [],
+    bannedMoveIds: [],
+    bannedMoveSourceName: "",
+    committedBannedMoveIds: [],
+    committedBannedMoveSourceName: "",
+    charaDiceBlocked: false,
+    fixCharaDice: null,
+    charaDiceBlockedDisplay: undefined,
+    fixCharaDiceDisplay: undefined,
+    lastMoveFailed: false,
+    committedLastMoveId: null,
+    committedLastMoveFailed: false
+  };
+}
+
+let state = {
+  phase: "select",
+  players: {
+    A: newPlayer("トレーナーA"),
+    B: newPlayer("トレーナーB")
+  },
+  firstPlayer: null,
+  turnPlayer: null,
+  turnCount: 0,
+  modal: null,
+  editingPlayerKey: null,
+  selectedMove: null,
+  winner: null,
+  revealed: false,
+  effectPrompt: null,
+  repeatUsesLeft: null,
+  repeatActive: false
+};
+
+function opponentKey(k) {
+  return k === "A" ? "B" : "A";
+}
+
+const app = document.getElementById("app");
+
+let lastModalSheetSignature = null;
+
+function getModalSheetSignature() {
+  const m = state.modal;
+  if (!m) return null;
+  return m.type + ":" + (m.playerKey || "") + ":" + (m.tempChar ? m.tempChar.id : "");
+}
+
+function renderBoard() {
+  const board = document.createElement("div");
+  board.className = "board";
+  const row = document.createElement("div");
+  row.className = "player-row";
+  row.appendChild(renderPlayerCard("A"));
+  row.appendChild(renderPlayerCard("B"));
+  board.appendChild(row);
+  return board;
+}
+
+function renderTurnBoard() {
+  const board = document.createElement("div");
+  board.className = "board turn-board";
+  const row = document.createElement("div");
+  row.className = "player-row turn-row";
+  [ "A", "B" ].forEach(key => {
+    const card = renderPlayerCard(key);
+    card.classList.add(key === state.turnPlayer ? "turn-active" : "turn-inactive");
+    row.appendChild(card);
+  });
+  board.appendChild(row);
+  return board;
+}
+
+function render() {
+  const prevSheet = app.querySelector(".modal-sheet");
+  const prevScrollTop = prevSheet ? prevSheet.scrollTop : 0;
+  app.innerHTML = "";
+  if (isLoading) {
+    app.innerHTML = `<div style="display:flex; height:100%; align-items:center; justify-content:center; font-weight:800; font-size:16px; color:var(--sub);">NOW LOADING...</div>`;
+    return;
+  }
+  if (loadError) {
+    const errWrap = document.createElement("div");
+    errWrap.style.cssText = "display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:14px; padding:24px; text-align:center;";
+    const msg = document.createElement("div");
+    msg.style.cssText = "font-weight:800; font-size:14px; color:var(--ink); line-height:1.6;";
+    msg.textContent = "LOADINGに失敗しました";
+    const sub = document.createElement("div");
+    sub.style.cssText = "font-size:12px; color:var(--sub); max-width:320px; line-height:1.6;";
+    sub.textContent = loadError;
+    const btn = document.createElement("button");
+    btn.className = "btn";
+    btn.textContent = "もう一度読み込む";
+    btn.onclick = () => loadData();
+    errWrap.appendChild(msg);
+    errWrap.appendChild(sub);
+    errWrap.appendChild(btn);
+    app.appendChild(errWrap);
+    return;
+  }
+  const inBattleBoard = state.phase === "moveSelect" || state.phase === "diceRoll" || state.phase === "resolve" || state.phase === "effectPrompt";
+  app.appendChild(inBattleBoard ? renderTurnBoard() : state.phase === "select" ? renderSelectBoard() : renderBoard());
+  if (state.phase === "select" && !bothLocked()) {
+    const hint = document.createElement("div");
+    hint.className = "center-hint";
+    hint.textContent = "";
+    app.appendChild(hint);
+  }
+  if (state.phase === "moveSelect") app.appendChild(renderMoveSelectPanel());
+  if (state.phase === "diceRoll") app.appendChild(renderDiceOverlay());
+  if (state.phase === "resolve" || state.phase === "effectPrompt") app.appendChild(renderResolveMovesPanel());
+  if (state.phase === "effectPrompt") app.appendChild(renderEffectPromptOverlay());
+  if (state.phase === "win") app.appendChild(renderWinOverlay());
+  if (state.modal) app.appendChild(renderModal());
+  const newSheet = app.querySelector(".modal-sheet");
+  const newSheetSignature = getModalSheetSignature();
+  if (newSheet && newSheetSignature !== null && newSheetSignature === lastModalSheetSignature) {
+    newSheet.scrollTop = prevScrollTop;
+  }
+  lastModalSheetSignature = newSheetSignature;
+}
+
+function bothLocked() {
+  return state.players.A.locked && state.players.B.locked;
+}
+
+function hpBarClass(p) {
+  if (p.maxHp <= 0) return "";
+  const ratio = p.hp / p.maxHp;
+  if (ratio <= .2) return "crit";
+  if (ratio <= .5) return "low";
+  return "";
+}
+
+function renderPlayerCard(key) {
+  const p = state.players[key];
+  const inBattlePhase = state.phase === "moveSelect" || state.phase === "diceRoll" || state.phase === "resolve";
+  const isActiveTurn = state.turnPlayer === key && inBattlePhase;
+  const card = document.createElement("div");
+  card.className = "player-card" + (isActiveTurn ? " active-turn" : "");
+  card.id = "card-" + key;
+  const showAsSelected = p.locked && state.revealed;
+  const row1 = document.createElement("div");
+  row1.className = "pc-row1";
+  row1.style.background = showAsSelected ? inBattlePhase ? isActiveTurn ? typeBgColor(p.character.type) : "#FFFFFF" : typeBgColor(p.character.type) : "var(--card)";
+  const iconCol = document.createElement("div");
+  iconCol.className = "pc-icon-col";
+  const slot = document.createElement("div");
+  if (!showAsSelected) {
+    slot.className = "mon-slot null-slot";
+    slot.textContent = "未選択";
+  } else {
+    slot.className = "mon-slot";
+    const picSrc = p.character.imageUrl || `image/CHARA/${p.character.name}.png`;
+    slot.innerHTML = `<img src="${picSrc}" class="img-icon" alt="${p.character.name}">`;
+  }
+  slot.onclick = () => onCardTap(key);
+  iconCol.appendChild(slot);
+  row1.appendChild(iconCol);
+  const infoCol = document.createElement("div");
+  infoCol.className = "pc-info-col";
+  const status = document.createElement("div");
+  status.className = "pc-status";
+  if (showAsSelected) {
+    status.textContent = p.incomingDamageMod ? `効果: 次に受けるダメージ${p.incomingDamageMod > 0 ? "+" : ""}${p.incomingDamageMod}` : "";
+  }
+  infoCol.appendChild(status);
+  const nameHp = document.createElement("div");
+  nameHp.className = "pc-name-hp";
+  const nameWrap = document.createElement("div");
+  nameWrap.className = "pc-name-wrap";
+  if (showAsSelected) {
+    const typeIcon = document.createElement("div");
+    typeIcon.className = "pc-type-icon";
+    typeIcon.innerHTML = `<img src="image/ICON/${p.character.type}.png" class="img-icon" alt="${p.character.type}">`;
+    nameWrap.appendChild(typeIcon);
+  }
+  const nm = document.createElement("div");
+  nm.className = "pc-name";
+  nm.textContent = showAsSelected ? p.character.name : p.name;
+  nameWrap.appendChild(nm);
+  if (showAsSelected) {
+    const wkInline = document.createElement("div");
+    wkInline.className = "wk-inline";
+    wkInline.innerHTML = `<span>弱点:</span><div class="tw-icon"><img src="image/ICON/${p.character.weakness}.png" class="img-icon" alt="${p.character.weakness}"></div>`;
+    nameWrap.appendChild(wkInline);
+  }
+  const hpNum = document.createElement("div");
+  hpNum.className = "pc-hp-num" + (showAsSelected ? " " + hpBarClass(p) : "");
+  hpNum.id = "hpnum-" + key;
+  hpNum.textContent = showAsSelected ? `${Math.max(0, p.hp)}` : "";
+  nameHp.appendChild(nameWrap);
+  nameHp.appendChild(hpNum);
+  infoCol.appendChild(nameHp);
+  const weakHp = document.createElement("div");
+  weakHp.className = "pc-weak-hpbar";
+  const weak = document.createElement("div");
+  weak.className = "pc-weak";
+  weak.textContent = showAsSelected ? "HP" : p.locked ? "選択済み" : "";
+  const barWrap = document.createElement("div");
+  barWrap.className = "pc-hpbar-wrap";
+  const bg = document.createElement("div");
+  bg.className = "hp-bar-bg";
+  const fill = document.createElement("div");
+  fill.className = "hp-bar-fill " + (showAsSelected ? hpBarClass(p) : "");
+  fill.style.width = showAsSelected ? Math.max(0, p.hp / p.maxHp * 100) + "%" : "0%";
+  fill.id = "hpfill-" + key;
+  bg.appendChild(fill);
+  barWrap.appendChild(bg);
+  weakHp.appendChild(weak);
+  weakHp.appendChild(barWrap);
+  infoCol.appendChild(weakHp);
+  row1.appendChild(infoCol);
+  card.appendChild(row1);
+  const row2 = document.createElement("div");
+  row2.className = "pc-row2" + (showAsSelected ? " revealed" : "");
+  row2.style.background = showAsSelected ? CARD_BOTTOM_DARK : "var(--card)";
+  const mm = document.createElement("div");
+  mm.className = "moves-mini";
+  if (showAsSelected) {
+    p.moveIds.forEach(mid => {
+      const mv = MOVES[mid];
+      const d = document.createElement("div");
+      d.className = "move-mini" + (p.lastMoveId === mid ? " used-last" : "");
+      d.textContent = mv.name;
+      mm.appendChild(d);
+    });
+  } else {
+    for (let i = 0; i < 4; i++) {
+      const d = document.createElement("div");
+      d.className = "move-mini";
+      d.textContent = "?";
+      mm.appendChild(d);
+    }
+  }
+  row2.appendChild(mm);
+  card.appendChild(row2);
+  return card;
+}
+
+const MOVE_HISTORY_STORAGE_KEY = "baycal_move_select_history_v1";
+
+function loadMoveHistory() {
+  try {
+    const raw = localStorage.getItem(MOVE_HISTORY_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveMoveHistoryForChar(charId, moveIds) {
+  try {
+    const hist = loadMoveHistory();
+    hist[charId] = moveIds;
+    localStorage.setItem(MOVE_HISTORY_STORAGE_KEY, JSON.stringify(hist));
+  } catch (e) {}
+}
+
+function onCardTap(key) {
+  const p = state.players[key];
+  if (state.phase !== "select") return;
+  if (!p.locked) {
+    openCharSelect(key);
+  } else {
+    openMoveSelect(key, p.character);
+    state.modal.tempMoves = [ ...p.moveIds ];
+  }
+}
+
+function openCharSelect(key) {
+  state.modal = {
+    type: "char",
+    playerKey: key,
+    tempChar: null
+  };
+  render();
+}
+
+function openMoveSelect(key, char) {
+  const hist = loadMoveHistory();
+  const saved = hist[char.id];
+  const validSaved = Array.isArray(saved) && saved.length === 4 && saved.every(mid => char.moves.includes(mid));
+  state.modal = {
+    type: "move",
+    playerKey: key,
+    tempChar: char,
+    tempMoves: validSaved ? [ ...saved ] : []
+  };
+  render();
+}
+
+function renderModal() {
+  const wrap = document.createElement("div");
+  wrap.className = "modal-overlay";
+  wrap.onclick = e => {
+    if (e.target === wrap) {
+      state.modal = null;
+      render();
+    }
+  };
+  const sheet = document.createElement("div");
+  sheet.className = "modal-sheet";
+  wrap.appendChild(sheet);
+  const m = state.modal;
+  if (m.type === "char") buildCharModal(sheet, m);
+  if (m.type === "move") buildMoveModal(sheet, m);
+  return wrap;
+}
+
+function buildCharModal(sheet, m) {
+  const title = document.createElement("div");
+  title.className = "modal-title";
+  title.textContent = "ポケモンを選択";
+  sheet.appendChild(title);
+  if (CHARACTERS.length === 0) {
+    const empty = document.createElement("div");
+    empty.style.cssText = "text-align:center; color:var(--sub); font-size:12px; padding:16px 10px; line-height:1.6;";
+    empty.textContent = "選択できるポケモンがありません。データベースにキャラクターが登録されているかご確認ください。";
+    sheet.appendChild(empty);
+    return;
+  }
+  const grid = document.createElement("div");
+  grid.className = "grid-2";
+  CHARACTERS.forEach(c => {
+    const card = document.createElement("div");
+    card.className = "pick-card";
+    card.innerHTML = `\n      <div class="pick-top" style="background:${typeBgColor(c.type)}">\n        <div class="pick-type-icon"><img src="image/ICON/${c.type}.png" class="img-icon" alt="${c.type}"></div>\n        <div class="ic"><img src="${c.imageUrl || `image/CHARA/${c.name}.png`}" class="img-icon" alt="${c.name}"></div>\n      </div>\n      <div class="pick-bottom">\n        <div class="nm-row">\n          <span class="nm">${c.name}</span>\n          <span class="nm-wk">(弱点:<img src="image/ICON/${c.weakness}.png" class="img-icon nm-wk-icon" alt="${c.weakness}">)</span>\n        </div>\n      </div>`;
+    card.onclick = () => openMoveSelect(m.playerKey, c);
+    grid.appendChild(card);
+  });
+  sheet.appendChild(grid);
+}
+
+function buildMoveModal(sheet, m) {
+  const title = document.createElement("div");
+  title.className = "modal-title";
+  title.textContent = `${m.tempChar.name} のワザを4つ選択`;
+  sheet.appendChild(title);
+  const list = document.createElement("div");
+  list.className = "move-pick-list";
+  const hist = loadMoveHistory();
+  const savedForThisChar = hist[m.tempChar.id];
+  const historySet = Array.isArray(savedForThisChar) && savedForThisChar.length === 4 && savedForThisChar.every(mid => m.tempChar.moves.includes(mid)) ? new Set(savedForThisChar) : null;
+  const orderedMoveIds = historySet ? [ ...savedForThisChar, ...m.tempChar.moves.filter(mid => !historySet.has(mid)) ] : m.tempChar.moves;
+  orderedMoveIds.forEach(mid => {
+    const mv = MOVES[mid];
+    const el = document.createElement("div");
+    const selectOrder = m.tempMoves.indexOf(mid);
+    const selected = selectOrder !== -1;
+    const maxedOut = !selected && m.tempMoves.length >= 4;
+    el.className = "move-card" + (selected ? " selected" : "") + (maxedOut ? " disabled" : "");
+    if (selected) el.dataset.selectOrder = String(selectOrder + 1);
+    el.innerHTML = `\n      <div class="mc-top" style="background-color:${typeBgColor(mv.type)}; background-image:url('image/BACK/back_${mv.type}.png'); background-size:cover; background-position:center;">\n        <div class="mc-top-row">\n          <div class="mc-typename">\n            <div class="mc-type-icon"><img src="image/ICON/${mv.type}.png" class="img-icon" alt="${mv.type}"></div>\n            <div class="mc-name-big">${mv.name}</div>\n          </div>\n          <div class="mc-right-stack">\n            <div class="mc-cost">${mv.cost.map(t => `<div class="cost-dot"><img src="image/ICON/${t}.png" class="img-icon" alt="${t}"></div>`).join("")}</div>\n            <div class="mc-dmg">${mv.baseDamage}</div>\n          </div>\n        </div>\n        ${mv.effect ? `<div class="mc-effect">${mv.effect}</div>` : ""}\n      </div>\n      <div class="mc-bottom">\n        ${mv.chara.map(ce => `\n          <div class="mc-chara-row">\n            <div style="display:flex; gap:2px; flex-shrink:0;">\n              ${ce.orientations.map(ori => `<div class="oi"><img src="image/ICON/${ori}.png" class="img-icon" alt="${ori}"></div>`).join("")}\n            </div>\n            <div class="txt">${ce.text}</div>\n          </div>`).join("")}\n      </div>\n    `;
+    el.onclick = () => {
+      if (selected) {
+        m.tempMoves = m.tempMoves.filter(x => x !== mid);
+        render();
+      } else if (m.tempMoves.length < 4) {
+        m.tempMoves.push(mid);
+        render();
+        if (m.tempMoves.length === 4) {
+          requestAnimationFrame(() => {
+            const sheet = document.querySelector(".modal-sheet");
+            if (sheet) sheet.scrollTo({
+              top: sheet.scrollHeight,
+              behavior: "smooth"
+            });
+          });
+        }
+      }
+    };
+    list.appendChild(el);
+  });
+  sheet.appendChild(list);
+  const btn = document.createElement("button");
+  btn.className = "btn wide";
+  btn.textContent = "選択したワザで確定";
+  btn.disabled = m.tempMoves.length !== 4;
+  btn.style.opacity = m.tempMoves.length !== 4 ? .4 : 1;
+  btn.style.background = "#AEFF3E";
+  btn.style.color = "#2A2A2A";
+  btn.style.boxShadow = "0 3px 10px rgba(174,255,62,.4)";
+  btn.style.padding = "24px 20px";
+  btn.style.marginTop = "10px";
+  btn.style.fontSize = "18px";
+  btn.style.fontFamily = "'CorporateLogoBold','Hiragino Sans','Noto Sans JP',sans-serif";
+  btn.onclick = () => {
+    if (m.tempMoves.length !== 4) return;
+    const p = state.players[m.playerKey];
+    p.character = m.tempChar;
+    p.moveIds = m.tempMoves;
+    p.locked = true;
+    p.hp = m.tempChar.hp;
+    p.maxHp = m.tempChar.hp;
+    saveMoveHistoryForChar(m.tempChar.id, m.tempMoves);
+    state.modal = null;
+    render();
+  };
+  sheet.appendChild(btn);
+}
+
+function renderSelectBoard() {
+  const board = document.createElement("div");
+  board.className = "board select-board";
+  const row = document.createElement("div");
+  row.className = "player-row select-row";
+  row.appendChild(renderSelectCard("A"));
+  row.appendChild(renderSelectCard("B"));
+  board.appendChild(row);
+  const credit = document.createElement("div");
+  credit.className = "select-credit";
+  credit.innerHTML = "画像出典：公式サイト「ポケモンずかん」(<a href=\"https://zukan.pokemon.co.jp\" target=\"_blank\" rel=\"noopener noreferrer\">https://zukan.pokemon.co.jp</a>)";
+  board.appendChild(credit);
+  return board;
+}
+
+function renderSelectCard(key) {
+  const p = state.players[key];
+  const isA = key === "A";
+  const card = document.createElement("div");
+  card.className = "select-card";
+  const title = document.createElement("div");
+  title.className = "select-card-title";
+  title.textContent = p.name;
+  card.appendChild(title);
+  const box = document.createElement("div");
+  box.className = "select-box";
+  if (!p.locked) {
+    box.classList.add("pick-btn");
+    box.innerHTML = `\n      <div class="null-ball-wrap">\n        <img src="image/ICON/モンスターボールNull.png" class="ball-icon null-ball" alt="">\n        <div class="null-ball-label">ポケモンを<br>選ぶ</div>\n      </div>`;
+    box.onclick = () => openCharSelect(key);
+  } else {
+    box.classList.add("ball-wrap");
+    box.innerHTML = `\n      <div class="null-ball-wrap">\n        <img src="image/ICON/モンスターボール${key}.png" class="ball-icon wiggle wiggle-${key}" alt="モンスターボール">\n        <div class="null-ball-label">選択済み</div>\n      </div>`;
+    box.onclick = () => {
+      openMoveSelect(key, p.character);
+      state.modal.tempMoves = [ ...p.moveIds ];
+    };
+  }
+  card.appendChild(box);
+  if (bothLocked()) {
+    const btn = document.createElement("button");
+    btn.className = "btn wide start-first-btn";
+    btn.style.background = isA ? "var(--trainerA-btn)" : "var(--trainerB-btn)";
+    btn.textContent = "先攻で開始";
+    btn.onclick = () => {
+      state.firstPlayer = key;
+      state.turnPlayer = key;
+      state.turnCount = 0;
+      state.revealed = true;
+      state.phase = "moveSelect";
+      render();
+      showTurnCutIn(key);
+    };
+    card.appendChild(btn);
+  }
+  return card;
+}
+
+
+
+
+function buildMoveCardInnerHTML(mv, dmgInfo, owner, opponent) {
+  const dmgClass = dmgInfo.mode === "weak" ? "weak" : dmgInfo.mode === "up" ? "up" : dmgInfo.mode === "down" ? "down" : "";
+  const dmgDiff = dmgInfo.raw - dmgInfo.orig;
+  const dmgDiffSign = dmgDiff >= 0 ? "+" : "-";
+  const dmgDiffLabel = `${dmgInfo.orig}${dmgDiffSign}${Math.abs(dmgDiff)}`;
+  return `\n    <div class="mc-top" style="background-color:${typeBgColor(mv.type)}; background-image:url('image/BACK/back_${mv.type}.png'); background-size:cover; background-position:center;">\n      <div class="mc-top-row">\n        <div class="mc-typename">\n          <div class="mc-type-icon"><img src="image/ICON/${mv.type}.png" class="img-icon" alt="${mv.type}"></div>\n          <div class="mc-name-big">${mv.name}</div>\n        </div>\n        <div class="mc-right-stack">\n          <div class="mc-cost">${mv.cost.map(t => `<div class="cost-dot"><img src="image/ICON/${t}.png" class="img-icon" alt="${t}"></div>`).join("")}</div>\n          <div class="mc-dmg ${dmgClass}">${dmgInfo.display}${dmgInfo.mode !== "normal" ? `<span class="orig">(${dmgDiffLabel})</span>` : ""}</div>\n        </div>\n      </div>\n      ${mv.effect ? `<div class="mc-effect">${mv.effect}</div>` : ""}\n    </div>\n    <div class="mc-bottom">\n      ${mv.chara.map(ce => {
+    const blockedFlag = owner ? (owner.charaDiceBlockedDisplay !== undefined ? owner.charaDiceBlockedDisplay : owner.charaDiceBlocked) : false;
+    const fixDice = owner ? (owner.fixCharaDiceDisplay !== undefined ? owner.fixCharaDiceDisplay : owner.fixCharaDice) : null;
+    const blocked = !!blockedFlag || !!(fixDice && !charaDiceOrientationAllowed(ce.orientations, fixDice));
+    const highlight = !blocked && isCharaColorConditionMet(ce.type, owner, opponent);
+    const txtStyle = blocked ? ' style="color:rgba(255,255,255,.35);"' : highlight ? ' style="color:#F5F842;"' : '';
+    return `\n        <div class="mc-chara-row">\n          <div style="display:flex; gap:2px; flex-shrink:0;">\n            ${ce.orientations.map(ori => `<div class="oi"><img src="image/ICON/${ori}.png" class="img-icon" alt="${ori}"></div>`).join("")}\n          </div>\n          <div class="txt"${txtStyle}>${ce.text}</div>\n        </div>`;
+  }).join("")}\n    </div>\n  `;
+}
+
+function buildMovesGrid(p, opp, interactive) {
+  const grid = document.createElement("div");
+  grid.className = "ms-grid";
+  p.moveIds.forEach(mid => {
+    const mv = MOVES[mid];
+    const isLastUsed = mid === p.committedLastMoveId;
+    const isBanned = !!(p.committedBannedMoveIds && p.committedBannedMoveIds.includes(mid));
+    const disabled = isLastUsed || isBanned;
+    const dmgInfo = computeDisplayDamage(mv, p, opp);
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "position:relative; display:flex; min-height:0; min-width:0;";
+    const card = document.createElement("div");
+    card.className = "move-card" + (disabled ? " disabled" : "");
+    card.style.cssText = "flex:1 1 auto; min-height:0; width:100%;";
+    card.innerHTML = buildMoveCardInnerHTML(mv, dmgInfo, p, opp);
+    if (interactive && !disabled) {
+      card.onclick = () => {
+        state.selectedMove = mid;
+        state.phase = "diceRoll";
+        render();
+      };
+    }
+    wrap.appendChild(card);
+    if (disabled) {
+      const badge = document.createElement("div");
+      if (isBanned) {
+        badge.className = "move-disable-badge bind";
+        badge.textContent = p.committedBannedMoveSourceName || "使用不可";
+      } else {
+        badge.className = "move-disable-badge lastused";
+        badge.textContent = "前ターン使用";
+      }
+      wrap.appendChild(badge);
+    }
+    grid.appendChild(wrap);
+  });
+  return grid;
+}
+
+function moveTurnPanelBase() {
+  const panel = document.createElement("div");
+  const p = state.players[state.turnPlayer];
+  panel.style.background = typeBgColor(p.character.type);
+  panel.style.boxShadow = "none";
+  panel.style.height = "80%";
+  panel.style.borderRadius = state.turnPlayer === "A" ? "0 18px 0 0" : "18px 0 0 0";
+  return panel;
+}
+
+function renderMoveSelectPanel() {
+  const panel = moveTurnPanelBase();
+  panel.className = "move-select-panel";
+  const p = state.players[state.turnPlayer];
+  const opp = state.players[opponentKey(state.turnPlayer)];
+  panel.appendChild(buildMovesGrid(p, opp, true));
+  return panel;
+}
+
+function renderResolveMovesPanel() {
+  const panel = moveTurnPanelBase();
+  panel.className = "move-select-panel resolve-panel";
+  const p = state.players[state.turnPlayer];
+  const opp = state.players[opponentKey(state.turnPlayer)];
+  panel.appendChild(buildMovesGrid(p, opp, false));
+  return panel;
+}
+
+function renderDiceOverlay() {
+  const ov = document.createElement("div");
+  ov.className = "dice-overlay";
+  const mv = MOVES[state.selectedMove];
+  const p = state.players[state.turnPlayer];
+  const opp = state.players[opponentKey(state.turnPlayer)];
+  const dmgInfo = computeDisplayDamage(mv, p, opp);
+  const isFirstTurn = state.turnCount === 0;
+  const energyCount = Math.max(0, (isFirstTurn ? 2 : 3) + (p.diceMod || 0));
+  const hasChara = mv.chara && mv.chara.length > 0 && !p.charaDiceBlocked;
+  const topRow = document.createElement("div");
+  topRow.className = "dr-top-row";
+  const moveCard = document.createElement("div");
+  moveCard.className = "dr-move-card";
+  moveCard.style.backgroundColor = typeBgColor(mv.type);
+  moveCard.style.backgroundImage = `url('image/BACK/back_${mv.type}.png')`;
+  moveCard.innerHTML = `\n    <div class="dr-cost-row">${mv.cost.map(t => `<div class="cost-dot"><img src="image/ICON/${t}.png" class="img-icon" alt="${t}"></div>`).join("")}</div>\n    <div class="dr-move-name mc-name-big">${mv.name}</div>\n  `;
+  topRow.appendChild(moveCard);
+  const rollLine = document.createElement("div");
+  rollLine.className = "dr-roll-line";
+  let rollHtml = "";
+  const diceModBadges = [];
+  if (isFirstTurn) diceModBadges.push({
+    label: "先攻初回",
+    firstTurn: true
+  });
+  (p.diceModBadges || []).forEach(b => {
+    diceModBadges.push({
+      label: b.name,
+      color: typeBgColor(b.type)
+    });
+  });
+  if (diceModBadges.length > 0) {
+    rollHtml += `<div class="dice-mod-badges">${diceModBadges.map(b => `<div class="dice-mod-badge${b.firstTurn ? " first-turn" : ""}"${b.firstTurn ? "" : ` style="background:${b.color};"`}>${b.label}</div>`).join("")}</div>`;
+  }
+  if (hasChara) {
+    rollHtml += `<div class="dr-inline-icon big"><img src="image/ICON/キャラコロ.png" class="img-icon" alt="キャラコロ"></div>`;
+    if (energyCount > 0) rollHtml += `<span class="dr-flow-word">と</span>`;
+  }
+  if (energyCount > 0) {
+    rollHtml += `<div class="dr-energy-icons one-row">`;
+    for (let i = 0; i < energyCount; i++) {
+      const num = i % 6 + 1;
+      rollHtml += `<div class="dr-inline-icon big"><img src="image/ICON/エネコロ${num}.png" class="img-icon" alt="エネコロ"></div>`;
+    }
+    rollHtml += `</div>`;
+  }
+  rollHtml += `<span class="dr-flow-word">を振ろう！</span>`;
+  rollLine.innerHTML = rollHtml;
+  topRow.appendChild(rollLine);
+  ov.appendChild(topRow);
+  const resultCols = document.createElement("div");
+  resultCols.className = "dr-result-cols";
+  const successCol = document.createElement("div");
+  successCol.className = "dr-success-col";
+  successCol.style.background = typeBgColor(mv.type);
+  const successHeader = document.createElement("div");
+  successHeader.className = "dr-col-header dr-header-success";
+  successHeader.innerHTML = `ワザ成功 <span class="arrow">▶</span> <span class="hl">キャラコロチェック</span>`;
+  successCol.appendChild(successHeader);
+  const btnList = document.createElement("div");
+  btnList.className = "dr-btn-list";
+  const successOnlyBtn = document.createElement("button");
+  successOnlyBtn.className = "dr-success-only-btn";
+  const successDmgClass = dmgInfo.mode === "weak" ? "weak" : dmgInfo.mode === "up" ? "up" : dmgInfo.mode === "down" ? "down" : "";
+  successOnlyBtn.innerHTML = `\n    <div class="dr-success-only-left">\n      <div class="dr-type-icon"><img src="image/ICON/${mv.type}.png" class="img-icon" alt="${mv.type}"></div>\n      <div class="dr-chara-btn-text">ワザのみ（キャラコロ効果なし）</div>\n    </div>\n    <div class="mc-dmg dr-success-only-dmg ${successDmgClass}">${dmgInfo.display}</div>`;
+  successOnlyBtn.onclick = () => resolveTurn({
+    kind: "success",
+    dmgInfo: dmgInfo
+  });
+  btnList.appendChild(successOnlyBtn);
+  mv.chara.forEach(ce => {
+    const btn = document.createElement("button");
+    const allowedByFix = !p.fixCharaDice || charaDiceOrientationAllowed(ce.orientations, p.fixCharaDice);
+    const btnDisabled = !hasChara || !allowedByFix;
+    btn.className = "dr-chara-btn" + (btnDisabled ? " chara-unavailable" : "");
+    const ceHighlight = !btnDisabled && isCharaColorConditionMet(ce.type, p, opp);
+    btn.innerHTML = `\n      <div class="dr-chara-btn-icons">\n        ${ce.orientations.map(ori => `<div class="oi"><img src="image/ICON/${ori}.png" class="img-icon" alt="${ori}"></div>`).join("")}\n      </div>\n      <div class="dr-chara-btn-text"${ceHighlight ? ' style="color:#F5F842;"' : ''}>${ce.text}</div>`;
+    if (!btnDisabled) {
+      btn.onclick = () => resolveTurn({
+        kind: "chara",
+        ce: ce,
+        dmgInfo: dmgInfo
+      });
+    } else {
+      btn.disabled = true;
+    }
+    btnList.appendChild(btn);
+  });
+  successCol.appendChild(btnList);
+  resultCols.appendChild(successCol);
+  const rightCol = document.createElement("div");
+  rightCol.className = "dr-right-col";
+  const failBox = document.createElement("div");
+  failBox.className = "dr-fail-box";
+  const failHeader = document.createElement("div");
+  failHeader.className = "dr-col-header dr-header-fail";
+  failHeader.textContent = "エネ不足";
+  failBox.appendChild(failHeader);
+  const failBtn = document.createElement("button");
+  failBtn.className = "dr-fail-btn";
+  failBtn.textContent = "ワザ失敗";
+  failBtn.onclick = () => resolveTurn({
+    kind: "fail"
+  });
+  failBox.appendChild(failBtn);
+  rightCol.appendChild(failBox);
+  const backBox = document.createElement("div");
+  backBox.className = "dr-back-box";
+  const backBtn = document.createElement("button");
+  backBtn.className = "dr-back-btn";
+  backBtn.textContent = "戻る";
+  if (state.repeatActive) {
+    backBtn.disabled = true;
+    backBtn.style.opacity = ".35";
+    backBtn.style.pointerEvents = "none";
+  } else {
+    backBtn.onclick = () => {
+      state.selectedMove = null;
+      state.phase = "moveSelect";
+      render();
+    };
+  }
+  backBox.appendChild(backBtn);
+  rightCol.appendChild(backBox);
+  resultCols.appendChild(rightCol);
+  ov.appendChild(resultCols);
+  return ov;
+}
+
+function resolveTurn(result) {
+  const moverKey = state.turnPlayer;
+  const mover = state.players[moverKey];
+  const oppKey = opponentKey(moverKey);
+  const opp = state.players[oppKey];
+  const mv = MOVES[state.selectedMove];
+  mover.lastMoveId = state.selectedMove;
+  mover.lastMoveFailed = result.kind === "fail";
+  mover.bannedMoveIds = [];
+  mover.bannedMoveSourceName = "";
+  mover.diceMod = 0;
+  mover.diceModBadges = [];
+  mover.charaDiceBlockedDisplay = mover.charaDiceBlocked;
+  mover.fixCharaDiceDisplay = mover.fixCharaDice;
+  mover.charaDiceBlocked = false;
+  mover.fixCharaDice = null;
+  state.phase = "resolve";
+  render();
+  if (result.kind === "fail") {
+    opp.incomingDamageMod = 0;
+    opp.incomingDamageNullify = null;
+    proceedToAnimateWithCtx({
+      moverKey: moverKey,
+      mover: mover,
+      oppKey: oppKey,
+      opp: opp,
+      mv: mv,
+      dmgToOpp: 0,
+      dmgToSelf: 0,
+      isMiss: true
+    });
+    return;
+  }
+  const queue = [];
+  if (mv.effectType) queue.push({
+    type: mv.effectType,
+    value: mv.effectValue
+  });
+  if (result.kind === "chara" && result.ce && result.ce.type) {
+    queue.push({
+      type: result.ce.type,
+      value: result.ce.value
+    });
+  }
+  const ctx = {
+    moverKey: moverKey,
+    mover: mover,
+    oppKey: oppKey,
+    opp: opp,
+    mv: mv,
+    dmgToOpp: result.dmgInfo.raw,
+    dmgToSelf: 0
+  };
+  runEffectQueue(queue, 0, ctx, () => {
+    proceedToAnimateWithCtx(ctx);
+  });
+}
+
+
+
+function showDicePrompt(maxNum, multiplier, onPick) {
+  state.effectPrompt = {
+    kind: "diceNumber",
+    max: maxNum,
+    multiplier: multiplier,
+    onPick: onPick
+  };
+  state.phase = "effectPrompt";
+  render();
+}
+
+function showCharaDiceCountPrompt(n, effectValue, ctx, onPick) {
+  const dmgInfo = computeDisplayDamage(ctx.mv, ctx.mover, ctx.opp);
+  state.effectPrompt = {
+    kind: "charaDiceCount",
+    n: n,
+    effectValue: effectValue,
+    mv: ctx.mv,
+    dmgInfo: dmgInfo,
+    mover: ctx.mover,
+    opp: ctx.opp,
+    onPick: onPick
+  };
+  state.phase = "effectPrompt";
+  render();
+}
+
+function showCharaDiceRepeatPrompt(effectValue, ctx, onPick) {
+  const dmgInfo = computeDisplayDamage(ctx.mv, ctx.mover, ctx.opp);
+  state.effectPrompt = {
+    kind: "charaDiceRepeat",
+    effectValue: effectValue,
+    mv: ctx.mv,
+    dmgInfo: dmgInfo,
+    mover: ctx.mover,
+    opp: ctx.opp,
+    onPick: onPick
+  };
+  state.phase = "effectPrompt";
+  render();
+}
+
+function showBindWazaPrompt(targetKey, count, onDone) {
+  state.effectPrompt = {
+    kind: "bindWaza",
+    targetKey: targetKey,
+    count: count,
+    picked: [],
+    onDone: onDone
+  };
+  state.phase = "effectPrompt";
+  render();
+}
+
+function showEneCountPrompt(effectValue, ctx, onPick) {
+  const dmgInfo = computeDisplayDamage(ctx.mv, ctx.mover, ctx.opp);
+  state.effectPrompt = {
+    kind: "eneCount",
+    effectValue: effectValue,
+    mv: ctx.mv,
+    dmgInfo: dmgInfo,
+    mover: ctx.mover,
+    opp: ctx.opp,
+    onPick: onPick
+  };
+  state.phase = "effectPrompt";
+  render();
+}
+
+function showCharaDiceEnemyManualPrompt(orientations, effectValue, ctx, onPick) {
+  const dmgInfo = computeDisplayDamage(ctx.mv, ctx.mover, ctx.opp);
+  state.effectPrompt = {
+    kind: "charaDiceEnemyManual",
+    orientations: orientations,
+    effectValue: effectValue,
+    mv: ctx.mv,
+    dmgInfo: dmgInfo,
+    mover: ctx.mover,
+    opp: ctx.opp,
+    onPick: onPick
+  };
+  state.phase = "effectPrompt";
+  render();
+}
+
+function showCharaDiceSelectPrompt(orientations, effectValue, ctx, target, onPick) {
+  const dmgInfo = computeDisplayDamage(ctx.mv, ctx.mover, ctx.opp);
+  state.effectPrompt = {
+    kind: "charaDiceSelect",
+    orientations: orientations,
+    effectValue: effectValue,
+    target: target,
+    mv: ctx.mv,
+    dmgInfo: dmgInfo,
+    mover: ctx.mover,
+    opp: ctx.opp,
+    onPick: onPick
+  };
+  state.phase = "effectPrompt";
+  render();
+}
+
+function showCharaDiceComboEnemyPrompt(n, orientations, effectValue, ctx, onPick) {
+  const dmgInfo = computeDisplayDamage(ctx.mv, ctx.mover, ctx.opp);
+  state.effectPrompt = {
+    kind: "charaDiceComboEnemy",
+    n: n,
+    orientations: orientations,
+    effectValue: effectValue,
+    mv: ctx.mv,
+    dmgInfo: dmgInfo,
+    mover: ctx.mover,
+    opp: ctx.opp,
+    onPick: onPick
+  };
+  state.phase = "effectPrompt";
+  render();
+}
+
+function proceedToAnimateWithCtx(ctx) {
+  const {moverKey: moverKey, mover: mover, oppKey: oppKey, opp: opp, mv: mv} = ctx;
+  const dmgToOpp = opp.incomingDamageNullify !== null && opp.incomingDamageNullify !== undefined ? Math.max(opp.incomingDamageNullify, 0) : Math.max(ctx.dmgToOpp, 0);
+  const dmgToSelf = ctx.dmgToSelf;
+  playEffectOn(oppKey, mv.type, dmgToOpp, () => {
+    opp.hp = Math.max(opp.hp - dmgToOpp, 0);
+    updateHpBar(oppKey);
+    const finishSelf = () => {
+      if (opp.hp <= 0 || mover.hp <= 0) {
+        let winnerKey;
+        if (opp.hp <= 0 && mover.hp <= 0) winnerKey = oppKey; else if (opp.hp <= 0) winnerKey = moverKey; else winnerKey = oppKey;
+        const deadKeys = [];
+        if (opp.hp <= 0) deadKeys.push(oppKey);
+        if (mover.hp <= 0) deadKeys.push(moverKey);
+        Promise.all(deadKeys.map(k => new Promise(res => frameOutDeadMon(k, res)))).then(() => {
+          state.winner = winnerKey;
+          state.phase = "win";
+          render();
+        });
+        return;
+      }
+      if (ctx.repeatValue) {
+        state.repeatActive = true;
+        state.phase = "diceRoll";
+        render();
+        return;
+      }
+      state.repeatActive = false;
+      opp.incomingDamageMod = 0;
+      opp.incomingDamageNullify = null;
+      mover.committedLastMoveId = mover.lastMoveId;
+      mover.committedLastMoveFailed = mover.lastMoveFailed;
+      mover.committedBannedMoveIds = mover.bannedMoveIds;
+      mover.committedBannedMoveSourceName = mover.bannedMoveSourceName;
+      opp.committedBannedMoveIds = opp.bannedMoveIds;
+      opp.committedBannedMoveSourceName = opp.bannedMoveSourceName;
+      mover.charaDiceBlockedDisplay = undefined;
+      mover.fixCharaDiceDisplay = undefined;
+      state.turnPlayer = oppKey;
+      state.turnCount++;
+      state.selectedMove = null;
+      state.phase = "moveSelect";
+      render();
+      showTurnCutIn(oppKey);
+    };
+    if (dmgToSelf !== 0) {
+      setTimeout(() => {
+        playEffectOn(moverKey, mv.type, dmgToSelf, () => {
+          if (dmgToSelf > 0) {
+            mover.hp = Math.max(mover.hp - dmgToSelf, 0);
+          } else {
+            mover.hp = Math.min(mover.hp - dmgToSelf, mover.maxHp);
+          }
+          updateHpBar(moverKey);
+          setTimeout(finishSelf, 1e3);
+        });
+      }, 250);
+    } else {
+      setTimeout(finishSelf, 1e3);
+    }
+  }, moverKey, !!ctx.isMiss);
+}
+
+function renderEffectPromptOverlay() {
+  const ov = document.createElement("div");
+  ov.className = "overlay full";
+  const ep = state.effectPrompt;
+  if (ep.kind === "diceNumber") {
+    const diceCountLabel = ep.max === 6 ? "３個" : ep.max === 4 ? "２個" : "１個";
+    const title = document.createElement("div");
+    title.className = "overlay-title";
+    title.textContent = `相手はエネコロを${diceCountLabel}振る`;
+    ov.appendChild(title);
+    const sub = document.createElement("div");
+    sub.className = "overlay-sub";
+    sub.textContent = ep.max === 2 ? "出たエネルギーの数を選んで下さい。" : "一番多く出たタイプのエネルギーの数を選んで下さい。";
+    ov.appendChild(sub);
+    const grid = document.createElement("div");
+    grid.style.cssText = "display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:10px;";
+    for (let n = 1; n <= ep.max; n++) {
+      const b = document.createElement("button");
+      b.className = "btn";
+      b.textContent = String(n);
+      b.onclick = () => {
+        const cb = ep.onPick;
+        state.effectPrompt = null;
+        state.phase = "resolve";
+        render();
+        cb(n);
+      };
+      grid.appendChild(b);
+    }
+    ov.appendChild(grid);
+  }
+  if (ep.kind === "charaDiceCount") {
+    const title = document.createElement("div");
+    title.className = "overlay-title";
+    title.textContent = `合計${ep.n}回キャラコロを振り、成功した数を選択。`;
+    ov.appendChild(title);
+    const cardWrap = document.createElement("div");
+    cardWrap.style.cssText = "width:100%; max-width:300px; margin:10px auto 0;";
+    const card = document.createElement("div");
+    card.className = "move-card";
+    card.style.cssText = "cursor:default; pointer-events:none; min-height:172px;";
+    card.innerHTML = buildMoveCardInnerHTML(ep.mv, ep.dmgInfo, ep.mover, ep.opp);
+    cardWrap.appendChild(card);
+    ov.appendChild(cardWrap);
+    const grid = document.createElement("div");
+    grid.style.cssText = "display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:14px;";
+    for (let n = 0; n <= ep.n; n++) {
+      const b = document.createElement("button");
+      b.className = "btn";
+      b.textContent = String(n);
+      b.onclick = () => {
+        const cb = ep.onPick;
+        state.effectPrompt = null;
+        state.phase = "resolve";
+        render();
+        cb(n);
+      };
+      grid.appendChild(b);
+    }
+    ov.appendChild(grid);
+  }
+  if (ep.kind === "charaDiceRepeat") {
+    const title = document.createElement("div");
+    title.className = "overlay-title";
+    title.textContent = "キャラコロが連続で成功した数を選択。";
+    ov.appendChild(title);
+    const cardWrap = document.createElement("div");
+    cardWrap.style.cssText = "width:100%; max-width:300px; margin:10px auto 0;";
+    const card = document.createElement("div");
+    card.className = "move-card";
+    card.style.cssText = "cursor:default; pointer-events:none; min-height:172px;";
+    card.innerHTML = buildMoveCardInnerHTML(ep.mv, ep.dmgInfo, ep.mover, ep.opp);
+    cardWrap.appendChild(card);
+    ov.appendChild(cardWrap);
+    const pickRow = document.createElement("div");
+    pickRow.style.cssText = "display:flex; align-items:center; justify-content:center; gap:12px; margin-top:14px;";
+    const select = document.createElement("select");
+    select.style.cssText = "font-size:18px; font-weight:800; padding:8px 12px; border-radius:10px; border:2px solid #EDEBE3; background:#fff; color:var(--ink);";
+    for (let n = 1; n <= 20; n++) {
+      const opt = document.createElement("option");
+      opt.value = String(n);
+      opt.textContent = String(n);
+      select.appendChild(opt);
+    }
+    select.value = "1";
+    pickRow.appendChild(select);
+    const confirmBtn = document.createElement("button");
+    confirmBtn.className = "btn";
+    confirmBtn.textContent = "確定";
+    confirmBtn.onclick = () => {
+      const n = parseInt(select.value, 10) || 1;
+      const cb = ep.onPick;
+      state.effectPrompt = null;
+      state.phase = "resolve";
+      render();
+      cb(n);
+    };
+    pickRow.appendChild(confirmBtn);
+    ov.appendChild(pickRow);
+  }
+  if (ep.kind === "bindWaza") {
+    const target = state.players[ep.targetKey];
+    const targetOpp = state.players[opponentKey(ep.targetKey)];
+    const remaining = ep.count - ep.picked.length;
+    const title = document.createElement("div");
+    title.className = "overlay-title";
+    title.textContent = "次のターン使用できなくするワザを選択して下さい";
+    ov.appendChild(title);
+    const sub = document.createElement("div");
+    sub.className = "overlay-sub";
+    sub.textContent = `あと${remaining}個選んで下さい`;
+    ov.appendChild(sub);
+    const grid = document.createElement("div");
+    grid.className = "ms-grid";
+    grid.style.cssText = "margin-top:10px; width:100%; max-width:640px; flex:1 1 auto; min-height:0;";
+    target.moveIds.forEach(mid => {
+      const mv = MOVES[mid];
+      const isPrevUsed = mid === target.lastMoveId;
+      const isPicked = ep.picked.includes(mid);
+      const dmgInfo = computeDisplayDamage(mv, target, targetOpp);
+      const card = document.createElement("div");
+      card.className = "move-card" + (isPrevUsed || isPicked ? " disabled" : "");
+      card.innerHTML = buildMoveCardInnerHTML(mv, dmgInfo, target, targetOpp);
+      if (!isPrevUsed && !isPicked) {
+        card.onclick = () => {
+          ep.picked.push(mid);
+          if (ep.picked.length >= ep.count) {
+            const cb = ep.onDone;
+            const picked = ep.picked.slice();
+            state.effectPrompt = null;
+            state.phase = "resolve";
+            render();
+            cb(picked);
+          } else {
+            render();
+          }
+        };
+      }
+      grid.appendChild(card);
+    });
+    ov.appendChild(grid);
+  }
+  if (ep.kind === "eneCount") {
+    const title = document.createElement("div");
+    title.className = "overlay-title";
+    title.textContent = "対象エネルギー数を選択";
+    ov.appendChild(title);
+    const cardWrap = document.createElement("div");
+    cardWrap.style.cssText = "width:100%; max-width:300px; margin:10px auto 0;";
+    const card = document.createElement("div");
+    card.className = "move-card";
+    card.style.cssText = "cursor:default; pointer-events:none; min-height:172px;";
+    card.innerHTML = buildMoveCardInnerHTML(ep.mv, ep.dmgInfo, ep.mover, ep.opp);
+    cardWrap.appendChild(card);
+    ov.appendChild(cardWrap);
+    const pickRow = document.createElement("div");
+    pickRow.style.cssText = "display:flex; align-items:center; justify-content:center; gap:12px; margin-top:14px;";
+    const select = document.createElement("select");
+    select.style.cssText = "font-size:18px; font-weight:800; padding:8px 12px; border-radius:10px; border:2px solid #EDEBE3; background:#fff; color:var(--ink);";
+    for (let n = 0; n <= 12; n++) {
+      const opt = document.createElement("option");
+      opt.value = String(n);
+      opt.textContent = String(n);
+      select.appendChild(opt);
+    }
+    select.value = "0";
+    pickRow.appendChild(select);
+    const confirmBtn = document.createElement("button");
+    confirmBtn.className = "btn";
+    confirmBtn.textContent = "確定";
+    confirmBtn.onclick = () => {
+      const n = parseInt(select.value, 10) || 0;
+      const cb = ep.onPick;
+      state.effectPrompt = null;
+      state.phase = "resolve";
+      render();
+      cb(n);
+    };
+    pickRow.appendChild(confirmBtn);
+    ov.appendChild(pickRow);
+  }
+  if (ep.kind === "charaDiceEnemyManual") {
+    const title = document.createElement("div");
+    title.className = "overlay-title";
+    const oriHtml = ep.orientations.map(ori => `<img src="image/ICON/${ori}.png" alt="${ori}" style="height:1em; width:1em; object-fit:contain; vertical-align:-0.15em; margin:0 1px;">`).join("");
+    title.innerHTML = `相手のキャラコロを振り、${oriHtml}が出たなら成功`;
+    ov.appendChild(title);
+    const cardWrap = document.createElement("div");
+    cardWrap.style.cssText = "width:100%; max-width:300px; margin:10px auto 0;";
+    const card = document.createElement("div");
+    card.className = "move-card";
+    card.style.cssText = "cursor:default; pointer-events:none; min-height:172px;";
+    card.innerHTML = buildMoveCardInnerHTML(ep.mv, ep.dmgInfo, ep.mover, ep.opp);
+    cardWrap.appendChild(card);
+    ov.appendChild(cardWrap);
+    const btnRow = document.createElement("div");
+    btnRow.style.cssText = "display:flex; gap:12px; justify-content:center; margin-top:14px;";
+    const successBtn = document.createElement("button");
+    successBtn.className = "btn";
+    successBtn.textContent = "成功";
+    successBtn.onclick = () => {
+      const cb = ep.onPick;
+      state.effectPrompt = null;
+      state.phase = "resolve";
+      render();
+      cb(true);
+    };
+    btnRow.appendChild(successBtn);
+    const failBtn = document.createElement("button");
+    failBtn.className = "btn fail";
+    failBtn.textContent = "失敗";
+    failBtn.onclick = () => {
+      const cb = ep.onPick;
+      state.effectPrompt = null;
+      state.phase = "resolve";
+      render();
+      cb(false);
+    };
+    btnRow.appendChild(failBtn);
+    ov.appendChild(btnRow);
+  }
+  if (ep.kind === "charaDiceComboEnemy") {
+    const title = document.createElement("div");
+    title.className = "overlay-title";
+    const oriHtml = ep.orientations.map(ori => `<img src="image/ICON/${ori}.png" alt="${ori}" style="height:1em; width:1em; object-fit:contain; vertical-align:-0.15em; margin:0 1px;">`).join("");
+    title.innerHTML = `相手のキャラコロを${ep.n}回振って、${oriHtml}が出た回数を選択`;
+    ov.appendChild(title);
+    const cardWrap = document.createElement("div");
+    cardWrap.style.cssText = "width:100%; max-width:300px; margin:10px auto 0;";
+    const card = document.createElement("div");
+    card.className = "move-card";
+    card.style.cssText = "cursor:default; pointer-events:none; min-height:172px;";
+    card.innerHTML = buildMoveCardInnerHTML(ep.mv, ep.dmgInfo, ep.mover, ep.opp);
+    cardWrap.appendChild(card);
+    ov.appendChild(cardWrap);
+    const grid = document.createElement("div");
+    grid.style.cssText = "display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:14px;";
+    for (let n = 0; n <= ep.n; n++) {
+      const b = document.createElement("button");
+      b.className = "btn";
+      b.textContent = String(n);
+      b.onclick = () => {
+        const cb = ep.onPick;
+        state.effectPrompt = null;
+        state.phase = "resolve";
+        render();
+        cb(n);
+      };
+      grid.appendChild(b);
+    }
+    ov.appendChild(grid);
+  }
+  if (ep.kind === "charaDiceSelect") {
+    const title = document.createElement("div");
+    title.className = "overlay-title";
+    title.textContent = "このワザで出たキャラコロの向きを選択。";
+    ov.appendChild(title);
+    const cardWrap = document.createElement("div");
+    cardWrap.style.cssText = "width:100%; max-width:300px; margin:10px auto 0;";
+    const card = document.createElement("div");
+    card.className = "move-card";
+    card.style.cssText = "cursor:default; pointer-events:none; min-height:172px;";
+    card.innerHTML = buildMoveCardInnerHTML(ep.mv, ep.dmgInfo, ep.mover, ep.opp);
+    cardWrap.appendChild(card);
+    ov.appendChild(cardWrap);
+    const grid = document.createElement("div");
+    grid.style.cssText = "display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:14px;";
+    ep.orientations.forEach(ori => {
+      const b = document.createElement("button");
+      b.className = "btn";
+      b.style.cssText = "width:56px; height:56px; padding:0; display:flex; align-items:center; justify-content:center;";
+      b.innerHTML = `<img src="image/ICON/${ori}.png" class="img-icon" alt="${ori}">`;
+      b.onclick = () => {
+        const cb = ep.onPick;
+        state.effectPrompt = null;
+        state.phase = "resolve";
+        render();
+        cb(ori);
+      };
+      grid.appendChild(b);
+    });
+    ov.appendChild(grid);
+  }
+  return ov;
+}
+
+function updateHpBar(key) {
+  const p = state.players[key];
+  const fill = document.getElementById("hpfill-" + key);
+  if (fill) {
+    fill.style.width = Math.max(0, p.hp / p.maxHp * 100) + "%";
+    fill.className = "hp-bar-fill " + hpBarClass(p);
+  }
+  const num = document.getElementById("hpnum-" + key);
+  if (num) num.textContent = `${Math.max(0, p.hp)}`;
+  if (num) num.className = "pc-hp-num " + hpBarClass(p);
+}
+
+function frameOutDeadMon(key, cb) {
+  const slot = document.querySelector("#card-" + key + " .mon-slot");
+  const img = slot ? slot.querySelector(".img-icon") : null;
+  if (!img) {
+    cb();
+    return;
+  }
+  img.classList.add("frame-out");
+  setTimeout(cb, 1e3);
+}
+
+function playEffectOn(targetKey, type, dmg, cb, attackerKey, isMiss) {
+  const isHeal = dmg < 0;
+  const doHit = () => {
+    const slot = document.querySelector("#card-" + targetKey + " .mon-slot");
+    if (!slot) {
+      cb();
+      return;
+    }
+    const img = slot.querySelector(".img-icon");
+    const didBlink = !isMiss && !isHeal && dmg > 0;
+    if (img && didBlink) img.classList.add("hit-blink");
+    const overlay = document.createElement("div");
+    overlay.className = "dmg-overlay-num" + (isHeal ? " heal" : "");
+    overlay.textContent = isHeal ? `+${-dmg}` : isMiss ? "MISS" : dmg > 0 ? `-${dmg}` : "0";
+    slot.appendChild(overlay);
+    setTimeout(() => {
+      if (img && didBlink) img.classList.remove("hit-blink");
+      overlay.remove();
+      cb();
+    }, 550);
+  };
+  if (attackerKey) {
+    const moverSlot = document.querySelector("#card-" + attackerKey + " .mon-slot");
+    if (moverSlot) {
+      const dirClass = attackerKey === "A" ? "atk-right" : "atk-left";
+      moverSlot.classList.add(dirClass);
+      setTimeout(() => {
+        moverSlot.classList.remove(dirClass);
+        doHit();
+      }, 550);
+    } else {
+      doHit();
+    }
+  } else {
+    doHit();
+  }
+}
+
+function showTurnCutIn(key) {
+  const app = document.getElementById("app");
+  if (!app) return;
+  const p = state.players[key];
+  const isFirstTurn = state.turnCount === 0;
+  const energyCount = Math.max(0, (isFirstTurn ? 2 : 3) + (p.diceMod || 0));
+  const hasChara = !p.charaDiceBlocked;
+  let diceHtml = "";
+  if (hasChara) {
+    diceHtml += `<div class="tc-icon"><img src="image/ICON/キャラコロ.png" class="img-icon" alt="キャラコロ"></div>`;
+    if (energyCount > 0) diceHtml += `<span class="tc-flow"></span>`;
+  }
+  if (energyCount > 0) {
+    for (let i = 0; i < energyCount; i++) {
+      const num = i % 6 + 1;
+      diceHtml += `<div class="tc-icon"><img src="image/ICON/エネコロ${num}.png" class="img-icon" alt="エネコロ"></div>`;
+    }
+  }
+  const wrap = document.createElement("div");
+  wrap.className = "turn-cutin " + (key === "A" ? "cutin-a" : "cutin-b");
+  wrap.innerHTML = `\n    <div class="turn-cutin-backdrop"></div>\n    <div class="turn-cutin-line1">${p.name}</div>\n    <div class="turn-cutin-line2">${diceHtml}</div>`;
+  app.appendChild(wrap);
+  setTimeout(() => {
+    wrap.remove();
+  }, 1970);
+}
+
+function renderWinOverlay() {
+  const winner = state.players[state.winner];
+  const type = winner.character.type;
+  const ov = document.createElement("div");
+  ov.className = "win-screen";
+  ov.style.backgroundImage = `url('image/BACK/back_${type}.png')`;
+  const mon = document.createElement("div");
+  mon.className = "win-mon-big";
+  mon.innerHTML = `<img src="${winner.character.imageUrl || `image/CHARA/${winner.character.name}.png`}" alt="${winner.character.name}">`;
+  ov.appendChild(mon);
+  const textCol = document.createElement("div");
+  textCol.className = "win-text-col";
+  const title = document.createElement("div");
+  title.className = "win-title";
+  title.innerHTML = `${winner.name}<span class="hl">勝利！</span>`;
+  textCol.appendChild(title);
+  const btn = document.createElement("button");
+  btn.className = "win-again-btn";
+  btn.textContent = "もう一度遊ぶ";
+  btn.onclick = () => {
+    state = {
+      phase: "select",
+      players: {
+        A: newPlayer("トレーナーA"),
+        B: newPlayer("トレーナーB")
+      },
+      firstPlayer: null,
+      turnPlayer: null,
+      turnCount: 0,
+      modal: null,
+      editingPlayerKey: null,
+      selectedMove: null,
+      winner: null,
+      revealed: false,
+      effectPrompt: null,
+      repeatUsesLeft: null,
+      repeatActive: false
+    };
+    render();
+  };
+  textCol.appendChild(btn);
+  ov.appendChild(textCol);
+  return ov;
+}
+
+loadData();

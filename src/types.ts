@@ -1,0 +1,122 @@
+export type Orientation = "立" | "上" | "下" | "右" | "左" | "逆";
+
+export interface RawChara {
+  id: string;
+  name: string;
+  type: string;
+  HP: number;
+  weakness_type1: string | null;
+  weakness_damage1: number | null;
+  weakness_type2: string | null;
+  weakness_damage2: number | null;
+  image_URL: string | null;
+}
+
+export type RawWaza = {
+  id: string;
+  chara_name: string;
+  waza_name: string;
+  waza_type: string;
+  waza_damage: number | string | null;
+  waza_effect: string | null;
+  waza_effect_type: string | null;
+  waza_effect_value: number | string | null;
+  waza_energy: string | null;
+} & { [K in `chara_${"die" | "effect" | "effect_type" | "effect_value"}${1 | 2 | 3}`]?: string | number | null };
+
+export interface RawData {
+  chara: RawChara[];
+  waza: RawWaza[];
+}
+
+export interface CharaEffect {
+  orientations: string[];
+  text: string;
+  type: string;
+  value: number;
+}
+
+export interface Move {
+  id: string;
+  chara_name: string;
+  name: string;
+  type: string;
+  cost: string[];
+  baseDamage: number;
+  effect: string;
+  effectType: string;
+  effectValue: number;
+  chara: CharaEffect[];
+}
+
+export interface Character {
+  id: string;
+  name: string;
+  type: string;
+  weakness: string;
+  weaknessDamage: number;
+  hp: number;
+  imageUrl: string;
+  moves: string[];
+}
+
+export interface FixCharaDice {
+  value: number;
+  orientations: string[];
+}
+
+export interface DiceBadge {
+  name: string;
+  type: string;
+}
+
+export interface Player {
+  name: string;
+  character: Character | null;
+  moveIds: string[];
+  locked: boolean;
+  hp: number;
+  maxHp: number;
+  lastMoveId: string | null;
+  incomingDamageMod: number;
+  incomingDamageNullify: number | null;
+  diceMod: number;
+  diceModBadges: DiceBadge[];
+  bannedMoveIds: string[];
+  bannedMoveSourceName: string;
+  committedBannedMoveIds: string[];
+  committedBannedMoveSourceName: string;
+  charaDiceBlocked: boolean;
+  fixCharaDice: FixCharaDice | null;
+  charaDiceBlockedDisplay?: boolean;
+  fixCharaDiceDisplay?: FixCharaDice | null;
+  lastMoveFailed: boolean;
+  committedLastMoveId: string | null;
+  committedLastMoveFailed: boolean;
+}
+
+export type DamageMode = "normal" | "weak" | "up" | "down";
+
+export interface DamageInfo {
+  display: number;
+  raw: number;
+  orig: number;
+  mode: DamageMode;
+}
+
+export interface EffectCtx {
+  moverKey: string;
+  mover: Player;
+  oppKey: string;
+  opp: Player;
+  mv: Move;
+  dmgToOpp: number;
+  dmgToSelf: number;
+  repeatValue?: number;
+  isMiss?: boolean;
+}
+
+export interface Effect {
+  type: string;
+  value: number;
+}

@@ -1,0 +1,110 @@
+import { describe, expect, it } from "vitest";
+import { load, rawData } from "../src/data";
+import { computeDisplayDamage } from "../src/rules/damage";
+import { charaDiceOrientationAllowed, isCharaColorConditionMet } from "../src/rules/dice";
+import { runEffectQueue, type EffectHost } from "../src/rules/effects";
+import type { EffectCtx, Move, Player } from "../src/types";
+
+const player = (o: Partial<Player> = {}): Player => ({
+  name: "p", character: { id: "c", name: "c", type: "くさ", weakness: "ほのお", weaknessDamage: 20, hp: 100, imageUrl: "", moves: [] },
+  moveIds: [], locked: false, hp: 100, maxHp: 100, lastMoveId: null, incomingDamageMod: 0, incomingDamageNullify: null,
+  diceMod: 0, diceModBadges: [], bannedMoveIds: [], bannedMoveSourceName: "", committedBannedMoveIds: [],
+  committedBannedMoveSourceName: "", charaDiceBlocked: false, fixCharaDice: null, lastMoveFailed: false,
+  committedLastMoveId: null, committedLastMoveFailed: false, ...o,
+});
+const move = (o: Partial<Move> = {}): Move => ({
+  id: "m", chara_name: "c", name: "m", type: "ほのお", cost: [], baseDamage: 50, effect: "", effectType: "", effectValue: 0, chara: [], ...o,
+});
+const MOVES: Record<string, Move> = { prev: move({ id: "prev", baseDamage: 30 }) };
+
+describe("damage", () => {
+  it("弱点で加算", () => expect(computeDisplayDamage(move(), player(), MOVES)).toMatchObject({ raw: 70, mode: "weak" }));
+  it("弱点なしタイプは据え置き", () => expect(computeDisplayDamage(move({ type: "みず" }), player(), MOVES).raw).toBe(50));
+  it("SPECIAL_IGNORE_WEAKNESS", () => expect(computeDisplayDamage(move({ effectType: "SPECIAL_IGNORE_WEAKNESS" }), player(), MOVES).raw).toBe(50));
+  it("軽減と下限0", () => {
+    const r = computeDisplayDamage(move({ type: "みず" }), player({ incomingDamageMod: -80 }), MOVES);
+    expect(r).toMatchObject({ raw: -30, display: 0, mode: "down" });
+  });
+  it("無効化", () => expect(computeDisplayDamage(move(), player({ incomingDamageNullify: 0 }), MOVES)).toMatchObject({ display: 0, mode: "down" }));
+  it("コピー", () => {
+    const r = computeDisplayDamage(move({ type: "みず", baseDamage: 0, effectType: "DAMAGE_COPY_LAST", effectValue: 2 }), player({ lastMoveId: "prev" }), MOVES);
+    expect(r.raw).toBe(60);
+  });
+});
+
+describe("dice", () => {
+  it("固定コロ: value=1 は含む、それ以外は含まない側", () => {
+    const fix = { value: 1, orientations: ["立"] };
+    expect(charaDiceOrientationAllowed(["立", "上"], fix)).toBe(true);
+    expect(charaDiceOrientationAllowed(["上"], fix)).toBe(false);
+    expect(charaDiceOrientationAllowed(["上"], { value: 0, orientations: ["立"] })).toBe(true);
+    expect(charaDiceOrientationAllowed(["立"], { value: 0, orientations: ["立"] })).toBe(false);
+  });
+  it("色条件", () => {
+    const owner = player({ hp: 40, committedLastMoveId: "7", committedLastMoveFailed: false });
+    const foe = player({ committedLastMoveFailed: true });
+    expect(isCharaColorConditionMet("DAMAGE_EXTRA_40HP_LOW", owner, foe)).toBe(true);
+    expect(isCharaColorConditionMet("DAMAGE_EXTRA_30HP_LOW", owner, foe)).toBe(false);
+    expect(isCharaColorConditionMet("DAMAGE_EXTRA_DICE_MISS_ENEMY", owner, foe)).toBe(true);
+    expect(isCharaColorConditionMet("DAMAGE_EXTRA_DICE_SUCCESS_SELF_7", owner, foe)).toBe(true);
+    expect(isCharaColorConditionMet("DAMAGE_EXTRA_DICE_SUCCESS_SELF_8", owner, foe)).toBe(false);
+  });
+});
+
+const fakeHost = (n: number): EffectHost => ({
+  diceNumber: (_m, _x, _c, cb) => cb(n),
+  charaDiceCount: (_n, _v, _c, cb) => cb(n),
+  charaDiceRepeat: (_v, _c, cb) => cb(n),
+  bindWaza: (_k, _c, _x, cb) => cb(["a"]),
+  eneCount: (_v, _c, cb) => cb(n),
+  charaDiceEnemyManual: (_o, _v, _c, cb) => cb(n > 0),
+  charaDiceComboEnemy: (_n, _o, _v, _c, cb) => cb(n),
+  charaDiceSelect: (o, _v, _c, _w, cb) => cb(o[0]),
+});
+const run = (queue: { type: string; value: number }[], ctx: Partial<EffectCtx> = {}, n = 2) => {
+  const c: EffectCtx = { moverKey: "a", mover: player(), oppKey: "b", opp: player(), mv: move(), dmgToOpp: 10, dmgToSelf: 0, ...ctx };
+  let finished = false;
+  runEffectQueue(fakeHost(n), queue, 0, c, () => (finished = true));
+  expect(finished).toBe(true);
+  return c;
+};
+
+describe("effects", () => {
+  it("DAMAGE_EXTRA / SELF / MULTIPLY は順に適用", () => {
+    const c = run([{ type: "DAMAGE_EXTRA", value: 10 }, { type: "DAMAGE_MULTIPLY", value: 2 }, { type: "DAMAGE_SELF", value: 5 }]);
+    expect(c.dmgToOpp).toBe(40);
+    expect(c.dmgToSelf).toBe(5);
+  });
+  it("HP_LOW は境界を含む", () => {
+    expect(run([{ type: "DAMAGE_EXTRA_40HP_LOW", value: 30 }], { mover: player({ hp: 40 }) }).dmgToOpp).toBe(40);
+    expect(run([{ type: "DAMAGE_EXTRA_40HP_LOW", value: 30 }], { mover: player({ hp: 41 }) }).dmgToOpp).toBe(10);
+  });
+  it("プロンプト系はホスト応答 × value", () => {
+    expect(run([{ type: "DAMAGE_EXTRA_3CHARADICE", value: 10 }], {}, 3).dmgToOpp).toBe(40);
+    expect(run([{ type: "DAMAGE_BY_ENEMY_3DICE", value: 10 }], {}, 2).dmgToOpp).toBe(30);
+  });
+  it("軽減・無効化・コロ固定", () => {
+    const c = run([{ type: "MOD_REDUCE_TAKEN", value: -20 }, { type: "FIX_CHARADICE_ENEMY_立,逆", value: 1 }, { type: "MOD_DICE_STEAL", value: 1 }]);
+    expect(c.mover.incomingDamageMod).toBe(-20);
+    expect(c.opp.fixCharaDice).toEqual({ value: 1, orientations: ["立", "逆"] });
+    expect(c.opp.diceMod).toBe(-1);
+    expect(c.mover.diceMod).toBe(1);
+  });
+  it("未知の効果は無視して完了", () => expect(run([{ type: "UNKNOWN", value: 1 }]).dmgToOpp).toBe(10));
+});
+
+describe("data", () => {
+  const { MOVES: M, CHARACTERS: C } = load(rawData);
+  it("件数", () => {
+    expect(C).toHaveLength(15);
+    expect(Object.keys(M)).toHaveLength(126);
+  });
+  it("全ワザに持ち主キャラがいる", () => {
+    const names = new Set(C.map((c) => c.name));
+    for (const m of Object.values(M)) expect(names.has(m.chara_name), m.id).toBe(true);
+  });
+  it("未知の効果タイプが無い（ハンドラに対応）", () => {
+    const ok = /^(DAMAGE_|MOD_|SPECIAL_|FIX_CHARADICE_)/;
+    for (const m of Object.values(M)) for (const t of [m.effectType, ...m.chara.map((c) => c.type)]) if (t) expect(t, m.id).toMatch(ok);
+  });
+});
