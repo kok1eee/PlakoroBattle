@@ -29,10 +29,17 @@ export function contextFor(card: DexMoveCard, idByName: Map<string, string>): In
 /** カード 1 枚ぶんの未判定を集める。推定できない効果文は必ずここに出る。 */
 export function collectIssues(card: DexMoveCard, idByName: Map<string, string>): DraftIssue[] {
   const issues: DraftIssue[] = [];
-  if (!card.usableBy) issues.push({ where: card.slug, text: card.name, reason: "使用可能が不明" });
-  for (const t of card.unmappedTypes) issues.push({ where: card.slug, text: t, reason: "未知のタイプ" });
+  const at = (text: string, reason: string) => issues.push({ where: card.slug, text, reason });
+  if (!card.usableBy) at(card.name, "使用可能が不明");
+  // マークアップが変わると null / 0 / 空で黙って通ってしまうので、欠けを未判定に出す
+  if (!card.type) at(card.name, "タイプが取れない");
+  if (!card.cost.length) at(card.name, "要求エネルギーが取れない");
+  if (!card.charaEffects.length) at(card.name, "キャラコロ効果が取れない");
+  for (const t of card.unmappedTypes) at(t, "未知のタイプ");
   for (const ce of card.charaEffects) {
-    for (const o of ce.unmappedOrientations) issues.push({ where: card.slug, text: o, reason: "未知の向き" });
+    if (!ce.text) at(card.name, "キャラコロ効果の文が空");
+    if (!ce.orientations.length) at(ce.text || card.name, "適用される向きが取れない");
+    for (const o of ce.unmappedOrientations) at(o, "未知の向き");
   }
   return issues;
 }

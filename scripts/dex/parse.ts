@@ -173,9 +173,16 @@ const canon = (text: string) => asciiDigits(text).replace(/[、。，．\s\[\]�
 
 const ORIENTATION_TOKENS = /(逆立ち|横向き|仰向け|うつぶせ|立ち)/g;
 
+const FACE_TOKENS = /([立上下左右逆](?:[,、][立上下左右逆])+)/;
+
 const orientationsIn = (text: string): Orientation[] | null => {
   const out: Orientation[] = [];
   for (const m of text.matchAll(ORIENTATION_TOKENS)) out.push(...ORIENTATION_MAP[m[1]]);
+  // アプリ側の表記（立,逆,左,右）も読む。単独の漢字は誤爆するのでカンマ区切りの並びだけ。
+  if (!out.length) {
+    const faces = FACE_TOKENS.exec(text)?.[1];
+    if (faces) out.push(...(faces.split(/[,、]/) as Orientation[]));
+  }
   return out.length ? out : null;
 };
 
@@ -204,7 +211,7 @@ const RULES: Rule[] = [
   { re: /^次の相手の番このポケモンはワザのダメージを受けない$/, to: () => ({ type: "MOD_NULLIFY_TAKEN", value: 0 }) },
   { re: /^次の相手の番相手はキャラコロを振れない$/, to: () => ({ type: "MOD_CHARADICE_ENEMY", value: -1 }) },
   {
-    re: /^次の相手の番相手のエネコロをN個少なくするさらにキャラコロ(も触れない|を振れない)$/,
+    re: /^次の相手の番相手のエネコロをN個少なくするさらにキャラコロ(も触れない|も振れない|を振れない)$/,
     to: ([n]) => ({ type: "MOD_DICE-CHARADICE_ENEMY", value: -n }),
   },
   {
@@ -216,7 +223,7 @@ const RULES: Rule[] = [
   { re: /^次の自分の番自分の(振る)?エネコロをN個少なくする$/, to: ([n]) => ({ type: "MOD_DICE_SELF", value: -n }) },
   { re: /^このワザで与えるダメージはN倍になる$/, to: ([n]) => ({ type: "DAMAGE_MULTIPLY", value: n }) },
   {
-    re: /^エネコロで出た(炎|雷|水|草|超|闘|悪|鋼|空|無)エネルギーの数×Nダメージ追加$/,
+    re: /^エネコロで出た(炎|ほのお|雷|かみなり|水|みず|草|くさ|超|ちょう|闘|かくとう|悪|あく|鋼|はがね|空|ひこう|無|無色)エネルギーの数×Nダメージ追加$/,
     to: ([n]) => ({ type: "DAMAGE_EXTRA_ENE", value: n }),
   },
   {

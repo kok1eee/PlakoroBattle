@@ -19,15 +19,33 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 let lastFetch = 0;
 // sitemap は新しい商品を拾う入口なので、キャッシュを使わず毎回取り直す
+// 429/5xx は 1 回だけ待って再試行する。応答が止まっても全体がぶら下がらないよう timeout を付ける。
+async function request(path: string): Promise<Response> {
+  const init = {
+    headers: { "user-agent": "plakoro-battle-data-draft/1.0 (personal use)" },
+    signal: AbortSignal.timeout(20_000),
+  };
+  const first = await fetch(BASE + path, init);
+  if (first.ok) return first;
+  if (first.status === 429 || first.status >= 500) {
+    await sleep(5_000);
+    const second = await fetch(BASE + path, init);
+    if (second.ok) return second;
+    throw new Error(`${second.status} ${path}`);
+  }
+  throw new Error(`${first.status} ${path}`);
+}
+
 async function getHtml(path: string, fresh = false): Promise<string> {
   const file = join(CACHE, path.replace(/^\//, "").replace(/\//g, "__") + ".html");
   if (!fresh && existsSync(file)) return Bun.file(file).text();
   const wait = lastFetch + DELAY_MS - Date.now();
   if (wait > 0) await sleep(wait);
   lastFetch = Date.now();
-  const res = await fetch(BASE + path, { headers: { "user-agent": "plakoro-battle-data-draft/1.0 (personal use)" } });
-  if (!res.ok) throw new Error(`${res.status} ${path}`);
+  const res = await request(path);
   const html = await res.text();
+  // 空 body をキャッシュすると壊れたページが固定されるので書かない
+  if (!html.trim()) throw new Error(`空のレスポンス ${path}`);
   await mkdir(CACHE, { recursive: true });
   await Bun.write(file, html);
   return html;
@@ -51,6 +69,7 @@ async function main() {
   const productUrls = locs.filter((p) => p.startsWith("/products/"));
   const charaUrls = locs.filter((p) => p.startsWith("/character-cards/"));
   console.log(`sitemap: moves=${moveUrls.length} products=${productUrls.length} characterCards=${charaUrls.length}`);
+  if (moveUrls.length === 0) throw new Error("sitemap にワザカードが 1 件も無い（サイト構造の変更か取得失敗）");
 
   const draft: Draft = {
     generatedAt: new Date().toISOString().slice(0, 10),
@@ -88,6 +107,11 @@ async function main() {
     const html = await fetchOrNull(url);
     if (!html) continue;
     const p = parseProduct(html, url.replace("/products/", ""));
+    // 書籍・キャラコロ単品はカードを持たないのが正常。カード入り商品だけ欠けを異常とする
+    const hasCards = ["STARTER_SET", "EXPLORATION_SET", "CARD_PACK", "CHARACTER_DIE_SET"].includes(p.kind);
+    if (hasCards && !p.moveCards.length && !p.charaCards.length) {
+      draft.unmatched.push({ where: p.slug, text: p.name, reason: "商品の収録カードが取れない" });
+    }
     draft.products.push({ slug: p.slug, name: p.name, kind: p.kind, moveCards: p.moveCards.length, charaCards: p.charaCards.length });
   }
 
@@ -95,6 +119,9 @@ async function main() {
     const html = await fetchOrNull(url);
     if (!html) continue;
     const c = parseCharacterCard(html, url.replace("/character-cards/", ""));
+    if (!c.type || !c.hp || !c.weakness) {
+      draft.unmatched.push({ where: c.slug, text: c.name, reason: "キャラカードの項目が取れない" });
+    }
     draft.characterCards.push({ slug: c.slug, name: c.name, type: c.type, hp: c.hp, weakness: c.weakness, weaknessDamage: c.weaknessDamage });
   }
 

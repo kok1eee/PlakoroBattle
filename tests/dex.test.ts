@@ -75,7 +75,7 @@ describe("inferEffect", () => {
   });
   it("全角数字も読む", () => expect(inferEffect("４０ダメージ追加。")).toEqual({ type: "DAMAGE_EXTRA", value: 40 }));
   it("知らない文は null（未判定として報告される）", () => expect(inferEffect("このポケモンはとてもつよい。")).toBeNull());
-  it("文脈なしでは推定できない文が既知の 7 件だけ（増えたら規則の退行）", async () => {
+  it("文脈なしでは推定できない文が既知の 5 件だけ（増えたら規則の退行）", async () => {
     const data = (await import("../data/plakoro-data.json")).default as unknown as { waza: Array<Record<string, unknown>> };
     const texts = new Set<string>();
     for (const w of data.waza) {
@@ -89,8 +89,6 @@ describe("inferEffect", () => {
       "このワザでキャラコロが成功するたび、20ダメージ追加。",
       "前の自分の番、「どくガス」のエネコロが成功していたなら、このポケモンのHPを30回復する。",
       "前の自分の番、「どくガス」のエネコロが成功していたなら、30ダメージ追加。",
-      "相手のキャラコロを振って、下,逆,右,左が出たなら、20ダメージ追加。",
-      "エネコロで出たほのおエネルギーの数×10ダメージ追加。",
       "次の自分の番、自分が振るキャラコロの向きをこのワザで出たキャラコロの向きにする。",
     ];
     expect([...texts].filter((t) => !inferEffect(t)).sort()).toEqual([...known].sort());
@@ -128,7 +126,7 @@ describe("未判定の出力（黙って落とさない）", () => {
   });
   it("未知の向き・未知のタイプも issue になる", () => {
     const issues = collectIssues({ ...card, unmappedTypes: ["ドラゴン"], charaEffects: [{ text: "x", orientations: [], unmappedOrientations: ["よこ"] }] }, new Map());
-    expect(issues.map((i) => i.reason)).toEqual(["未知のタイプ", "未知の向き"]);
+    expect(issues.map((i) => i.reason)).toEqual(["未知のタイプ", "適用される向きが取れない", "未知の向き"]);
   });
 });
 
@@ -158,5 +156,42 @@ describe("図鑑と既存データの突き合わせ", () => {
     expect(draft.moveCards).toHaveLength(127);
     expect(draft.unmatched).toEqual([]);
     expect(diffMoves(draft.moveCards, moves)).toEqual([]);
+  });
+});
+
+describe("効果の推定が既存データと全件一致する（回帰）", () => {
+  it("147 個のキャラコロ効果すべてで type と value が一致", async () => {
+    const data = (await import("../data/plakoro-data.json")).default as unknown as {
+      waza: Array<Record<string, string | number | null>>;
+    };
+    const ascii = (t: string) => t.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+    const idByName = new Map(data.waza.map((w) => [`${w.chara_name}|${w.waza_name}`, String(w.id)]));
+    const mismatches: string[] = [];
+    let checked = 0;
+
+    for (const w of data.waza) {
+      const self = String(w.chara_die1 ?? "").split(",").filter(Boolean);
+      const spin = /キャラコロを合計(\d+)回振る/.exec(ascii(String(w.waza_effect ?? "")))?.[1];
+      const ctx = {
+        damage: Number(w.waza_damage) || 0,
+        charaSpinCount: spin ? Number(spin) : undefined,
+        selfOrientations: self as ("立" | "上" | "下" | "右" | "左" | "逆")[],
+        resolveWazaId: (name: string) => idByName.get(`${w.chara_name}|${name}`) ?? null,
+      };
+      for (const i of [1, 2, 3]) {
+        const text = w[`chara_effect${i}`];
+        const type = w[`chara_effect_type${i}`];
+        if (typeof text !== "string" || typeof type !== "string") continue;
+        checked++;
+        const g = inferEffect(text, ctx);
+        const faces = (t: string) => t.slice(t.lastIndexOf("_") + 1).split(",").sort().join(",");
+        const sameType = g && g.type === type ? true : g ? g.type.slice(0, g.type.lastIndexOf("_")) === type.slice(0, type.lastIndexOf("_")) && faces(g.type) === faces(type) : false;
+        if (!sameType || g?.value !== Number(w[`chara_effect_value${i}`])) {
+          mismatches.push(`${String(w.id)} ${type} -> ${g ? `${g.type}:${g.value}` : "null"}`);
+        }
+      }
+    }
+    expect(checked).toBe(147);
+    expect(mismatches).toEqual([]);
   });
 });
