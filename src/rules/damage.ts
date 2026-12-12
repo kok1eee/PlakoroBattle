@@ -16,14 +16,14 @@ export function computeDisplayDamage(mv: Move, target: Player, moves: Record<str
     base += target.incomingDamageMod;
     if (mode === "normal") mode = target.incomingDamageMod > 0 ? "up" : "down";
   }
-  if (target.incomingDamageNullifyMax !== null && target.incomingDamageNullifyMax !== undefined && base <= target.incomingDamageNullifyMax) {
-    // 「受けるダメージが N 以下なら、そのダメージを受けない」
-    base = 0;
-    mode = "down";
-  }
   if (target.incomingDamageNullify !== null && target.incomingDamageNullify !== undefined) {
     base = target.incomingDamageNullify;
     mode = base < mv.baseDamage ? "down" : base > mv.baseDamage ? "up" : "normal";
   }
   return { display: Math.max(base, 0), raw: base, orig: mv.baseDamage, mode };
+}
+
+/** 「受けるダメージが N 以下なら無効」を最終ダメージに適用する */
+export function applyNullifyThreshold(dmg: number, max: number | null | undefined): number {
+  return max !== null && max !== undefined && dmg <= max ? 0 : dmg;
 }

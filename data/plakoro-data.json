@@ -183,7 +183,7 @@
    "weakness_damage1": 20,
    "weakness_type2": null,
    "weakness_damage2": null,
-   "image_URL": "",
+   "image_URL": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/6f8144eb4659537733b930d6a299d5a7.png",
    "stage": 2,
    "evolves_to": "STC01-003",
    "energy_dice": 4
@@ -197,7 +197,7 @@
    "weakness_damage1": 20,
    "weakness_type2": null,
    "weakness_damage2": null,
-   "image_URL": "",
+   "image_URL": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/ebccfe6f2ccfe2e851fd29739bf6220c.png",
    "stage": 3,
    "evolves_to": null,
    "energy_dice": 5
@@ -211,7 +211,7 @@
    "weakness_damage1": 20,
    "weakness_type2": null,
    "weakness_damage2": null,
-   "image_URL": "",
+   "image_URL": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/f11e83606acc0f5a7aa3b7235a373087.png",
    "stage": 2,
    "evolves_to": "STC02-003",
    "energy_dice": 4
@@ -225,7 +225,7 @@
    "weakness_damage1": 20,
    "weakness_type2": null,
    "weakness_damage2": null,
-   "image_URL": "",
+   "image_URL": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/42062cbeca16839af3efe8a7d61ceb27a30f758b.png",
    "stage": 3,
    "evolves_to": null,
    "energy_dice": 5
@@ -239,7 +239,7 @@
    "weakness_damage1": 20,
    "weakness_type2": null,
    "weakness_damage2": null,
-   "image_URL": "",
+   "image_URL": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/7c861520e0eb69f872a4e13a9f04eaba.png",
    "stage": 2,
    "evolves_to": "STC03-003",
    "energy_dice": 4
@@ -253,7 +253,7 @@
    "weakness_damage1": 20,
    "weakness_type2": null,
    "weakness_damage2": null,
-   "image_URL": "",
+   "image_URL": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/81d2cf3830b75053da5b39dc22aa9a27.png",
    "stage": 3,
    "evolves_to": null,
    "energy_dice": 5
@@ -267,7 +267,7 @@
    "weakness_damage1": 20,
    "weakness_type2": null,
    "weakness_damage2": null,
-   "image_URL": ""
+   "image_URL": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/981d0590832e60e590f2a0ef73f3c75b.png"
   },
   {
    "id": "STC11-001",
@@ -278,7 +278,7 @@
    "weakness_damage1": 20,
    "weakness_type2": null,
    "weakness_damage2": null,
-   "image_URL": ""
+   "image_URL": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/44b8a5591aa246b6a3aa1572481a8c6d.png"
   },
   {
    "id": "TBC02-001",
@@ -289,7 +289,7 @@
    "weakness_damage1": 20,
    "weakness_type2": null,
    "weakness_damage2": null,
-   "image_URL": ""
+   "image_URL": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/61464042dd1a3e9390602ccb6ab26510.png"
   },
   {
    "id": "TBC02-002",
@@ -300,7 +300,7 @@
    "weakness_damage1": 20,
    "weakness_type2": null,
    "weakness_damage2": null,
-   "image_URL": ""
+   "image_URL": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/85fbbb44dd266379ee08caac27d89648.png"
   },
   {
    "id": "TBC02-003",
@@ -311,7 +311,7 @@
    "weakness_damage1": 20,
    "weakness_type2": null,
    "weakness_damage2": null,
-   "image_URL": ""
+   "image_URL": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/d78376a9336877d1f850f333602e7940.png"
   },
   {
    "id": "TBC02-004",
@@ -322,7 +322,7 @@
    "weakness_damage1": 20,
    "weakness_type2": null,
    "weakness_damage2": null,
-   "image_URL": ""
+   "image_URL": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/c266a59d3b00fbe114830411e99baf79.png"
   },
   {
    "id": "TBC02-005",
@@ -333,7 +333,7 @@
    "weakness_damage1": 20,
    "weakness_type2": null,
    "weakness_damage2": null,
-   "image_URL": ""
+   "image_URL": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/91ac57f56cd804d076fade5ba62a44db.png"
   },
   {
    "id": "TBC02-006",
@@ -344,7 +344,7 @@
    "weakness_damage1": 20,
    "weakness_type2": null,
    "weakness_damage2": null,
-   "image_URL": ""
+   "image_URL": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/756a8aa85446e9113ffe20946c5d656b.png"
   }
  ],
  "waza": [
@@ -750,8 +750,8 @@
    "waza_effect_value": 0,
    "chara_die1": "上,下,逆",
    "chara_effect1": "このワザは失敗する。",
-   "chara_effect_type1": "DAMAGE_EXTRA",
-   "chara_effect_value1": -80,
+   "chara_effect_type1": "SPECIAL_MOVE_FAIL",
+   "chara_effect_value1": 0,
    "chara_die2": null,
    "chara_effect2": null,
    "chara_effect_type2": null,
@@ -800,8 +800,8 @@
    "chara_effect_value1": 0,
    "chara_die2": "上,下,逆",
    "chara_effect2": "このワザは失敗する。",
-   "chara_effect_type2": "DAMAGE_EXTRA",
-   "chara_effect_value2": -30,
+   "chara_effect_type2": "SPECIAL_MOVE_FAIL",
+   "chara_effect_value2": 0,
    "waza_energy": "ひこう,無色,無色",
    "chara_die3": null,
    "chara_effect3": null,
@@ -1030,8 +1030,8 @@
    "chara_effect_value1": 0,
    "chara_die2": "上,下,逆",
    "chara_effect2": "このワザは失敗する。",
-   "chara_effect_type2": "DAMAGE_EXTRA",
-   "chara_effect_value2": -30,
+   "chara_effect_type2": "SPECIAL_MOVE_FAIL",
+   "chara_effect_value2": 0,
    "waza_energy": "ひこう,無色,無色",
    "chara_die3": null,
    "chara_effect3": null,
@@ -1260,8 +1260,8 @@
    "chara_effect_value1": 0,
    "chara_die2": "上,下,逆",
    "chara_effect2": "このワザは失敗する。",
-   "chara_effect_type2": "DAMAGE_EXTRA",
-   "chara_effect_value2": -30,
+   "chara_effect_type2": "SPECIAL_MOVE_FAIL",
+   "chara_effect_value2": 0,
    "waza_energy": "ひこう,無色,無色",
    "chara_die3": null,
    "chara_effect3": null,
@@ -3721,8 +3721,8 @@
    "chara_effect_value1": 30,
    "chara_die2": "逆,下",
    "chara_effect2": "このワザは失敗する。",
-   "chara_effect_type2": "DAMAGE_EXTRA",
-   "chara_effect_value2": -50,
+   "chara_effect_type2": "SPECIAL_MOVE_FAIL",
+   "chara_effect_value2": 0,
    "waza_energy": "ほのお,ほのお,ほのお,ほのお,ほのお",
    "chara_die3": null,
    "chara_effect3": null,
@@ -4158,8 +4158,8 @@
    "chara_effect_value1": 20,
    "chara_die2": "逆,下,右,左",
    "chara_effect2": "このワザは失敗する。",
-   "chara_effect_type2": "DAMAGE_EXTRA",
-   "chara_effect_value2": -80,
+   "chara_effect_type2": "SPECIAL_MOVE_FAIL",
+   "chara_effect_value2": 0,
    "waza_energy": "かくとう,無色,無色,無色,無色,無色",
    "chara_die3": null,
    "chara_effect3": null,
@@ -4273,8 +4273,8 @@
    "chara_effect_value1": 0,
    "chara_die2": "上,下,逆",
    "chara_effect2": "このワザは失敗する。",
-   "chara_effect_type2": "DAMAGE_EXTRA",
-   "chara_effect_value2": -40,
+   "chara_effect_type2": "SPECIAL_MOVE_FAIL",
+   "chara_effect_value2": 0,
    "waza_energy": "ひこう,ひこう,ひこう",
    "chara_die3": null,
    "chara_effect3": null,

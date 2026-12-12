@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FULL_CUSTOM, MALE_TYPES, FEMALE_TYPES, faceCount, facesFor, payable, validateDie, type EnergyDie } from "../src/rules/energy";
+import { FULL_CUSTOM, MALE_TYPES, FEMALE_TYPES, dieForDeck, faceCount, facesFor, payable, validateDie, type EnergyDie } from "../src/rules/energy";
 
 const die = (o: Partial<EnergyDie> = {}): EnergyDie => ({
   male: "くさ",
@@ -60,5 +60,23 @@ describe("コストの支払い判定", () => {
     const total = faces.reduce((a, b) => a + b, 0);
     expect(total).toBe(7); // 1 + 1 + 1 + 2 + 2
     expect(payable(new Array(7).fill("くさ"), ["くさ", "くさ", "くさ", "くさ", "くさ", "くさ", "くさ"])).toBe(true);
+  });
+});
+
+describe("おすすめ構成が実データで必ず組める", () => {
+  it("全キャラの先頭 4 枚で、停止して・不正なしの構成になる", async () => {
+    const { load } = await import("../src/data");
+    const raw = (await import("../data/plakoro-data.json")).default;
+    const { CHARACTERS, MOVES } = load(raw as never);
+    let checked = 0;
+    for (const c of CHARACTERS) {
+      const ids = c.moves.slice(0, 4);
+      if (ids.length < 4) continue;
+      const costs = ids.map((id) => MOVES[id].cost);
+      const d = dieForDeck(costs);
+      expect(validateDie(d)).toEqual([]);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(20);
   });
 });

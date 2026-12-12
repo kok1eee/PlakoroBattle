@@ -24,8 +24,17 @@ export interface EnergyDie {
 }
 
 export const FULL_CUSTOM = (type: string): EnergyDie => {
+  // エネルギーでないタイプ（ドラゴン等）は既定の構成に落とす
+  if (!MALE_TYPES.includes(type as never) && !FEMALE_TYPES.includes(type as never)) {
+    return { male: "くさ", female: "あく", round: ["くさ", "くさ"], square: ["くさ", "くさ"] };
+  }
   const other = FEMALE_TYPES.includes(type as never) ? "くさ" : "あく";
-  return { male: MALE_TYPES.includes(type as never) ? type : other, female: FEMALE_TYPES.includes(type as never) ? type : other, round: [type, type], square: [type, type] };
+  return {
+    male: MALE_TYPES.includes(type as never) ? type : other,
+    female: FEMALE_TYPES.includes(type as never) ? type : other,
+    round: [type, type],
+    square: [type, type],
+  };
 };
 
 /** 1 個のダイについて、指定タイプが出る数の配列（6 面ぶん）。 */
@@ -105,7 +114,8 @@ export function dieForCost(cost: string[]): EnergyDie {
   for (const t of cost) if (t !== "無色") need.set(t, (need.get(t) ?? 0) + 1);
   const types = [...need.keys()];
 
-  const male = types.find((t) => (MALE_TYPES as readonly string[]).includes(t)) ?? types[0] ?? "くさ";
+  // オス・メスは必ずそれぞれのグループから選ぶ（要求色に無ければ既定色で埋める）
+  const male = types.find((t) => (MALE_TYPES as readonly string[]).includes(t)) ?? "くさ";
   const female = types.find((t) => (FEMALE_TYPES as readonly string[]).includes(t)) ?? "あく";
   const left = new Map(need);
   const dec = (t: string, n: number) => left.set(t, (left.get(t) ?? 0) - n);
@@ -140,7 +150,9 @@ export function dieForCost(cost: string[]): EnergyDie {
     let best = male;
     let bestN = -1;
     for (const [t, n] of left) if (n > bestN) { best = t; bestN = n; }
-    put(best, slots.includes(1) && bestN < 2 ? 1 : 2);
+    // 残っている枠の重みに合わせる（2 の枠が無いのに 2 を置こうとして止まらないように）
+    const weight: 1 | 2 = slots.includes(2) && bestN >= 2 ? 2 : slots.includes(1) ? 1 : 2;
+    if (!put(best, weight)) break;
   }
 
   return { male, female, round: [round[0] ?? male, round[1] ?? male], square: [square[0] ?? male, square[1] ?? male] };

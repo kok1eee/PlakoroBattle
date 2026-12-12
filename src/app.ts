@@ -1,6 +1,6 @@
 // @ts-nocheck  ponytail: UI 層は元の JS を移設しただけ。型付けは段階的に（ルール層は型付け済み）
 import { load, rawData } from "./data";
-import { computeDisplayDamage as computeDamage } from "./rules/damage";
+import { applyNullifyThreshold, computeDisplayDamage as computeDamage } from "./rules/damage";
 import { charaDiceOrientationAllowed, isCharaColorConditionMet } from "./rules/dice";
 import { pushDiceModBadge, runEffectQueue as runQueue, type EffectHost } from "./rules/effects";
 import { applyEvolution, evolutionTarget } from "./rules/evolution";
@@ -30,14 +30,23 @@ const TYPE_KANJI = {
   "ほのお": "炎",
   "みず": "水",
   "かみなり": "電",
-  "エスパー": "超",
+  "ちょう": "超",
   "かくとう": "闘",
   "あく": "悪",
   "はがね": "鋼",
   "ひこう": "飛",
   "ドラゴン": "龍",
-  "ノーマル": "無"
+  "無色": "無"
 };
+
+
+// タイプアイコン。画像が無いタイプ（ドラゴン）は漢字で代替する
+const MISSING_TYPE_ICONS = new Set(["ドラゴン"]);
+function typeIcon(t, cls = "img-icon") {
+  return MISSING_TYPE_ICONS.has(t)
+    ? `<span class="${cls} type-icon-text" aria-label="${t}">${TYPE_KANJI[t] ?? t}</span>`
+    : `<img src="image/ICON/${t}.png" class="${cls}" alt="${t}">`;
+}
 
 function typeVar(t) {
   return `var(--t-${t})`;
@@ -185,6 +194,7 @@ function newPlayer(name) {
     committedLastMoveFailed: false,
     energyDice: 3,
     energyDie: loadEnergyDie(name),
+    dieCustomized: false,
     nextMoveFailFaces: [],
     incomingDamageNullifyMax: null,
     nextDamageNullifyFaces: [],
@@ -353,7 +363,7 @@ function renderPlayerCard(key) {
   if (showAsSelected) {
     const typeIcon = document.createElement("div");
     typeIcon.className = "pc-type-icon";
-    typeIcon.innerHTML = `<img src="image/ICON/${p.character.type}.png" class="img-icon" alt="${p.character.type}">`;
+    typeIcon.innerHTML = `${typeIcon(p.character.type)}`;
     nameWrap.appendChild(typeIcon);
   }
   const nm = document.createElement("div");
@@ -363,7 +373,7 @@ function renderPlayerCard(key) {
   if (showAsSelected) {
     const wkInline = document.createElement("div");
     wkInline.className = "wk-inline";
-    wkInline.innerHTML = `<span>弱点:</span><div class="tw-icon"><img src="image/ICON/${p.character.weakness}.png" class="img-icon" alt="${p.character.weakness}"></div>`;
+    wkInline.innerHTML = `<span>弱点:</span><div class="tw-icon">${typeIcon(p.character.weakness)}</div>`;
     nameWrap.appendChild(wkInline);
   }
   const hpNum = document.createElement("div");
@@ -422,6 +432,11 @@ function renderPlayerCard(key) {
 const MOVE_HISTORY_STORAGE_KEY = "baycal_move_select_history_v1";
 
 const ENERGY_DIE_KEY = "plakoro_energy_die_v1";
+
+function dieSummary(die) {
+  const types = [...new Set([die.male, die.female, ...die.round, ...die.square])];
+  return types.map(t => `${t}${faceCount(die, t)}面`).join(" / ");
+}
 
 function loadEnergyDie(playerName) {
   try {
@@ -551,11 +566,9 @@ function buildDieModal(sheet, m) {
   sheet.appendChild(makeSelect("□2", d.square[1], all, v => { d.square[1] = v; }));
 
   const p = state.players[m.playerKey];
-  const mainType = p.character ? p.character.type : "くさ";
-  const unknown = all.filter(t => faceCount(d, t) > 0).map(t => `${t}${faceCount(d, t)}面`).join(" / ");
   const summary = document.createElement("div");
   summary.style.cssText = "font-size:12px; color:var(--ink); background:var(--bg); border-radius:10px; padding:8px; margin:6px 0;";
-  summary.textContent = `いまの構成: ${unknown}（${mainType}は ${faceCount(d, mainType)}面）`;
+  summary.textContent = `いまの構成: ${dieSummary(d)}`;
   sheet.appendChild(summary);
 
   const errs = validateDie(d);
@@ -573,6 +586,7 @@ function buildDieModal(sheet, m) {
   recBtn.onclick = () => {
     const costs = p.moveIds.length ? p.moveIds.map(id => MOVES[id].cost) : [[p.character.type]];
     const rec = dieForDeck(costs);
+    if (validateDie(rec).length) return;
     m.draft.male = rec.male;
     m.draft.female = rec.female;
     m.draft.round = [...rec.round];
@@ -590,6 +604,7 @@ function buildDieModal(sheet, m) {
   btn.onclick = () => {
     if (errs.length) return;
     p.energyDie = m.draft;
+    p.dieCustomized = true;
     saveEnergyDie(p.name, m.draft);
     state.modal = null;
     render();
@@ -602,7 +617,9 @@ function buildCharModal(sheet, m) {
   title.className = "modal-title";
   title.textContent = "ポケモンを選択";
   sheet.appendChild(title);
-  if (CHARACTERS.length === 0) {
+  // 進化後のポケモンは最初から選べない（たねだけ）
+  const selectable = CHARACTERS.filter(c => (c.stage ?? 1) === 1);
+  if (selectable.length === 0) {
     const empty = document.createElement("div");
     empty.style.cssText = "text-align:center; color:var(--sub); font-size:12px; padding:16px 10px; line-height:1.6;";
     empty.textContent = "選択できるポケモンがありません。データベースにキャラクターが登録されているかご確認ください。";
@@ -611,10 +628,10 @@ function buildCharModal(sheet, m) {
   }
   const grid = document.createElement("div");
   grid.className = "grid-2";
-  CHARACTERS.forEach(c => {
+  selectable.forEach(c => {
     const card = document.createElement("div");
     card.className = "pick-card";
-    card.innerHTML = `\n      <div class="pick-top" style="background:${typeBgColor(c.type)}">\n        <div class="pick-type-icon"><img src="image/ICON/${c.type}.png" class="img-icon" alt="${c.type}"></div>\n        <div class="ic"><img src="${c.imageUrl || `image/CHARA/${c.name}.png`}" class="img-icon" alt="${c.name}"></div>\n      </div>\n      <div class="pick-bottom">\n        <div class="nm-row">\n          <span class="nm">${c.name}</span>\n          <span class="nm-wk">(弱点:<img src="image/ICON/${c.weakness}.png" class="img-icon nm-wk-icon" alt="${c.weakness}">)</span>\n        </div>\n      </div>`;
+    card.innerHTML = `\n      <div class="pick-top" style="background:${typeBgColor(c.type)}">\n        <div class="pick-type-icon">${typeIcon(c.type)}</div>\n        <div class="ic"><img src="${c.imageUrl || `image/CHARA/${c.name}.png`}" class="img-icon" alt="${c.name}"></div>\n      </div>\n      <div class="pick-bottom">\n        <div class="nm-row">\n          <span class="nm">${c.name}</span>\n          <span class="nm-wk">(弱点:${typeIcon(c.weakness, "img-icon nm-wk-icon")})</span>\n        </div>\n      </div>`;
     card.onclick = () => openMoveSelect(m.playerKey, c);
     grid.appendChild(card);
   });
@@ -640,7 +657,7 @@ function buildMoveModal(sheet, m) {
     const maxedOut = !selected && m.tempMoves.length >= 4;
     el.className = "move-card" + (selected ? " selected" : "") + (maxedOut ? " disabled" : "");
     if (selected) el.dataset.selectOrder = String(selectOrder + 1);
-    el.innerHTML = `\n      <div class="mc-top" style="background-color:${typeBgColor(mv.type)}; background-image:url('image/BACK/back_${mv.type}.png'); background-size:cover; background-position:center;">\n        <div class="mc-top-row">\n          <div class="mc-typename">\n            <div class="mc-type-icon"><img src="image/ICON/${mv.type}.png" class="img-icon" alt="${mv.type}"></div>\n            <div class="mc-name-big">${mv.name}</div>\n          </div>\n          <div class="mc-right-stack">\n            <div class="mc-cost">${mv.cost.map(t => `<div class="cost-dot"><img src="image/ICON/${t}.png" class="img-icon" alt="${t}"></div>`).join("")}</div>\n            <div class="mc-dmg">${mv.baseDamage}</div>\n          </div>\n        </div>\n        ${mv.effect ? `<div class="mc-effect">${mv.effect}</div>` : ""}\n      </div>\n      <div class="mc-bottom">\n        ${mv.chara.map(ce => `\n          <div class="mc-chara-row">\n            <div style="display:flex; gap:2px; flex-shrink:0;">\n              ${ce.orientations.map(ori => `<div class="oi"><img src="image/ICON/${ori}.png" class="img-icon" alt="${ori}"></div>`).join("")}\n            </div>\n            <div class="txt">${ce.text}</div>\n          </div>`).join("")}\n      </div>\n    `;
+    el.innerHTML = `\n      <div class="mc-top" style="background-color:${typeBgColor(mv.type)}; background-image:url('image/BACK/back_${mv.type}.png'); background-size:cover; background-position:center;">\n        <div class="mc-top-row">\n          <div class="mc-typename">\n            <div class="mc-type-icon">${typeIcon(mv.type)}</div>\n            <div class="mc-name-big">${mv.name}</div>\n          </div>\n          <div class="mc-right-stack">\n            <div class="mc-cost">${mv.cost.map(t => `<div class="cost-dot">${typeIcon(t)}</div>`).join("")}</div>\n            <div class="mc-dmg">${mv.baseDamage}</div>\n          </div>\n        </div>\n        ${mv.effect ? `<div class="mc-effect">${mv.effect}</div>` : ""}\n      </div>\n      <div class="mc-bottom">\n        ${mv.chara.map(ce => `\n          <div class="mc-chara-row">\n            <div style="display:flex; gap:2px; flex-shrink:0;">\n              ${ce.orientations.map(ori => `<div class="oi"><img src="image/ICON/${ori}.png" class="img-icon" alt="${ori}"></div>`).join("")}\n            </div>\n            <div class="txt">${ce.text}</div>\n          </div>`).join("")}\n      </div>\n    `;
     el.onclick = () => {
       if (selected) {
         m.tempMoves = m.tempMoves.filter(x => x !== mid);
@@ -691,6 +708,7 @@ function buildMoveModal(sheet, m) {
     p.character = m.tempChar;
     p.energyDice = m.tempChar.energyDice ?? 3;
     p.moveIds = m.tempMoves;
+    if (!p.dieCustomized) p.energyDie = dieForDeck(m.tempMoves.map(id => MOVES[id].cost));
     p.locked = true;
     p.hp = m.tempChar.hp;
     p.maxHp = m.tempChar.hp;
@@ -743,13 +761,27 @@ function renderSelectCard(key) {
   const dieBtn = document.createElement("button");
   dieBtn.className = "btn wide";
   dieBtn.style.cssText = "margin-top:8px; font-size:13px; padding:8px 10px; background:#fff; color:var(--ink); box-shadow:none; border:2px solid var(--line);";
-  const mainType = p.character ? p.character.type : "くさ";
-  dieBtn.textContent = `エネコロ: ${mainType} ${faceCount(p.energyDie, mainType)}面（設定）`;
+  dieBtn.textContent = `エネコロ: ${dieSummary(p.energyDie)}（設定）`;
   dieBtn.onclick = () => {
     state.modal = { type: "die", playerKey: key, draft: { ...p.energyDie, round: [...p.energyDie.round], square: [...p.energyDie.square] } };
     render();
   };
   card.appendChild(dieBtn);
+  if (p.locked) {
+    const resetBtn = document.createElement("button");
+    resetBtn.className = "btn wide";
+    resetBtn.style.cssText = "margin-top:6px; font-size:12px; padding:6px 10px; background:#fff; color:var(--sub); box-shadow:none; border:2px dashed var(--line);";
+    resetBtn.textContent = "選び直す（解除）";
+    resetBtn.onclick = () => {
+      p.character = null;
+      p.moveIds = [];
+      p.locked = false;
+      p.hp = 0;
+      p.maxHp = 0;
+      render();
+    };
+    card.appendChild(resetBtn);
+  }
   if (bothLocked()) {
     const btn = document.createElement("button");
     btn.className = "btn wide start-first-btn";
@@ -777,7 +809,7 @@ function buildMoveCardInnerHTML(mv, dmgInfo, owner, opponent) {
   const dmgDiff = dmgInfo.raw - dmgInfo.orig;
   const dmgDiffSign = dmgDiff >= 0 ? "+" : "-";
   const dmgDiffLabel = `${dmgInfo.orig}${dmgDiffSign}${Math.abs(dmgDiff)}`;
-  return `\n    <div class="mc-top" style="background-color:${typeBgColor(mv.type)}; background-image:url('image/BACK/back_${mv.type}.png'); background-size:cover; background-position:center;">\n      <div class="mc-top-row">\n        <div class="mc-typename">\n          <div class="mc-type-icon"><img src="image/ICON/${mv.type}.png" class="img-icon" alt="${mv.type}"></div>\n          <div class="mc-name-big">${mv.name}</div>\n        </div>\n        <div class="mc-right-stack">\n          <div class="mc-cost">${mv.cost.map(t => `<div class="cost-dot"><img src="image/ICON/${t}.png" class="img-icon" alt="${t}"></div>`).join("")}</div>\n          <div class="mc-dmg ${dmgClass}">${dmgInfo.display}${dmgInfo.mode !== "normal" ? `<span class="orig">(${dmgDiffLabel})</span>` : ""}</div>\n        </div>\n      </div>\n      ${mv.effect ? `<div class="mc-effect">${mv.effect}</div>` : ""}\n    </div>\n    <div class="mc-bottom">\n      ${mv.chara.map(ce => {
+  return `\n    <div class="mc-top" style="background-color:${typeBgColor(mv.type)}; background-image:url('image/BACK/back_${mv.type}.png'); background-size:cover; background-position:center;">\n      <div class="mc-top-row">\n        <div class="mc-typename">\n          <div class="mc-type-icon">${typeIcon(mv.type)}</div>\n          <div class="mc-name-big">${mv.name}</div>\n        </div>\n        <div class="mc-right-stack">\n          <div class="mc-cost">${mv.cost.map(t => `<div class="cost-dot">${typeIcon(t)}</div>`).join("")}</div>\n          <div class="mc-dmg ${dmgClass}">${dmgInfo.display}${dmgInfo.mode !== "normal" ? `<span class="orig">(${dmgDiffLabel})</span>` : ""}</div>\n        </div>\n      </div>\n      ${mv.effect ? `<div class="mc-effect">${mv.effect}</div>` : ""}\n    </div>\n    <div class="mc-bottom">\n      ${mv.chara.map(ce => {
     const blockedFlag = owner ? (owner.charaDiceBlockedDisplay !== undefined ? owner.charaDiceBlockedDisplay : owner.charaDiceBlocked) : false;
     const fixDice = owner ? (owner.fixCharaDiceDisplay !== undefined ? owner.fixCharaDiceDisplay : owner.fixCharaDice) : null;
     const blocked = !!blockedFlag || !!(fixDice && !charaDiceOrientationAllowed(ce.orientations, fixDice));
@@ -881,7 +913,7 @@ function renderDiceOverlay() {
   moveCard.className = "dr-move-card";
   moveCard.style.backgroundColor = typeBgColor(mv.type);
   moveCard.style.backgroundImage = `url('image/BACK/back_${mv.type}.png')`;
-  moveCard.innerHTML = `\n    <div class="dr-cost-row">${mv.cost.map(t => `<div class="cost-dot"><img src="image/ICON/${t}.png" class="img-icon" alt="${t}"></div>`).join("")}</div>\n    <div class="dr-move-name mc-name-big">${mv.name}</div>\n  `;
+  moveCard.innerHTML = `\n    <div class="dr-cost-row">${mv.cost.map(t => `<div class="cost-dot">${typeIcon(t)}</div>`).join("")}</div>\n    <div class="dr-move-name mc-name-big">${mv.name}</div>\n  `;
   topRow.appendChild(moveCard);
   const rollLine = document.createElement("div");
   rollLine.className = "dr-roll-line";
@@ -941,7 +973,7 @@ function renderDiceOverlay() {
   const successOnlyBtn = document.createElement("button");
   successOnlyBtn.className = "dr-success-only-btn";
   const successDmgClass = dmgInfo.mode === "weak" ? "weak" : dmgInfo.mode === "up" ? "up" : dmgInfo.mode === "down" ? "down" : "";
-  successOnlyBtn.innerHTML = `\n    <div class="dr-success-only-left">\n      <div class="dr-type-icon"><img src="image/ICON/${mv.type}.png" class="img-icon" alt="${mv.type}"></div>\n      <div class="dr-chara-btn-text">ワザのみ（キャラコロ効果なし）</div>\n    </div>\n    <div class="mc-dmg dr-success-only-dmg ${successDmgClass}">${dmgInfo.display}</div>`;
+  successOnlyBtn.innerHTML = `\n    <div class="dr-success-only-left">\n      <div class="dr-type-icon">${typeIcon(mv.type)}</div>\n      <div class="dr-chara-btn-text">ワザのみ（キャラコロ効果なし）</div>\n    </div>\n    <div class="mc-dmg dr-success-only-dmg ${successDmgClass}">${dmgInfo.display}</div>`;
   if (isEvolution) {
     // 進化サイコロ（6 面中 4 面成功）とキャラコロ効果は同時に判定するので、4 通りを出す
     const ce = mv.chara[0];
@@ -954,7 +986,7 @@ function renderDiceOverlay() {
     combos.forEach(c => {
       const b = document.createElement("button");
       b.className = "dr-success-only-btn";
-      b.innerHTML = `\n    <div class="dr-success-only-left">\n      <div class="dr-type-icon"><img src="image/ICON/${mv.type}.png" class="img-icon" alt="${mv.type}"></div>\n      <div class="dr-chara-btn-text">${c.label}</div>\n    </div>`;
+      b.innerHTML = `\n    <div class="dr-success-only-left">\n      <div class="dr-type-icon">${typeIcon(mv.type)}</div>\n      <div class="dr-chara-btn-text">${c.label}</div>\n    </div>`;
       b.onclick = () => resolveTurn({ kind: c.kind, ce: c.ce, dmgInfo: dmgInfo });
       btnList.appendChild(b);
     });
@@ -1258,7 +1290,9 @@ function showCharaDiceComboEnemyPrompt(n, orientations, effectValue, ctx, onPick
 
 function proceedToAnimateWithCtx(ctx) {
   const {moverKey: moverKey, mover: mover, oppKey: oppKey, opp: opp, mv: mv} = ctx;
-  const dmgToOpp = opp.incomingDamageNullify !== null && opp.incomingDamageNullify !== undefined ? Math.max(opp.incomingDamageNullify, 0) : Math.max(ctx.dmgToOpp, 0);
+  let dmgToOpp = opp.incomingDamageNullify !== null && opp.incomingDamageNullify !== undefined ? Math.max(opp.incomingDamageNullify, 0) : Math.max(ctx.dmgToOpp, 0);
+  // 「受けるダメージが N 以下なら無効」は、キャラコロ効果を足した最終値で判定する
+  dmgToOpp = applyNullifyThreshold(dmgToOpp, opp.incomingDamageNullifyMax);
   const dmgToSelf = ctx.dmgToSelf;
   playEffectOn(oppKey, mv.type, dmgToOpp, () => {
     if (dmgToOpp > 0) opp.tookDamageLastOpponentTurn = true;
@@ -1297,7 +1331,8 @@ function proceedToAnimateWithCtx(ctx) {
       mover.charaDiceBlockedDisplay = undefined;
       mover.fixCharaDiceDisplay = undefined;
       mover.tookDamageLastOpponentTurn = false;
-      mover.nextDamageNullifyFaces = [];
+      // 相手の番が終わったので、こちらに予約されていた「ダメージ無効」を消す
+      opp.nextDamageNullifyFaces = [];
       if (ctx.extraTurn) {
         // 進化チャンス！のキャラコロ効果: 自分の番をもう一度行う
         state.turnPlayer = moverKey;

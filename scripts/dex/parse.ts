@@ -211,7 +211,7 @@ const RULES: Rule[] = [
   // 既存データが -120 を「自分へのダメージを打ち消す」番兵にしているので合わせる
   { re: /^このワザの自分へのダメージをなくす$/, to: () => ({ type: "DAMAGE_SELF", value: -120 }) },
   { re: /^このワザは弱点を計算しない$/, to: () => ({ type: "SPECIAL_IGNORE_WEAKNESS", value: 0 }) },
-  { re: /^このワザは失敗する$/, to: (_n, _t, ctx) => ({ type: "DAMAGE_EXTRA", value: -(ctx.damage ?? 0) }) },
+  { re: /^このワザは失敗する$/, to: () => ({ type: "SPECIAL_MOVE_FAIL", value: 0 }) },
   { re: /^次の相手の番このポケモンが受けるダメージを-Nする$/, to: ([n]) => ({ type: "MOD_REDUCE_TAKEN", value: -n }) },
   { re: /^受けるダメージをさらに-Nする$/, to: ([n]) => ({ type: "MOD_REDUCE_TAKEN", value: -n }) },
   { re: /^次の相手の番このポケモンはワザのダメージを受けない$/, to: () => ({ type: "MOD_NULLIFY_TAKEN", value: 0 }) },

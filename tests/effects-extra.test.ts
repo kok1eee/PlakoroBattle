@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeDisplayDamage } from "../src/rules/damage";
+import { applyNullifyThreshold, computeDisplayDamage } from "../src/rules/damage";
 import { runEffectQueue, type EffectHost } from "../src/rules/effects";
 import type { Character, EffectCtx, Move, Player } from "../src/types";
 
@@ -42,9 +42,13 @@ const run = (queue: { type: string; value: number }[], ctx: Partial<EffectCtx> =
 };
 
 describe("ダメージ無効のしきい値", () => {
-  it("しきい値以下なら 0、超えたらそのまま", () => {
-    expect(computeDisplayDamage(move({ baseDamage: 40 }), player({ incomingDamageNullifyMax: 40 }), {}).display).toBe(0);
-    expect(computeDisplayDamage(move({ baseDamage: 41 }), player({ incomingDamageNullifyMax: 40 }), {}).display).toBe(41);
+  it("最終ダメージがしきい値以下なら 0、超えたらそのまま", () => {
+    expect(applyNullifyThreshold(40, 40)).toBe(0);
+    expect(applyNullifyThreshold(41, 40)).toBe(41);
+    expect(applyNullifyThreshold(50, null)).toBe(50);
+  });
+  it("表示用の計算ではしきい値を適用しない（キャラコロ効果を足す前の値のため）", () => {
+    expect(computeDisplayDamage(move({ baseDamage: 40 }), player({ incomingDamageNullifyMax: 40 }), {}).display).toBe(40);
   });
   it("しきい値が無ければ従来どおり", () => {
     expect(computeDisplayDamage(move({ baseDamage: 40 }), player(), {}).display).toBe(40);
@@ -64,7 +68,10 @@ describe("条件つき追加ダメージ・全回復", () => {
     expect(run([{ type: "DAMAGE_EXTRA_IF_NO_DAMAGE_LAST", value: 40 }], { mover: player({ tookDamageLastOpponentTurn: true }) }).dmgToOpp).toBe(10);
   });
   it("HP をすべて回復する", () => {
-    expect(run([{ type: "DAMAGE_SELF_ALL", value: 0 }], { mover: player({ hp: 30 }) }).dmgToSelf).toBe(-30);
+    expect(run([{ type: "DAMAGE_SELF_ALL", value: 0 }], { mover: player({ hp: 30 }) }).dmgToSelf).toBe(-90);
+  });
+  it("「このワザは失敗する」はダメージを 0 にする（弱点 +20 も残さない）", () => {
+    expect(run([{ type: "SPECIAL_MOVE_FAIL", value: 0 }], { dmgToOpp: 70, dmgToSelf: 10 })).toMatchObject({ dmgToOpp: 0, dmgToSelf: 0 });
   });
 });
 

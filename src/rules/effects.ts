@@ -135,7 +135,8 @@ export function runEffectQueue(host: EffectHost, queue: Effect[], idx: number, c
     case "DAMAGE_EXTRA_DICE_MISS_ENEMY": if (opp.committedLastMoveFailed) ctx.dmgToOpp += v; return next();
     case "DAMAGE_EXTRA_DICE_MISS_SELF": if (mover.committedLastMoveFailed) ctx.dmgToOpp += v; return next();
     case "DAMAGE_EXTRA_IF_NO_DAMAGE_LAST": if (!mover.tookDamageLastOpponentTurn) ctx.dmgToOpp += v; return next();
-    case "DAMAGE_SELF_ALL": ctx.dmgToSelf = -mover.hp; return next();
+    case "DAMAGE_SELF_ALL": ctx.dmgToSelf = -(mover.maxHp - mover.hp); return next();
+    case "SPECIAL_MOVE_FAIL": ctx.dmgToOpp = 0; ctx.dmgToSelf = 0; return next();
     case "SPECIAL_SWAP_CHIP":
     case "SPECIAL_REROLL_ENEMY_ENE":
     case "SPECIAL_CHOOSE_ENEMY_MOVE":
