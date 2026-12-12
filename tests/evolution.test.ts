@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyEvolution, evolutionSucceeds, evolutionTarget } from "../src/rules/evolution";
+import { applyEvolution, evolutionStatDiff, evolutionSucceeds, evolutionTarget } from "../src/rules/evolution";
 import { runEffectQueue, type EffectHost } from "../src/rules/effects";
 import type { Character, EffectCtx, Move, Player } from "../src/types";
 
@@ -149,6 +149,17 @@ describe("進化と妨害の効果", () => {
     const c = run([{ type: "SPECIAL_FAIL_ON_OPPONENT_CHARA_逆,下", value: 0 }]);
     expect(c.opp.nextMoveFailFaces).toEqual(["逆", "下"]);
     expect(c.mover.nextMoveFailFaces).toEqual([]);
+  });
+});
+
+describe("進化の演出に出す能力差", () => {
+  it("HP 増加分とエネコロの変化を返す", () => {
+    expect(evolutionStatDiff({ hp: 100, energyDice: 3 }, { hp: 130, energyDice: 4 }))
+      .toEqual({ hpGain: 30, energyFrom: 3, energyTo: 4 });
+  });
+  it("変化が無いときは 0 と同値になる", () => {
+    expect(evolutionStatDiff({ hp: 120, energyDice: 3 }, { hp: 120, energyDice: 3 }))
+      .toEqual({ hpGain: 0, energyFrom: 3, energyTo: 3 });
   });
 });
 

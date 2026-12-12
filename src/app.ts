@@ -3,7 +3,7 @@ import { load, rawData } from "./data";
 import { addWeakness, applyNullifyThreshold, computeDisplayDamage as computeDamage } from "./rules/damage";
 import { charaDiceOrientationAllowed, isCharaColorConditionMet } from "./rules/dice";
 import { pushDiceModBadge, runEffectQueue as runQueue, type EffectHost } from "./rules/effects";
-import { applyEvolution, evolutionTarget } from "./rules/evolution";
+import { applyEvolution, evolutionStatDiff, evolutionTarget } from "./rules/evolution";
 import { FEMALE_TYPES, MALE_TYPES, FULL_CUSTOM, dieForDeck, faceCount, successProbability, validateDie, type EnergyDie } from "./rules/energy";
 import { runMatches } from "./rules/battle";
 
@@ -49,6 +49,17 @@ function charImgAttr(c) {
   return c.imageUrl
     ? `src="${local}" onerror="this.onerror=null;this.src='${c.imageUrl}'"`
     : `src="${local}"`;
+}
+
+// charImgAttr の要素版。文字列に埋めないので、名前や URL がそのまま属性値になる
+function charImgEl(c) {
+  const img = document.createElement("img");
+  if (c.imageUrl) img.onerror = () => {
+    img.onerror = null;
+    img.src = c.imageUrl;
+  };
+  img.src = `image/CHARA/${c.name}.webp`;
+  return img;
 }
 
 function typeIcon(t, cls = "img-icon") {
@@ -145,16 +156,8 @@ function preloadEssentialImages() {
   return Promise.all(preloadedImages);
 }
 
-const essentialImagesReadyPromise = preloadEssentialImages();
-
-function preloadCharacterImages(characters) {
-  const cache = readImageLoadCache();
-  const tasks = characters.filter(c => c.imageUrl).map(c => {
-    const timeoutMs = cache[c.imageUrl] ? 1500 : 4e3;
-    return loadImageWithTimeout(c.imageUrl, timeoutMs);
-  });
-  return Promise.all(tasks);
-}
+// 先読みは裏で進める。終わるのを待つと、回線が遅いときにタイトルが出るまで数秒かかる
+preloadEssentialImages();
 
 let CHARACTERS = [];
 
@@ -179,9 +182,6 @@ async function loadData() {
     return;
   }
   ({ MOVES, CHARACTERS } = load(rawData));
-  // キャラ画像は一覧で遅延読み込みする。ここで全部待つと初回表示が重くなる
-  await essentialImagesReadyPromise;
-  preloadCharacterImages(CHARACTERS);
   isLoading = false;
   render();
 }
@@ -359,7 +359,7 @@ function renderTitle() {
   wrap.appendChild(title);
   wrap.appendChild(sub);
   wrap.appendChild(mk("リアルモード", "実物のコロを振って、出た結果を入力する", () => { state.mode = "real"; state.phase = "select"; render(); }, true));
-  wrap.appendChild(mk("シミュレーションモード", "自動で何百戦か試して、勝率を見る（テスト用）", () => { state.mode = "sim"; state.simStats = null; render(); }, false));
+  // シミュレーションモードは準備中のため非表示（renderSimulation は残している）
   return wrap;
 }
 
@@ -1256,12 +1256,17 @@ function resolveTurn(result) {
   const mv = MOVES[state.selectedMove];
   // 相手の効果「この向きが出たらワザ失敗」は、このワザ 1 回ぶんだけ効く（失敗は UI 側で選ぶ）
   mover.nextMoveFailFaces = [];
-  let evolved = false;
+  let evo = null;
   if (mv.effectType === "SPECIAL_EVOLUTION" && result.kind === "evolution") {
     const target = evolutionTarget(mover.character, charaById(), mv.effectValue || 30);
     if (target) {
+      const before = { hp: mover.hp, energyDice: mover.energyDice ?? 3 };
       applyEvolution(mover, target);
-      evolved = true;
+      evo = {
+        from: target.from,
+        to: mover.character,
+        diff: evolutionStatDiff(before, { hp: mover.hp, energyDice: mover.energyDice ?? 3 })
+      };
       mover.locked = true;
     }
   }
@@ -1277,70 +1282,82 @@ function resolveTurn(result) {
   mover.fixCharaDice = null;
   state.phase = "resolve";
   render();
-  if (result.kind === "fail") {
-    opp.incomingDamageMod = 0;
-    opp.incomingDamageNullify = null;
-    proceedToAnimateWithCtx({
+
+  const startEffects = () => {
+    if (result.kind === "fail") {
+      opp.incomingDamageMod = 0;
+      opp.incomingDamageNullify = null;
+      proceedToAnimateWithCtx({
+        moverKey: moverKey,
+        mover: mover,
+        oppKey: oppKey,
+        opp: opp,
+        mv: mv,
+        dmgToOpp: 0,
+        dmgToSelf: 0,
+        isMiss: true
+      });
+      return;
+    }
+    const queue = [];
+    if (mv.effectType) queue.push({
+      type: mv.effectType,
+      value: mv.effectValue
+    });
+    if (result.ce && result.ce.type) {
+      queue.push({
+        type: result.ce.type,
+        value: result.ce.value
+      });
+    }
+    const ctx = {
       moverKey: moverKey,
       mover: mover,
       oppKey: oppKey,
       opp: opp,
       mv: mv,
-      dmgToOpp: 0,
-      dmgToSelf: 0,
-      isMiss: true
+      dmgToOpp: result.noDamage ? 0 : result.dmgInfo.raw,
+      dmgToSelf: 0
+    };
+    runEffectQueue(queue, 0, ctx, () => {
+      if (evo) {
+        // 進化先のワザが 4 枚以下なら選びようがないので、そのまま決める
+        if (mover.character.moves.length <= 4) {
+          mover.moveIds = [...mover.character.moves];
+          saveMoveHistoryForChar(mover.character.id, mover.moveIds);
+          render();
+          proceedToAnimateWithCtx(ctx);
+          return;
+        }
+        const hist = loadMoveHistory()[mover.character.id];
+        const valid = Array.isArray(hist) && hist.length === 4 && hist.every(mid => mover.character.moves.includes(mid));
+        if (valid) {
+          mover.moveIds = [...hist];
+          render();
+          proceedToAnimateWithCtx(ctx);
+          return;
+        }
+        state.evoResume = () => proceedToAnimateWithCtx(ctx);
+        state.modal = {
+          type: "move",
+          playerKey: moverKey,
+          tempChar: mover.character,
+          tempMoves: valid ? [...hist] : mover.character.moves.slice(0, 4),
+          evolve: true
+        };
+        render();
+        return;
+      }
+      proceedToAnimateWithCtx(ctx);
     });
-    return;
-  }
-  const queue = [];
-  if (mv.effectType) queue.push({
-    type: mv.effectType,
-    value: mv.effectValue
-  });
-  if (result.ce && result.ce.type) {
-    queue.push({
-      type: result.ce.type,
-      value: result.ce.value
-    });
-  }
-  const ctx = {
-    moverKey: moverKey,
-    mover: mover,
-    oppKey: oppKey,
-    opp: opp,
-    mv: mv,
-    dmgToOpp: result.noDamage ? 0 : result.dmgInfo.raw,
-    dmgToSelf: 0
   };
-  runEffectQueue(queue, 0, ctx, () => {
-    if (evolved) {
-      // 進化先のワザが 4 枚以下なら選びようがないので、そのまま決める
-      if (mover.character.moves.length <= 4) {
-        mover.moveIds = [...mover.character.moves];
-        saveMoveHistoryForChar(mover.character.id, mover.moveIds);
-        proceedToAnimateWithCtx(ctx);
-        return;
-      }
-      const hist = loadMoveHistory()[mover.character.id];
-      const valid = Array.isArray(hist) && hist.length === 4 && hist.every(mid => mover.character.moves.includes(mid));
-      if (valid) {
-        mover.moveIds = [...hist];
-        proceedToAnimateWithCtx(ctx);
-        return;
-      }
-      state.evoResume = () => proceedToAnimateWithCtx(ctx);
-      state.modal = {
-        type: "move",
-        playerKey: moverKey,
-        tempChar: mover.character,
-        tempMoves: valid ? [...hist] : mover.character.moves.slice(0, 4),
-        evolve: true
-      };
-      render();
-      return;
-    }
-    proceedToAnimateWithCtx(ctx);
-  });
+
+  if (evo) {
+    // カットインが終わってから効果解決・攻撃演出へ（裏で進めない）
+    showEvolutionCutIn(evo, startEffects);
+  } else {
+    startEffects();
+  }
 }
 
 
@@ -1921,6 +1938,73 @@ function showTurnCutIn(key) {
   setTimeout(() => {
     wrap.remove();
   }, 1970);
+}
+
+// 進化カットインの長さ。CSS 側は --evo-dur でこの値を受け取る（秒数を 2 か所に書かない）
+const EVO_CUTIN_MS = 4000;
+
+function showEvolutionCutIn(evo, onDone) {
+  // render() は #app の中身を消すので、その外に出す。#stage の中なら縦持ちの回転にも付いていく
+  const stage = document.getElementById("stage");
+  if (!stage) {
+    onDone();
+    return;
+  }
+  const { from, to, diff } = evo;
+  const el = (cls, text) => {
+    const d = document.createElement("div");
+    d.className = cls;
+    if (text) d.textContent = text;
+    return d;
+  };
+  const monImg = (c, cls) => {
+    const img = charImgEl(c);
+    img.className = cls;
+    img.alt = "";
+    return img;
+  };
+  const ov = el("evo-cutin");
+  ov.style.setProperty("--evo-dur", EVO_CUTIN_MS + "ms");
+  ov.style.setProperty("--evo-color", typeBgColor(to.type));
+  ov.appendChild(el("evo-cutin-backdrop"));
+  ov.appendChild(el("evo-cutin-rays"));
+
+  const mon = el("evo-cutin-mon");
+  mon.appendChild(el("evo-cutin-ring"));
+  mon.appendChild(monImg(from, "evo-img-old"));
+  mon.appendChild(monImg(from, "evo-img-old-white"));
+  mon.appendChild(monImg(to, "evo-img-new-white"));
+  mon.appendChild(monImg(to, "evo-img-new"));
+  // 光の粒: 集まる粒（変化中）と、はじける星（進化した瞬間）
+  for (let i = 0; i < 8; i++) {
+    const dot = el("evo-gather");
+    dot.style.setProperty("--a", i * 45 + "deg");
+    mon.appendChild(dot);
+  }
+  for (let i = 0; i < 12; i++) {
+    const star = el("evo-spark");
+    star.style.setProperty("--a", i * 30 + "deg");
+    star.style.setProperty("--d", (i % 2 ? 44 : 34) + "cqh");
+    mon.appendChild(star);
+  }
+  ov.appendChild(mon);
+
+  const stats = el("evo-cutin-stats");
+  if (diff.hpGain > 0) stats.appendChild(el("evo-stat", `HP +${diff.hpGain}`));
+  if (diff.energyFrom !== diff.energyTo) stats.appendChild(el("evo-stat", `エネコロ ${diff.energyFrom} → ${diff.energyTo}`));
+  if (stats.children.length) ov.appendChild(stats);
+
+  const msg = el("evo-cutin-msg");
+  msg.appendChild(el("evo-msg-1", `おや……？ ${from.name}の ようすが……！`));
+  msg.appendChild(el("evo-msg-2", `おめでとう！ ${from.name}は ${to.name}に しんかした！`));
+  ov.appendChild(msg);
+  ov.appendChild(el("evo-cutin-flash"));
+
+  stage.appendChild(ov);
+  setTimeout(() => {
+    ov.remove();
+    onDone();
+  }, EVO_CUTIN_MS);
 }
 
 function renderWinOverlay() {

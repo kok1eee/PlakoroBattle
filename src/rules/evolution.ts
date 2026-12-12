@@ -37,6 +37,20 @@ export interface EvolutionResult {
   energyDice: number;
 }
 
+export interface EvolutionStatDiff {
+  hpGain: number;
+  energyFrom: number;
+  energyTo: number;
+}
+
+/** 進化の前後で比べる能力差（演出表示用）。変化が無いものは 0 / 同値になる。 */
+export function evolutionStatDiff(
+  before: { hp: number; energyDice: number },
+  after: { hp: number; energyDice: number },
+): EvolutionStatDiff {
+  return { hpGain: after.hp - before.hp, energyFrom: before.energyDice, energyTo: after.energyDice };
+}
+
 /**
  * 進化をプレイヤーに適用する。
  * - キャラを進化先へ差し替える

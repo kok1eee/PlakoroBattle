@@ -1,13 +1,13 @@
   @font-face{
     font-family:'851Gkktt';
-    src:url('./fonts/851Gkktt_005.woff2') format('woff2');
+    src:url('./fonts/851Gkktt-sub.woff2') format('woff2');
     font-weight:normal;
     font-style:normal;
     font-display:swap;
   }
   @font-face{
     font-family:'CorporateLogoBold';
-    src:url('./fonts/Corporate-Logo-Bold-ver3.woff2') format('woff2');
+    src:url('./fonts/Corporate-sub.woff2') format('woff2');
     font-weight:normal;
     font-style:normal;
     font-display:swap;
@@ -46,7 +46,8 @@
 
   .img-icon { width: 100%; height: 100%; object-fit: contain; }
 
-  #stage{position:fixed; top:50%; left:50%; transform-origin:center center;
+  /* 大きさと拡大率は src/stage.ts が決める。中の cqw / cqh はこのステージが基準 */
+  #stage{position:fixed; top:50%; left:50%; transform-origin:center center; container-type:size;
     background:var(--bg); overflow:hidden; box-shadow:0 0 24px rgba(0,0,0,.35);}
 
   #app{position:relative; width:100%; height:100%; margin:0 auto;
@@ -139,9 +140,9 @@
     background-size:cover; background-position:center; background-repeat:no-repeat;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:18px 6%;}
   .win-mon-big{flex:0 1 auto; min-height:0; display:flex; align-items:center; justify-content:center;}
-  .win-mon-big img{max-height:46vh; max-width:100%; width:auto; height:auto; object-fit:contain; filter:drop-shadow(0 16px 22px rgba(0,0,0,.35));}
+  .win-mon-big img{max-height:46cqh; max-width:100%; width:auto; height:auto; object-fit:contain; filter:drop-shadow(0 16px 22px rgba(0,0,0,.35));}
   .win-text-col{flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:16px;}
-  .win-title{font-size:clamp(20px,4.4vh,36px); font-weight:400; line-height:1.15; color:#fff; white-space:nowrap; text-align:center;
+  .win-title{font-size:clamp(20px,4.4cqh,36px); font-weight:400; line-height:1.15; color:#fff; white-space:nowrap; text-align:center;
     font-family:'CorporateLogoBold','Hiragino Sans','Noto Sans JP',sans-serif;
     -webkit-text-stroke:5px #000; paint-order:stroke fill; text-shadow:0 3px 4px rgba(0,0,0,.35);}
   .win-title .hl{display:block; font-size:1.9em; color:#FFE94A;
@@ -211,16 +212,16 @@
        3px  3px 0 #000;
   }
   @keyframes cutin-move-from-left{
-    0%{transform:translateX(-130vw); animation-timing-function:cubic-bezier(.16,1,.3,1);}
+    0%{transform:translateX(-130cqw); animation-timing-function:cubic-bezier(.16,1,.3,1);}
     31.25%{transform:translateX(0); animation-timing-function:linear;}
     68.75%{transform:translateX(0); animation-timing-function:cubic-bezier(.7,0,.84,0);}
-    100%{transform:translateX(130vw);}
+    100%{transform:translateX(130cqw);}
   }
   @keyframes cutin-move-from-right{
-    0%{transform:translateX(130vw); animation-timing-function:cubic-bezier(.16,1,.3,1);}
+    0%{transform:translateX(130cqw); animation-timing-function:cubic-bezier(.16,1,.3,1);}
     31.25%{transform:translateX(0); animation-timing-function:linear;}
     68.75%{transform:translateX(0); animation-timing-function:cubic-bezier(.7,0,.84,0);}
-    100%{transform:translateX(-130vw);}
+    100%{transform:translateX(-130cqw);}
   }
 
   .select-board{padding:10px 10px 10px;}
@@ -487,3 +488,79 @@
 .evo-badge{position:absolute; top:6px; right:6px; z-index:2; background:#FFE94A; color:#2A2A2A;
   font-size:10px; font-weight:900; padding:2px 7px; border-radius:999px; box-shadow:0 2px 6px rgba(0,0,0,.25);}
 .pick-card{position:relative;}
+
+.evo-cutin{position:absolute; inset:0; z-index:300; pointer-events:none; overflow:hidden; container-type:size;
+  --evo-dur:4s; --evo-color:#ECEAE3; --evo-cx:50%; --evo-cy:36%;}
+.evo-cutin-backdrop{position:absolute; inset:0; animation:evoFade var(--evo-dur) both;
+  background:radial-gradient(circle at var(--evo-cx) var(--evo-cy),
+    color-mix(in srgb, var(--evo-color) 62%, #1a1a24) 0, color-mix(in srgb, var(--evo-color) 22%, #0e0e16) 46%, #0b0b12 80%);}
+.evo-cutin-rays{position:absolute; left:var(--evo-cx); top:var(--evo-cy); width:170cqh; height:170cqh; translate:-50% -50%;
+  background:repeating-conic-gradient(from 0deg, rgba(255,255,255,.2) 0 7deg, transparent 7deg 24deg);
+  -webkit-mask-image:radial-gradient(circle, #000 8%, transparent 62%); mask-image:radial-gradient(circle, #000 8%, transparent 62%);
+  animation:evoRays var(--evo-dur) linear both;}
+.evo-cutin-mon{position:absolute; left:var(--evo-cx); top:var(--evo-cy); width:52cqh; height:52cqh; translate:-50% -50%;
+  display:grid; place-items:center;}
+.evo-cutin-mon img{grid-area:1/1; max-width:100%; max-height:100%; object-fit:contain; opacity:0;}
+.evo-img-old{animation:evoOldColor var(--evo-dur) both;}
+.evo-img-old-white,.evo-img-new-white{filter:brightness(0) invert(1) drop-shadow(0 0 10px #fff) drop-shadow(0 0 22px var(--evo-color));}
+.evo-img-old-white{animation:evoOldWhite var(--evo-dur) both;}
+.evo-img-new-white{animation:evoNewWhite var(--evo-dur) both;}
+.evo-img-new{filter:drop-shadow(0 12px 18px rgba(0,0,0,.5)); animation:evoNewColor var(--evo-dur) both;}
+.evo-cutin-ring{grid-area:1/1; width:60%; aspect-ratio:1; border-radius:50%; border:1.2cqh solid #fff; opacity:0;
+  box-shadow:0 0 18px 4px var(--evo-color); animation:evoRing var(--evo-dur) both;}
+.evo-gather,.evo-spark{position:absolute; left:50%; top:50%; opacity:0;}
+.evo-gather{width:1.6cqh; height:1.6cqh; margin:-.8cqh; border-radius:50%; background:#fff;
+  box-shadow:0 0 8px 2px var(--evo-color); animation:evoGather var(--evo-dur) both;}
+.evo-spark{width:4cqh; height:4cqh; margin:-2cqh; background:#FFF6B0;
+  clip-path:polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  animation:evoSpark var(--evo-dur) both;}
+.evo-cutin-stats{position:absolute; left:0; right:0; top:65cqh; display:flex; justify-content:center; gap:8px;
+  animation:evoStats var(--evo-dur) both;}
+.evo-stat{background:#FFE94A; color:#2A2A2A; font-size:clamp(12px,3.6cqh,22px); font-weight:900; padding:.25em .9em;
+  border-radius:999px; box-shadow:0 3px 10px rgba(0,0,0,.35);}
+.evo-cutin-msg{position:absolute; left:6cqw; right:6cqw; bottom:4cqh; display:grid; padding:3cqh 4cqw;
+  background:#fff; border:3px solid #2A2A2A; border-radius:14px; box-shadow:inset 0 0 0 3px #D9D6CC, 0 6px 16px rgba(0,0,0,.4);
+  font-family:'CorporateLogoBold','Hiragino Sans','Noto Sans JP',sans-serif; font-size:clamp(13px,4.8cqh,30px);
+  line-height:1.5; color:#2A2A2A; animation:evoFade var(--evo-dur) both;}
+.evo-cutin-msg > div{grid-area:1/1; text-wrap:balance;}
+.evo-msg-1{animation:evoMsg1 var(--evo-dur) both;}
+.evo-msg-2{animation:evoMsg2 var(--evo-dur) both;}
+.evo-cutin-flash{position:absolute; inset:0; background:#fff; opacity:0; animation:evoFlash var(--evo-dur) both;}
+
+/* 進化カットインの時間割（4 秒のとき）: 0.0 おや…？ / 0.6 白く光る / 1.1〜2.25 前後の姿が 3 回入れ替わる / 2.25 フラッシュ / 2.5 新しい姿
+   明滅は 1 秒に 3 回を超えないようにしてある（入れ替わり 3 回 + フラッシュ 1 回を 1.5 秒に分散） */
+@keyframes evoFade{0%{opacity:0;} 7.5%{opacity:1;} 92.5%{opacity:1;} 100%{opacity:0;}}
+@keyframes evoRays{0%{opacity:0; rotate:0deg;} 15%{opacity:0;} 25%{opacity:.7;} 60%{opacity:.9;} 92.5%{opacity:.9;} 100%{opacity:0; rotate:70deg;}}
+@keyframes evoOldColor{0%{opacity:0;} 7.5%{opacity:1;} 15%{opacity:1;} 22.5%{opacity:0;} 100%{opacity:0;}}
+@keyframes evoOldWhite{0%,15%{opacity:0; scale:1;} 22.5%{opacity:1; scale:1;} 27.5%{opacity:1; scale:1;} 33.75%{opacity:0; scale:.82;}
+  38.75%{opacity:0; scale:.82;} 45%{opacity:1; scale:1;} 50%{opacity:1; scale:1;} 56.25%{opacity:0; scale:.82;} 100%{opacity:0; scale:.82;}}
+@keyframes evoNewWhite{0%,27.5%{opacity:0; scale:.82;} 33.75%{opacity:1; scale:1.04;} 38.75%{opacity:1; scale:1.04;} 45%{opacity:0; scale:.82;}
+  50%{opacity:0; scale:.82;} 56.25%{opacity:1; scale:1.08;} 60%{opacity:1; scale:1.08;} 62.5%{opacity:0; scale:1.08;} 100%{opacity:0; scale:1.08;}}
+@keyframes evoFlash{0%,56.25%{opacity:0;} 60%{opacity:1;} 62.5%{opacity:1;} 70%{opacity:0;} 100%{opacity:0;}}
+@keyframes evoNewColor{0%,60%{opacity:0; scale:1.12;} 62.5%{opacity:1; scale:1.12;} 70%{opacity:1; scale:1;} 92.5%{opacity:1; scale:1;} 100%{opacity:0; scale:1.03;}}
+@keyframes evoRing{0%,60%{opacity:0; scale:.3;} 62.5%{opacity:.9; scale:.5;} 77.5%{opacity:0; scale:2.4;} 100%{opacity:0; scale:2.4;}}
+@keyframes evoGather{0%,22%{opacity:0; transform:rotate(var(--a)) translateY(-40cqh);} 25%{opacity:1; transform:rotate(var(--a)) translateY(-36cqh);}
+  37%{opacity:0; transform:rotate(var(--a)) translateY(-4cqh);} 39%{opacity:0; transform:rotate(calc(var(--a) + 22deg)) translateY(-40cqh);}
+  42%{opacity:1; transform:rotate(calc(var(--a) + 22deg)) translateY(-36cqh);} 55%{opacity:0; transform:rotate(calc(var(--a) + 22deg)) translateY(-4cqh);}
+  100%{opacity:0; transform:rotate(calc(var(--a) + 22deg)) translateY(-4cqh);}}
+@keyframes evoSpark{0%,61%{opacity:0; transform:rotate(var(--a)) translateY(-8cqh) scale(.3);} 64%{opacity:1; transform:rotate(var(--a)) translateY(-16cqh) scale(1);}
+  80%{opacity:0; transform:rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(.5);} 100%{opacity:0; transform:rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(.5);}}
+@keyframes evoMsg1{0%,3.75%{opacity:1; clip-path:inset(0 100% 0 0); animation-timing-function:steps(18,end);} 17.5%{opacity:1; clip-path:inset(0 0 0 0);}
+  56.25%{opacity:1; clip-path:inset(0 0 0 0);} 60%{opacity:0; clip-path:inset(0 0 0 0);} 100%{opacity:0; clip-path:inset(0 0 0 0);}}
+@keyframes evoMsg2{0%,63%{opacity:1; clip-path:inset(0 100% 0 0); animation-timing-function:steps(24,end);} 78%{opacity:1; clip-path:inset(0 0 0 0);} 100%{opacity:1; clip-path:inset(0 0 0 0);}}
+@keyframes evoStats{0%,72%{opacity:0; transform:translateY(6px);} 77%{opacity:1; transform:translateY(0);} 92.5%{opacity:1;} 100%{opacity:0;}}
+
+/* 動きを減らす設定のとき: 回転・拡縮・粒・フラッシュをやめ、前後の姿を静かに入れ替える */
+@media (prefers-reduced-motion: reduce){
+  .evo-cutin-rays,.evo-cutin-ring,.evo-gather,.evo-spark,.evo-cutin-flash,.evo-img-old-white,.evo-img-new-white{display:none;}
+  .evo-img-old{animation-name:evoCalmOld;}
+  .evo-img-new{animation-name:evoCalmNew;}
+  .evo-msg-1{animation-name:evoCalmMsg1;}
+  .evo-msg-2{animation-name:evoCalmMsg2;}
+  .evo-cutin-stats{animation-name:evoCalmStats;}
+}
+@keyframes evoCalmOld{0%{opacity:0;} 7.5%{opacity:1;} 50%{opacity:1;} 62.5%{opacity:0;} 100%{opacity:0;}}
+@keyframes evoCalmNew{0%,50%{opacity:0;} 62.5%{opacity:1;} 92.5%{opacity:1;} 100%{opacity:0;}}
+@keyframes evoCalmMsg1{0%{opacity:0;} 7.5%{opacity:1;} 50%{opacity:1;} 56%{opacity:0;} 100%{opacity:0;}}
+@keyframes evoCalmMsg2{0%,56%{opacity:0;} 62.5%{opacity:1;} 100%{opacity:1;}}
+@keyframes evoCalmStats{0%,62.5%{opacity:0;} 70%{opacity:1;} 92.5%{opacity:1;} 100%{opacity:0;}}
