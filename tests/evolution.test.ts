@@ -41,6 +41,10 @@ const player = (o: Partial<Player> = {}): Player => ({
   committedLastMoveFailed: false,
   energyDice: 3,
   nextMoveFailFaces: [],
+  incomingDamageNullifyMax: null,
+  nextDamageNullifyFaces: [],
+  rerollChara: 0,
+  tookDamageLastOpponentTurn: false,
   ...o,
 });
 

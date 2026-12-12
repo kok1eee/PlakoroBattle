@@ -104,6 +104,14 @@ export interface Player {
   energyDice: number;
   /** 次の自分のワザで、この向きがキャラコロで出たら失敗する */
   nextMoveFailFaces: string[];
+  /** 次の相手の番、この値以下のダメージは受けない */
+  incomingDamageNullifyMax: number | null;
+  /** 次の相手の番、この向きがキャラコロで出たらダメージを受けない */
+  nextDamageNullifyFaces: string[];
+  /** キャラコロを振り直せる回数 */
+  rerollChara: number;
+  /** 前の相手の番にワザのダメージを受けたか */
+  tookDamageLastOpponentTurn: boolean;
 }
 
 export type DamageMode = "normal" | "weak" | "up" | "down";

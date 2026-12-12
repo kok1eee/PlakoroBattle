@@ -183,7 +183,11 @@ function newPlayer(name) {
     committedLastMoveId: null,
     committedLastMoveFailed: false,
     energyDice: 3,
-    nextMoveFailFaces: []
+    nextMoveFailFaces: [],
+    incomingDamageNullifyMax: null,
+    nextDamageNullifyFaces: [],
+    rerollChara: 0,
+    tookDamageLastOpponentTurn: false
   };
 }
 
@@ -863,6 +867,22 @@ function renderDiceOverlay() {
     failBox.appendChild(faceBtn);
   }
   failBox.appendChild(failHeader);
+  if ((opp.nextDamageNullifyFaces || []).length) {
+    const nullBtn = document.createElement("button");
+    nullBtn.className = "dr-fail-btn";
+    nullBtn.style.marginBottom = "8px";
+    nullBtn.innerHTML = `相手の効果: ${opp.nextDamageNullifyFaces.join("/")} → ダメージ無効`;
+    nullBtn.onclick = () => resolveTurn({ kind: "success", dmgInfo: dmgInfo, noDamage: true });
+    failBox.appendChild(nullBtn);
+  }
+  if ((p.rerollChara || 0) > 0) {
+    const rr = document.createElement("button");
+    rr.className = "dr-back-btn";
+    rr.style.marginBottom = "8px";
+    rr.textContent = `キャラコロを振り直す（残り${p.rerollChara}）`;
+    rr.onclick = () => { p.rerollChara -= 1; render(); };
+    failBox.appendChild(rr);
+  }
   const failBtn = document.createElement("button");
   failBtn.className = "dr-fail-btn";
   failBtn.textContent = "ワザ失敗";
@@ -959,7 +979,7 @@ function resolveTurn(result) {
     oppKey: oppKey,
     opp: opp,
     mv: mv,
-    dmgToOpp: result.dmgInfo.raw,
+    dmgToOpp: result.noDamage ? 0 : result.dmgInfo.raw,
     dmgToSelf: 0
   };
   runEffectQueue(queue, 0, ctx, () => {
@@ -1107,6 +1127,7 @@ function proceedToAnimateWithCtx(ctx) {
   const dmgToOpp = opp.incomingDamageNullify !== null && opp.incomingDamageNullify !== undefined ? Math.max(opp.incomingDamageNullify, 0) : Math.max(ctx.dmgToOpp, 0);
   const dmgToSelf = ctx.dmgToSelf;
   playEffectOn(oppKey, mv.type, dmgToOpp, () => {
+    if (dmgToOpp > 0) opp.tookDamageLastOpponentTurn = true;
     opp.hp = Math.max(opp.hp - dmgToOpp, 0);
     updateHpBar(oppKey);
     const finishSelf = () => {
@@ -1132,6 +1153,7 @@ function proceedToAnimateWithCtx(ctx) {
       state.repeatActive = false;
       opp.incomingDamageMod = 0;
       opp.incomingDamageNullify = null;
+      opp.incomingDamageNullifyMax = null;
       mover.committedLastMoveId = mover.lastMoveId;
       mover.committedLastMoveFailed = mover.lastMoveFailed;
       mover.committedBannedMoveIds = mover.bannedMoveIds;
@@ -1140,6 +1162,8 @@ function proceedToAnimateWithCtx(ctx) {
       opp.committedBannedMoveSourceName = opp.bannedMoveSourceName;
       mover.charaDiceBlockedDisplay = undefined;
       mover.fixCharaDiceDisplay = undefined;
+      mover.tookDamageLastOpponentTurn = false;
+      mover.nextDamageNullifyFaces = [];
       if (ctx.extraTurn) {
         // 進化チャンス！のキャラコロ効果: 自分の番をもう一度行う
         state.turnPlayer = moverKey;

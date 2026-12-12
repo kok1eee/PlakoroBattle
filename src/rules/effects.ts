@@ -65,6 +65,23 @@ export function runEffectQueue(host: EffectHost, queue: Effect[], idx: number, c
       next();
     });
   }
+  if ((m = /^DAMAGE_EXTRA_IF_TYPE_(.+)$/.exec(t))) {
+    // 相手のタイプが条件（例: 相手が竜タイプなら追加）
+    if (opp.character?.type === m[1]) ctx.dmgToOpp += v;
+    return next();
+  }
+  if ((m = /^MOD_NULLIFY_TAKEN_MAX_(\d+)$/.exec(t))) {
+    mover.incomingDamageNullifyMax = parseInt(m[1], 10);
+    return next();
+  }
+  if ((m = /^MOD_NULLIFY_DAMAGE_ON_FACE_(.+)$/.exec(t))) {
+    mover.nextDamageNullifyFaces = list(m[1]);
+    return next();
+  }
+  if ((m = /^SPECIAL_REROLL_CHARA$/.exec(t))) {
+    mover.rerollChara += v;
+    return next();
+  }
   if ((m = /^(DAMAGE_SELF_BY_ENE|MOD_REDUCE_TAKEN_BY_ENE)_(.+)$/.exec(t))) {
     const kind = m[1];
     return host.eneTypeCount(m[2], v, ctx, (count) => {
@@ -117,6 +134,13 @@ export function runEffectQueue(host: EffectHost, queue: Effect[], idx: number, c
       return next();
     case "DAMAGE_EXTRA_DICE_MISS_ENEMY": if (opp.committedLastMoveFailed) ctx.dmgToOpp += v; return next();
     case "DAMAGE_EXTRA_DICE_MISS_SELF": if (mover.committedLastMoveFailed) ctx.dmgToOpp += v; return next();
+    case "DAMAGE_EXTRA_IF_NO_DAMAGE_LAST": if (!mover.tookDamageLastOpponentTurn) ctx.dmgToOpp += v; return next();
+    case "DAMAGE_SELF_ALL": ctx.dmgToSelf = -mover.hp; return next();
+    case "SPECIAL_SWAP_CHIP":
+    case "SPECIAL_REROLL_ENEMY_ENE":
+    case "SPECIAL_CHOOSE_ENEMY_MOVE":
+      // アプリでは表現しない効果（docs/roadmap.md Phase 2 参照）。黙って落とさずここで明示する。
+      return next();
     case "DAMAGE_EXTRA_CHARADICE_REPEAT":
       return host.charaDiceRepeat(v, ctx, (n) => { ctx.dmgToOpp += n * v; next(); });
     case "SPECIAL_BIND_WAZA":
