@@ -5,6 +5,7 @@ import { charaDiceOrientationAllowed, isCharaColorConditionMet } from "./rules/d
 import { pushDiceModBadge, runEffectQueue as runQueue, type EffectHost } from "./rules/effects";
 import { applyEvolution, evolutionTarget } from "./rules/evolution";
 import { FEMALE_TYPES, MALE_TYPES, FULL_CUSTOM, dieForDeck, faceCount, successProbability, validateDie, type EnergyDie } from "./rules/energy";
+import { runMatches } from "./rules/battle";
 
 function computeDisplayDamage(mv, _mover, target) {
   return computeDamage(mv, target, MOVES);
@@ -41,7 +42,7 @@ const TYPE_KANJI = {
 
 
 // タイプアイコン。画像が無いタイプ（ドラゴン）は漢字で代替する
-const MISSING_TYPE_ICONS = new Set(["ドラゴン"]);
+const MISSING_TYPE_ICONS = new Set([]);
 function typeIcon(t, cls = "img-icon") {
   return MISSING_TYPE_ICONS.has(t)
     ? `<span class="${cls} type-icon-text" aria-label="${t}">${TYPE_KANJI[t] ?? t}</span>`
@@ -220,7 +221,9 @@ let state = {
   effectPrompt: null,
   repeatUsesLeft: null,
   repeatActive: false,
-  evoResume: null
+  evoResume: null,
+  mode: null,
+  simStats: null
 };
 
 function opponentKey(k) {
@@ -289,6 +292,14 @@ function render() {
     app.appendChild(errWrap);
     return;
   }
+  if (!state.mode) {
+    app.appendChild(renderTitle());
+    return;
+  }
+  if (state.mode === "sim") {
+    app.appendChild(renderSimulation());
+    return;
+  }
   const inBattleBoard = state.phase === "moveSelect" || state.phase === "diceRoll" || state.phase === "resolve" || state.phase === "effectPrompt";
   app.appendChild(inBattleBoard ? renderTurnBoard() : state.phase === "select" ? renderSelectBoard() : renderBoard());
   if (state.phase === "select" && !bothLocked()) {
@@ -309,6 +320,87 @@ function render() {
     newSheet.scrollTop = prevScrollTop;
   }
   lastModalSheetSignature = newSheetSignature;
+}
+
+function renderTitle() {
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:18px; padding:24px;";
+  const title = document.createElement("div");
+  title.style.cssText = "font-size:34px; font-weight:900; letter-spacing:2px;";
+  title.textContent = "プラコロバトル";
+  const sub = document.createElement("div");
+  sub.style.cssText = "font-size:12px; color:var(--sub); margin-bottom:6px;";
+  sub.textContent = "あそびかたを選んでください";
+  const mk = (label, desc, onClick, primary) => {
+    const b = document.createElement("button");
+    b.className = "btn wide";
+    b.style.cssText = `width:min(420px,86%); padding:16px; text-align:left; ${primary ? "background:#AEFF3E; color:#2A2A2A;" : "background:#fff; color:var(--ink); border:2px solid var(--line); box-shadow:none;"}`;
+    b.innerHTML = `<div style="font-size:16px; font-weight:800;">${label}</div><div style="font-size:11px; opacity:.75; margin-top:2px;">${desc}</div>`;
+    b.onclick = onClick;
+    return b;
+  };
+  wrap.appendChild(title);
+  wrap.appendChild(sub);
+  wrap.appendChild(mk("リアルモード", "実物のコロを振って、出た結果を入力する", () => { state.mode = "real"; state.phase = "select"; render(); }, true));
+  wrap.appendChild(mk("シミュレーションモード", "自動で何百戦か試して、勝率を見る（テスト用）", () => { state.mode = "sim"; state.simStats = null; render(); }, false));
+  return wrap;
+}
+
+function renderSimulation() {
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "display:flex; flex-direction:column; gap:10px; height:100%; padding:16px; overflow:auto;";
+  const head = document.createElement("div");
+  head.style.cssText = "display:flex; align-items:center; gap:10px;";
+  const back = document.createElement("button");
+  back.className = "btn";
+  back.style.cssText = "font-size:12px; padding:6px 12px;";
+  back.textContent = "← もどる";
+  back.onclick = () => { state.mode = null; state.simStats = null; render(); };
+  const t = document.createElement("div");
+  t.style.cssText = "font-size:18px; font-weight:900;";
+  t.textContent = "シミュレーション";
+  head.appendChild(back); head.appendChild(t);
+  wrap.appendChild(head);
+
+  const note = document.createElement("div");
+  note.style.cssText = "font-size:11px; color:var(--sub); line-height:1.6;";
+  note.textContent = "たねポケモンの総当たりを自動で対戦させます。プロンプトが必要な効果は単純な答えで進めるため、結果は参考値です。";
+  wrap.appendChild(note);
+
+  const run = document.createElement("button");
+  run.className = "btn wide";
+  run.style.cssText = "padding:12px; background:#AEFF3E; color:#2A2A2A;";
+  run.textContent = "総当たりを実行（各ペア 3 戦）";
+  run.onclick = () => {
+    run.disabled = true;
+    run.textContent = "計算中...";
+    setTimeout(() => {
+      state.simStats = runMatches(CHARACTERS.filter(c => (c.stage ?? 1) === 1), MOVES, 3, Math.random);
+      render();
+    }, 50);
+  };
+  wrap.appendChild(run);
+
+  const stats = state.simStats;
+  if (stats) {
+    const meta = document.createElement("div");
+    meta.style.cssText = "font-size:11px; color:var(--sub);";
+    meta.textContent = `平均 ${stats.averageTurns.toFixed(1)} ターン / ${stats.byCharacter[0]?.games ?? 0} 戦ずつ`;
+    wrap.appendChild(meta);
+
+    const table = document.createElement("div");
+    table.style.cssText = "display:grid; grid-template-columns:1fr auto; gap:2px 10px; font-size:12px;";
+    stats.byCharacter.slice(0, 12).forEach((s, i) => {
+      const name = document.createElement("div");
+      name.textContent = `${i + 1}. ${s.chara}`;
+      const pct = document.createElement("div");
+      pct.style.cssText = "text-align:right; font-weight:800;";
+      pct.textContent = `${Math.round((s.wins / s.games) * 100)}%`;
+      table.appendChild(name); table.appendChild(pct);
+    });
+    wrap.appendChild(table);
+  }
+  return wrap;
 }
 
 function bothLocked() {
@@ -1779,7 +1871,9 @@ function renderWinOverlay() {
       effectPrompt: null,
       repeatUsesLeft: null,
       repeatActive: false,
-  evoResume: null
+  evoResume: null,
+  mode: null,
+  simStats: null
     };
     render();
   };
