@@ -46,7 +46,7 @@ const MISSING_TYPE_ICONS = new Set([]);
 function typeIcon(t, cls = "img-icon") {
   return MISSING_TYPE_ICONS.has(t)
     ? `<span class="${cls} type-icon-text" aria-label="${t}">${TYPE_KANJI[t] ?? t}</span>`
-    : `<img src="image/ICON/${t}.png" class="${cls}" alt="${t}">`;
+    : `<img src="image/ICON/${t}.webp" class="${cls}" alt="${t}">`;
 }
 
 function typeVar(t) {
@@ -75,7 +75,7 @@ function typeBgColor(t) {
   return TYPE_BG_COLORS[t] || TYPE_BG_FALLBACK;
 }
 
-const PRELOAD_IMAGE_PATHS = [ "image/ICON/キャラコロ.png", "image/ICON/エネコロ1.png", "image/ICON/エネコロ2.png", "image/ICON/エネコロ3.png", "image/ICON/エネコロ4.png", "image/ICON/エネコロ5.png", "image/ICON/エネコロ6.png", ...Object.keys(TYPE_BG_COLORS).map(t => `image/BACK/back_${t}.png`) ];
+const PRELOAD_IMAGE_PATHS = [ "image/ICON/キャラコロ.webp", "image/ICON/エネコロ1.webp", "image/ICON/エネコロ2.webp", "image/ICON/エネコロ3.webp", "image/ICON/エネコロ4.webp", "image/ICON/エネコロ5.webp", "image/ICON/エネコロ6.webp", ...Object.keys(TYPE_BG_COLORS).map(t => `image/BACK/back_${t}.webp`) ];
 
 let preloadedImages = [];
 
@@ -436,7 +436,7 @@ function renderPlayerCard(key) {
     slot.textContent = "未選択";
   } else {
     slot.className = "mon-slot";
-    const picSrc = p.character.imageUrl || `image/CHARA/${p.character.name}.png`;
+    const picSrc = p.character.imageUrl || `image/CHARA/${p.character.name}.webp`;
     slot.innerHTML = `<img src="${picSrc}" class="img-icon" alt="${p.character.name}">`;
   }
   slot.onclick = () => onCardTap(key);
@@ -725,7 +725,7 @@ function buildCharModal(sheet, m) {
   selectable.forEach(c => {
     const card = document.createElement("div");
     card.className = "pick-card";
-    card.innerHTML = `\n      <div class="pick-top" style="background:${typeBgColor(c.type)}">\n        <div class="pick-type-icon">${typeIcon(c.type)}</div>\n        <div class="ic"><img src="${c.imageUrl || `image/CHARA/${c.name}.png`}" class="img-icon" alt="${c.name}" loading="lazy" decoding="async"></div>\n      </div>\n      <div class="pick-bottom">\n        <div class="nm-row">\n          <span class="nm">${c.name}</span>\n          <span class="nm-wk">(弱点:${typeIcon(c.weakness, "img-icon nm-wk-icon")})</span>\n        </div>\n      </div>`;
+    card.innerHTML = `\n      <div class="pick-top" style="background:${typeBgColor(c.type)}">\n        <div class="pick-type-icon">${typeIcon(c.type)}</div>\n        <div class="ic"><img src="${c.imageUrl || `image/CHARA/${c.name}.webp`}" class="img-icon" alt="${c.name}" loading="lazy" decoding="async"></div>\n      </div>\n      <div class="pick-bottom">\n        <div class="nm-row">\n          <span class="nm">${c.name}</span>\n          <span class="nm-wk">(弱点:${typeIcon(c.weakness, "img-icon nm-wk-icon")})</span>\n        </div>\n      </div>`;
     card.onclick = () => openMoveSelect(m.playerKey, c);
     grid.appendChild(card);
   });
@@ -751,7 +751,7 @@ function buildMoveModal(sheet, m) {
     const maxedOut = !selected && m.tempMoves.length >= 4;
     el.className = "move-card" + (selected ? " selected" : "") + (maxedOut ? " disabled" : "");
     if (selected) el.dataset.selectOrder = String(selectOrder + 1);
-    el.innerHTML = `\n      <div class="mc-top" style="background-color:${typeBgColor(mv.type)}; background-image:url('image/BACK/back_${mv.type}.png'); background-size:cover; background-position:center;">\n        <div class="mc-top-row">\n          <div class="mc-typename">\n            <div class="mc-type-icon">${typeIcon(mv.type)}</div>\n            <div class="mc-name-big">${mv.name}</div>\n          </div>\n          <div class="mc-right-stack">\n            <div class="mc-cost">${mv.cost.map(t => `<div class="cost-dot">${typeIcon(t)}</div>`).join("")}</div>\n            <div class="mc-dmg">${mv.baseDamage}</div>\n          </div>\n        </div>\n        ${mv.effect ? `<div class="mc-effect">${mv.effect}</div>` : ""}\n      </div>\n      <div class="mc-bottom">\n        ${mv.chara.map(ce => `\n          <div class="mc-chara-row">\n            <div style="display:flex; gap:2px; flex-shrink:0;">\n              ${ce.orientations.map(ori => `<div class="oi"><img src="image/ICON/${ori}.png" class="img-icon" alt="${ori}"></div>`).join("")}\n            </div>\n            <div class="txt">${ce.text}</div>\n          </div>`).join("")}\n      </div>\n    `;
+    el.innerHTML = `\n      <div class="mc-top" style="background-color:${typeBgColor(mv.type)}; background-image:url('image/BACK/back_${mv.type}.webp'); background-size:cover; background-position:center;">\n        <div class="mc-top-row">\n          <div class="mc-typename">\n            <div class="mc-type-icon">${typeIcon(mv.type)}</div>\n            <div class="mc-name-big">${mv.name}</div>\n          </div>\n          <div class="mc-right-stack">\n            <div class="mc-cost">${mv.cost.map(t => `<div class="cost-dot">${typeIcon(t)}</div>`).join("")}</div>\n            <div class="mc-dmg">${mv.baseDamage}</div>\n          </div>\n        </div>\n        ${mv.effect ? `<div class="mc-effect">${mv.effect}</div>` : ""}\n      </div>\n      <div class="mc-bottom">\n        ${mv.chara.map(ce => `\n          <div class="mc-chara-row">\n            <div style="display:flex; gap:2px; flex-shrink:0;">\n              ${ce.orientations.map(ori => `<div class="oi"><img src="image/ICON/${ori}.webp" class="img-icon" alt="${ori}"></div>`).join("")}\n            </div>\n            <div class="txt">${ce.text}</div>\n          </div>`).join("")}\n      </div>\n    `;
     el.onclick = () => {
       if (selected) {
         m.tempMoves = m.tempMoves.filter(x => x !== mid);
@@ -841,11 +841,11 @@ function renderSelectCard(key) {
   box.className = "select-box";
   if (!p.locked) {
     box.classList.add("pick-btn");
-    box.innerHTML = `\n      <div class="null-ball-wrap">\n        <img src="image/ICON/モンスターボールNull.png" class="ball-icon null-ball" alt="">\n        <div class="null-ball-label">ポケモンを<br>選ぶ</div>\n      </div>`;
+    box.innerHTML = `\n      <div class="null-ball-wrap">\n        <img src="image/ICON/モンスターボールNull.webp" class="ball-icon null-ball" alt="">\n        <div class="null-ball-label">ポケモンを<br>選ぶ</div>\n      </div>`;
     box.onclick = () => openCharSelect(key);
   } else {
     box.classList.add("ball-wrap");
-    box.innerHTML = `\n      <div class="null-ball-wrap">\n        <img src="image/ICON/モンスターボール${key}.png" class="ball-icon wiggle wiggle-${key}" alt="モンスターボール">\n        <div class="null-ball-label">選択済み</div>\n      </div>`;
+    box.innerHTML = `\n      <div class="null-ball-wrap">\n        <img src="image/ICON/モンスターボール${key}.webp" class="ball-icon wiggle wiggle-${key}" alt="モンスターボール">\n        <div class="null-ball-label">選択済み</div>\n      </div>`;
     box.onclick = () => {
       openMoveSelect(key, p.character);
       state.modal.tempMoves = [ ...p.moveIds ];
@@ -903,13 +903,13 @@ function buildMoveCardInnerHTML(mv, dmgInfo, owner, opponent) {
   const dmgDiff = dmgInfo.raw - dmgInfo.orig;
   const dmgDiffSign = dmgDiff >= 0 ? "+" : "-";
   const dmgDiffLabel = `${dmgInfo.orig}${dmgDiffSign}${Math.abs(dmgDiff)}`;
-  return `\n    <div class="mc-top" style="background-color:${typeBgColor(mv.type)}; background-image:url('image/BACK/back_${mv.type}.png'); background-size:cover; background-position:center;">\n      <div class="mc-top-row">\n        <div class="mc-typename">\n          <div class="mc-type-icon">${typeIcon(mv.type)}</div>\n          <div class="mc-name-big">${mv.name}</div>\n        </div>\n        <div class="mc-right-stack">\n          <div class="mc-cost">${mv.cost.map(t => `<div class="cost-dot">${typeIcon(t)}</div>`).join("")}</div>\n          <div class="mc-dmg ${dmgClass}">${dmgInfo.display}${dmgInfo.mode !== "normal" ? `<span class="orig">(${dmgDiffLabel})</span>` : ""}</div>\n        </div>\n      </div>\n      ${mv.effect ? `<div class="mc-effect">${mv.effect}</div>` : ""}\n    </div>\n    <div class="mc-bottom">\n      ${mv.chara.map(ce => {
+  return `\n    <div class="mc-top" style="background-color:${typeBgColor(mv.type)}; background-image:url('image/BACK/back_${mv.type}.webp'); background-size:cover; background-position:center;">\n      <div class="mc-top-row">\n        <div class="mc-typename">\n          <div class="mc-type-icon">${typeIcon(mv.type)}</div>\n          <div class="mc-name-big">${mv.name}</div>\n        </div>\n        <div class="mc-right-stack">\n          <div class="mc-cost">${mv.cost.map(t => `<div class="cost-dot">${typeIcon(t)}</div>`).join("")}</div>\n          <div class="mc-dmg ${dmgClass}">${dmgInfo.display}${dmgInfo.mode !== "normal" ? `<span class="orig">(${dmgDiffLabel})</span>` : ""}</div>\n        </div>\n      </div>\n      ${mv.effect ? `<div class="mc-effect">${mv.effect}</div>` : ""}\n    </div>\n    <div class="mc-bottom">\n      ${mv.chara.map(ce => {
     const blockedFlag = owner ? (owner.charaDiceBlockedDisplay !== undefined ? owner.charaDiceBlockedDisplay : owner.charaDiceBlocked) : false;
     const fixDice = owner ? (owner.fixCharaDiceDisplay !== undefined ? owner.fixCharaDiceDisplay : owner.fixCharaDice) : null;
     const blocked = !!blockedFlag || !!(fixDice && !charaDiceOrientationAllowed(ce.orientations, fixDice));
     const highlight = !blocked && isCharaColorConditionMet(ce.type, owner, opponent);
     const txtStyle = blocked ? ' style="color:rgba(255,255,255,.35);"' : highlight ? ' style="color:#F5F842;"' : '';
-    return `\n        <div class="mc-chara-row">\n          <div style="display:flex; gap:2px; flex-shrink:0;">\n            ${ce.orientations.map(ori => `<div class="oi"><img src="image/ICON/${ori}.png" class="img-icon" alt="${ori}"></div>`).join("")}\n          </div>\n          <div class="txt"${txtStyle}>${ce.text}</div>\n        </div>`;
+    return `\n        <div class="mc-chara-row">\n          <div style="display:flex; gap:2px; flex-shrink:0;">\n            ${ce.orientations.map(ori => `<div class="oi"><img src="image/ICON/${ori}.webp" class="img-icon" alt="${ori}"></div>`).join("")}\n          </div>\n          <div class="txt"${txtStyle}>${ce.text}</div>\n        </div>`;
   }).join("")}\n    </div>\n  `;
 }
 
@@ -1006,7 +1006,7 @@ function renderDiceOverlay() {
   const moveCard = document.createElement("div");
   moveCard.className = "dr-move-card";
   moveCard.style.backgroundColor = typeBgColor(mv.type);
-  moveCard.style.backgroundImage = `url('image/BACK/back_${mv.type}.png')`;
+  moveCard.style.backgroundImage = `url('image/BACK/back_${mv.type}.webp')`;
   moveCard.innerHTML = `\n    <div class="dr-cost-row">${mv.cost.map(t => `<div class="cost-dot">${typeIcon(t)}</div>`).join("")}</div>\n    <div class="dr-move-name mc-name-big">${mv.name}</div>\n  `;
   topRow.appendChild(moveCard);
   const rollLine = document.createElement("div");
@@ -1028,17 +1028,17 @@ function renderDiceOverlay() {
   }
   if (isEvolution) {
     // 進化チャンス！はエネコロではなく進化サイコロを振る
-    rollHtml += `<div class="dr-inline-icon big"><img src="image/ICON/キャラコロ.png" class="img-icon" alt="キャラコロ"></div>`;
+    rollHtml += `<div class="dr-inline-icon big"><img src="image/ICON/キャラコロ.webp" class="img-icon" alt="キャラコロ"></div>`;
     rollHtml += `<span class="dr-flow-word">と</span><div class="dr-inline-icon big"><span style="font-size:22px;font-weight:800;">進</span></div>`;
   } else if (hasChara) {
-    rollHtml += `<div class="dr-inline-icon big"><img src="image/ICON/キャラコロ.png" class="img-icon" alt="キャラコロ"></div>`;
+    rollHtml += `<div class="dr-inline-icon big"><img src="image/ICON/キャラコロ.webp" class="img-icon" alt="キャラコロ"></div>`;
     if (energyCount > 0) rollHtml += `<span class="dr-flow-word">と</span>`;
   }
   if (energyCount > 0) {
     rollHtml += `<div class="dr-energy-icons one-row">`;
     for (let i = 0; i < energyCount; i++) {
       const num = i % 6 + 1;
-      rollHtml += `<div class="dr-inline-icon big"><img src="image/ICON/エネコロ${num}.png" class="img-icon" alt="エネコロ"></div>`;
+      rollHtml += `<div class="dr-inline-icon big"><img src="image/ICON/エネコロ${num}.webp" class="img-icon" alt="エネコロ"></div>`;
     }
     rollHtml += `</div>`;
   }
@@ -1098,7 +1098,7 @@ function renderDiceOverlay() {
     const btnDisabled = !hasChara || !allowedByFix;
     btn.className = "dr-chara-btn" + (btnDisabled ? " chara-unavailable" : "");
     const ceHighlight = !btnDisabled && isCharaColorConditionMet(ce.type, p, opp);
-    btn.innerHTML = `\n      <div class="dr-chara-btn-icons">\n        ${ce.orientations.map(ori => `<div class="oi"><img src="image/ICON/${ori}.png" class="img-icon" alt="${ori}"></div>`).join("")}\n      </div>\n      <div class="dr-chara-btn-text"${ceHighlight ? ' style="color:#F5F842;"' : ''}>${ce.text}</div>`;
+    btn.innerHTML = `\n      <div class="dr-chara-btn-icons">\n        ${ce.orientations.map(ori => `<div class="oi"><img src="image/ICON/${ori}.webp" class="img-icon" alt="${ori}"></div>`).join("")}\n      </div>\n      <div class="dr-chara-btn-text"${ceHighlight ? ' style="color:#F5F842;"' : ''}>${ce.text}</div>`;
     if (!btnDisabled) {
       btn.onclick = () => resolveTurn({
         kind: "chara",
@@ -1652,7 +1652,7 @@ function renderEffectPromptOverlay() {
   if (ep.kind === "charaDiceEnemyManual") {
     const title = document.createElement("div");
     title.className = "overlay-title";
-    const oriHtml = ep.orientations.map(ori => `<img src="image/ICON/${ori}.png" alt="${ori}" style="height:1em; width:1em; object-fit:contain; vertical-align:-0.15em; margin:0 1px;">`).join("");
+    const oriHtml = ep.orientations.map(ori => `<img src="image/ICON/${ori}.webp" alt="${ori}" style="height:1em; width:1em; object-fit:contain; vertical-align:-0.15em; margin:0 1px;">`).join("");
     title.innerHTML = `相手のキャラコロを振り、${oriHtml}が出たなら成功`;
     ov.appendChild(title);
     const cardWrap = document.createElement("div");
@@ -1692,7 +1692,7 @@ function renderEffectPromptOverlay() {
   if (ep.kind === "charaDiceComboEnemy") {
     const title = document.createElement("div");
     title.className = "overlay-title";
-    const oriHtml = ep.orientations.map(ori => `<img src="image/ICON/${ori}.png" alt="${ori}" style="height:1em; width:1em; object-fit:contain; vertical-align:-0.15em; margin:0 1px;">`).join("");
+    const oriHtml = ep.orientations.map(ori => `<img src="image/ICON/${ori}.webp" alt="${ori}" style="height:1em; width:1em; object-fit:contain; vertical-align:-0.15em; margin:0 1px;">`).join("");
     title.innerHTML = `相手のキャラコロを${ep.n}回振って、${oriHtml}が出た回数を選択`;
     ov.appendChild(title);
     const cardWrap = document.createElement("div");
@@ -1739,7 +1739,7 @@ function renderEffectPromptOverlay() {
       const b = document.createElement("button");
       b.className = "btn";
       b.style.cssText = "width:56px; height:56px; padding:0; display:flex; align-items:center; justify-content:center;";
-      b.innerHTML = `<img src="image/ICON/${ori}.png" class="img-icon" alt="${ori}">`;
+      b.innerHTML = `<img src="image/ICON/${ori}.webp" class="img-icon" alt="${ori}">`;
       b.onclick = () => {
         const cb = ep.onPick;
         state.effectPrompt = null;
@@ -1824,13 +1824,13 @@ function showTurnCutIn(key) {
   const hasChara = !p.charaDiceBlocked;
   let diceHtml = "";
   if (hasChara) {
-    diceHtml += `<div class="tc-icon"><img src="image/ICON/キャラコロ.png" class="img-icon" alt="キャラコロ"></div>`;
+    diceHtml += `<div class="tc-icon"><img src="image/ICON/キャラコロ.webp" class="img-icon" alt="キャラコロ"></div>`;
     if (energyCount > 0) diceHtml += `<span class="tc-flow"></span>`;
   }
   if (energyCount > 0) {
     for (let i = 0; i < energyCount; i++) {
       const num = i % 6 + 1;
-      diceHtml += `<div class="tc-icon"><img src="image/ICON/エネコロ${num}.png" class="img-icon" alt="エネコロ"></div>`;
+      diceHtml += `<div class="tc-icon"><img src="image/ICON/エネコロ${num}.webp" class="img-icon" alt="エネコロ"></div>`;
     }
   }
   const wrap = document.createElement("div");
@@ -1847,10 +1847,10 @@ function renderWinOverlay() {
   const type = winner.character.type;
   const ov = document.createElement("div");
   ov.className = "win-screen";
-  ov.style.backgroundImage = `url('image/BACK/back_${type}.png')`;
+  ov.style.backgroundImage = `url('image/BACK/back_${type}.webp')`;
   const mon = document.createElement("div");
   mon.className = "win-mon-big";
-  mon.innerHTML = `<img src="${winner.character.imageUrl || `image/CHARA/${winner.character.name}.png`}" alt="${winner.character.name}">`;
+  mon.innerHTML = `<img src="${winner.character.imageUrl || `image/CHARA/${winner.character.name}.webp`}" alt="${winner.character.name}">`;
   ov.appendChild(mon);
   const textCol = document.createElement("div");
   textCol.className = "win-text-col";
