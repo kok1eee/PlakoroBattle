@@ -101,7 +101,7 @@ function typeBgColor(t) {
   return TYPE_BG_COLORS[t] || TYPE_BG_FALLBACK;
 }
 
-const PRELOAD_IMAGE_PATHS = [ "image/ICON/キャラコロ.webp", "image/ICON/エネコロ1.webp", "image/ICON/エネコロ2.webp", "image/ICON/エネコロ3.webp", "image/ICON/エネコロ4.webp", "image/ICON/エネコロ5.webp", "image/ICON/エネコロ6.webp", ...Object.keys(TYPE_BG_COLORS).filter(t => t !== "ドラゴン").map(t => `image/BACK/back_${t}.webp`) ];
+const PRELOAD_IMAGE_PATHS = [ "image/ICON/キャラコロ.webp", "image/ICON/進化サイコロ.webp", "image/ICON/エネコロ1.webp", "image/ICON/エネコロ2.webp", "image/ICON/エネコロ3.webp", "image/ICON/エネコロ4.webp", "image/ICON/エネコロ5.webp", "image/ICON/エネコロ6.webp", ...Object.keys(TYPE_BG_COLORS).filter(t => t !== "ドラゴン").map(t => `image/BACK/back_${t}.webp`) ];
 
 let preloadedImages = [];
 
@@ -1105,7 +1105,7 @@ function renderDiceOverlay() {
   if (isEvolution) {
     // 進化チャンス！はエネコロではなく進化サイコロを振る
     rollHtml += `<div class="dr-inline-icon big"><img src="image/ICON/キャラコロ.webp" class="img-icon" alt="キャラコロ"></div>`;
-    rollHtml += `<span class="dr-flow-word">と</span><div class="dr-inline-icon big"><span style="font-size:22px;font-weight:800;">進</span></div>`;
+    rollHtml += `<span class="dr-flow-word">と</span><div class="dr-inline-icon big"><img src="image/ICON/進化サイコロ.webp" class="img-icon" alt="進化サイコロ"></div>`;
   } else if (hasChara) {
     rollHtml += `<div class="dr-inline-icon big"><img src="image/ICON/キャラコロ.webp" class="img-icon" alt="キャラコロ"></div>`;
     if (energyCount > 0) rollHtml += `<span class="dr-flow-word">と</span>`;
@@ -1989,13 +1989,22 @@ function showEvolutionCutIn(evo, onDone) {
   if (diff.energyFrom !== diff.energyTo) stats.appendChild(el("evo-stat", `エネコロ ${diff.energyFrom} → ${diff.energyTo}`));
   if (stats.children.length) ov.appendChild(stats);
 
+  // 見た目用の 2 行は重ねて出すので読み上げから外し、読み上げは下の 1 文だけにする
   const msg = el("evo-cutin-msg");
+  msg.setAttribute("aria-hidden", "true");
   msg.appendChild(el("evo-msg-1", `おや……？ ${from.name}の ようすが……！`));
   msg.appendChild(el("evo-msg-2", `おめでとう！ ${from.name}は ${to.name}に しんかした！`));
   ov.appendChild(msg);
   ov.appendChild(el("evo-cutin-flash"));
+  const announce = el("visually-hidden");
+  announce.setAttribute("role", "status");
+  ov.appendChild(announce);
 
   stage.appendChild(ov);
+  // 空の状態で置いてから文を入れる（入れた瞬間の変化として読み上げられる）
+  requestAnimationFrame(() => {
+    announce.textContent = `${from.name}は ${to.name}に 進化した`;
+  });
   setTimeout(() => {
     ov.remove();
     onDone();

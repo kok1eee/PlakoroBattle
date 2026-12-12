@@ -42,9 +42,16 @@
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;width:100%;height:100%;background:#15140f;color:var(--ink);
     font-family:"Hiragino Sans","Noto Sans JP",-apple-system,BlinkMacSystemFont,sans-serif;
-    overflow:hidden;}
+    overflow:hidden;
+    /* ピンチでの拡大は許し、ダブルタップでの誤拡大だけ止める */
+    touch-action:manipulation;}
 
   .img-icon { width: 100%; height: 100%; object-fit: contain; }
+
+  /* 画面には出さず、読み上げにだけ渡す */
+  .visually-hidden:where(:not(:focus-within, :active)){position:absolute !important; clip-path:inset(50%) !important;
+    overflow:hidden !important; width:1px !important; height:1px !important; margin:-1px !important;
+    padding:0 !important; border:0 !important; white-space:nowrap !important;}
 
   /* 大きさと拡大率は src/stage.ts が決める。中の cqw / cqh はこのステージが基準 */
   #stage{position:fixed; top:50%; left:50%; transform-origin:center center; container-type:size;
