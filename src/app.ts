@@ -771,7 +771,7 @@ function buildCharModal(sheet, m) {
     const card = document.createElement("div");
     card.className = "pick-card";
     card.innerHTML = `\n      <div class="pick-top" style="background:${typeBgColor(c.type)}">\n        <div class="pick-type-icon">${typeIcon(c.type)}</div>\n        <div class="ic"><img ${charImgAttr(c)} class="img-icon" alt="${c.name}" loading="lazy" decoding="async"></div>
-        ${c.evolvesTo ? `<div class="evo-badge">進化できる</div>` : ""}\n      </div>\n      <div class="pick-bottom">\n        <div class="nm-row">\n          <span class="nm">${c.name}</span>\n          <span class="nm-wk">(弱点:${typeIcon(c.weakness, "img-icon nm-wk-icon")})</span>\n        </div>\n      </div>`;
+        ${c.evolvesTo ? `<div class="evo-badge">↑進化</div>` : ""}\n      </div>\n      <div class="pick-bottom">\n        <div class="nm-row">\n          <span class="nm">${c.name}</span>\n          <span class="nm-wk">(弱点:${typeIcon(c.weakness, "img-icon nm-wk-icon")})</span>\n        </div>\n      </div>`;
     card.onclick = () => openMoveSelect(m.playerKey, c);
     grid.appendChild(card);
   });
