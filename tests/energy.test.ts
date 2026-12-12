@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FULL_CUSTOM, MALE_TYPES, FEMALE_TYPES, dieForDeck, faceCount, facesFor, payable, validateDie, type EnergyDie } from "../src/rules/energy";
+import { FULL_CUSTOM, MALE_TYPES, FEMALE_TYPES, TYPE_KANJI, dieForDeck, faceCount, facesFor, payable, typeFromKanji, validateDie, type EnergyDie } from "../src/rules/energy";
 
 const die = (o: Partial<EnergyDie> = {}): EnergyDie => ({
   male: "くさ",
@@ -78,5 +78,19 @@ describe("おすすめ構成が実データで必ず組める", () => {
       checked++;
     }
     expect(checked).toBeGreaterThan(20);
+  });
+});
+
+describe("タイプと漢字の対応", () => {
+  it("表示の漢字からタイプ名に戻せる（全タイプ）", () => {
+    for (const [type, kanji] of Object.entries(TYPE_KANJI)) {
+      expect(typeFromKanji(kanji)).toBe(type);
+    }
+  });
+
+  it("効果文だけの書き方（雷・空）も読め、知らない字は null", () => {
+    expect(typeFromKanji("雷")).toBe("かみなり");
+    expect(typeFromKanji("空")).toBe("ひこう");
+    expect(typeFromKanji("氷")).toBeNull();
   });
 });

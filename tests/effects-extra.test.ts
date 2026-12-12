@@ -1,25 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { applyNullifyThreshold, computeDisplayDamage } from "../src/rules/damage";
 import { runEffectQueue, type EffectHost } from "../src/rules/effects";
-import type { Character, EffectCtx, Move, Player } from "../src/types";
-
-const chara = (o: Partial<Character> = {}): Character => ({
-  id: "c", name: "c", type: "ドラゴン", weakness: "ドラゴン", weaknessDamage: 20, hp: 120, imageUrl: "", moves: [], ...o,
-});
-
-const player = (o: Partial<Player> = {}): Player => ({
-  name: "p", character: chara(), moveIds: [], locked: false, hp: 120, maxHp: 120, lastMoveId: null,
-  incomingDamageMod: 0, incomingDamageNullify: null, diceMod: 0, diceModBadges: [], bannedMoveIds: [],
-  bannedMoveSourceName: "", committedBannedMoveIds: [], committedBannedMoveSourceName: "", charaDiceBlocked: false,
-  fixCharaDice: null, lastMoveFailed: false, committedLastMoveId: null, committedLastMoveFailed: false,
-  energyDice: 3, nextMoveFailFaces: [], incomingDamageNullifyMax: null, nextDamageNullifyFaces: [],
-  rerollChara: 0, tookDamageLastOpponentTurn: false, ...o,
-});
-
-const move = (o: Partial<Move> = {}): Move => ({
-  id: "m", chara_name: "c", name: "m", type: "ほのお", cost: [], baseDamage: 50, effect: "",
-  effectType: "", effectValue: 0, chara: [], ...o,
-});
+import type { EffectCtx } from "../src/types";
+import { makeChara as chara, makeMove as move, makePlayer as player } from "./fixtures";
 
 const host: EffectHost = {
   diceNumber: (_m, _x, _c, cb) => cb(1),

@@ -2,65 +2,18 @@ import { describe, expect, it } from "vitest";
 import { applyEvolution, evolutionStatDiff, evolutionSucceeds, evolutionTarget } from "../src/rules/evolution";
 import { runEffectQueue, type EffectHost } from "../src/rules/effects";
 import type { Character, EffectCtx, Move, Player } from "../src/types";
+import { makeChara, makeMove, makePlayer } from "./fixtures";
 
-const chara = (o: Partial<Character> = {}): Character => ({
-  id: "a1",
-  name: "フシギダネ",
-  type: "くさ",
-  weakness: "ほのお",
-  weaknessDamage: 20,
-  hp: 120,
-  imageUrl: "",
-  moves: [],
-  stage: 1,
-  evolvesTo: "a2",
-  energyDice: 3,
-  ...o,
-});
+const chara = (o: Partial<Character> = {}): Character =>
+  makeChara({ id: "a1", name: "フシギダネ", type: "くさ", weakness: "ほのお", stage: 1, evolvesTo: "a2", energyDice: 3, ...o });
 
-const player = (o: Partial<Player> = {}): Player => ({
-  name: "p",
-  character: chara(),
-  moveIds: ["m1"],
-  locked: false,
-  hp: 120,
-  maxHp: 120,
-  lastMoveId: null,
-  incomingDamageMod: 0,
-  incomingDamageNullify: null,
-  diceMod: 0,
-  diceModBadges: [],
-  bannedMoveIds: [],
-  bannedMoveSourceName: "",
-  committedBannedMoveIds: [],
-  committedBannedMoveSourceName: "",
-  charaDiceBlocked: false,
-  fixCharaDice: null,
-  lastMoveFailed: false,
-  committedLastMoveId: null,
-  committedLastMoveFailed: false,
-  energyDice: 3,
-  nextMoveFailFaces: [],
-  incomingDamageNullifyMax: null,
-  nextDamageNullifyFaces: [],
-  rerollChara: 0,
-  tookDamageLastOpponentTurn: false,
-  ...o,
-});
+const player = (o: Partial<Player> = {}): Player => makePlayer({ character: chara(), moveIds: ["m1"], ...o });
 
-const move = (o: Partial<Move> = {}): Move => ({
-  id: "m1",
-  chara_name: "フシギダネ",
-  name: "進化チャンス！",
-  type: "くさ",
-  cost: [],
-  baseDamage: 0,
-  effect: "",
-  effectType: "SPECIAL_EVOLUTION",
-  effectValue: 30,
-  chara: [],
-  ...o,
-});
+const move = (o: Partial<Move> = {}): Move =>
+  makeMove({
+    id: "m1", chara_name: "フシギダネ", name: "進化チャンス！", type: "くさ", baseDamage: 0,
+    effectType: "SPECIAL_EVOLUTION", effectValue: 30, ...o,
+  });
 
 describe("進化サイコロ", () => {
   it("6 面中 4 面が成功", () => {
@@ -94,6 +47,24 @@ describe("進化の適用", () => {
     applyEvolution(p, { from: chara(), to: chara({ id: "a2", hp: 150, energyDice: undefined }), hpBonus: 30 });
     expect(p.energyDice).toBe(4);
   });
+  it("進化しても、バフ・デバフは消えない", () => {
+    const p = player({
+      rerollChara: 1,
+      fixCharaDice: { value: 1, orientations: ["立"] },
+      nextMoveFailFaces: ["下"],
+      incomingDamageMod: -20,
+      nextDamageNullifyFaces: ["右"],
+      diceMod: -1,
+    });
+    applyEvolution(p, { from: chara(), to: next, hpBonus: 30 });
+    expect(p.rerollChara).toBe(1);
+    expect(p.fixCharaDice).toEqual({ value: 1, orientations: ["立"] });
+    expect(p.nextMoveFailFaces).toEqual(["下"]);
+    expect(p.incomingDamageMod).toBe(-20);
+    expect(p.nextDamageNullifyFaces).toEqual(["右"]);
+    expect(p.diceMod).toBe(-1);
+  });
+
   it("進化前のワザは使えなくなる", () => {
     const p = player();
     applyEvolution(p, { from: chara(), to: next, hpBonus: 30 });

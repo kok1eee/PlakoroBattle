@@ -12,6 +12,34 @@
 export const MALE_TYPES = ["くさ", "ほのお", "みず", "かみなり", "はがね"] as const;
 export const FEMALE_TYPES = ["ちょう", "かくとう", "あく", "ひこう", "無色"] as const;
 
+/** タイプ名 → 画面に出す漢字 1 文字 */
+export const TYPE_KANJI: Record<string, string> = {
+  くさ: "草",
+  ほのお: "炎",
+  みず: "水",
+  かみなり: "電",
+  ちょう: "超",
+  かくとう: "闘",
+  あく: "悪",
+  はがね: "鋼",
+  ひこう: "飛",
+  ドラゴン: "龍",
+  無色: "無",
+};
+
+/** カードの効果文だけに出てくる別の書き方（表示には使わない） */
+const KANJI_ALIASES: Record<string, string> = { 雷: "かみなり", 空: "ひこう" };
+
+const KANJI_TO_TYPE: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(TYPE_KANJI).map(([type, kanji]) => [kanji, type])),
+  ...KANJI_ALIASES,
+};
+
+/** 漢字 1 文字（草・炎・雷 など）からタイプ名を引く。知らない字は null。 */
+export function typeFromKanji(kanji: string): string | null {
+  return KANJI_TO_TYPE[kanji] ?? null;
+}
+
 export interface EnergyDie {
   /** オス(凸)側の固定面 */
   male: string;

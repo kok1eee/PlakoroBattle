@@ -4,8 +4,11 @@ import { computeDisplayDamage as computeDamage, resolveDamage } from "./rules/da
 import { charaDiceOrientationAllowed, isCharaColorConditionMet } from "./rules/dice";
 import { pushDiceModBadge, runEffectQueue as runQueue, type EffectHost } from "./rules/effects";
 import { applyEvolution, evolutionStatDiff, evolutionTarget } from "./rules/evolution";
-import { FEMALE_TYPES, MALE_TYPES, FULL_CUSTOM, dieForDeck, faceCount, successProbability, validateDie, type EnergyDie } from "./rules/energy";
+import { clearOpponentReservations, consumeOwnEffectsForTurn, nextTurn } from "./rules/turn";
+import { FEMALE_TYPES, MALE_TYPES, FULL_CUSTOM, TYPE_KANJI, dieForDeck, faceCount, successProbability, validateDie, type EnergyDie } from "./rules/energy";
 import { runMatches } from "./rules/battle";
+import { mulberry32, seedFromQuery } from "./rules/rng";
+import { charaRollCount, countEnergy, energyRollCount, extraEneType, judgeTurn, mostCommonEnergy, REPEAT_CAP, rerollCharaDice, rollEnergyFace, rollOrientation, rollRepeat, rollTurn } from "./rules/roll";
 
 function computeDisplayDamage(mv, _mover, target) {
   return computeDamage(mv, target, MOVES);
@@ -23,22 +26,69 @@ const effectHost: EffectHost = {
   eneTypeCount: (t, v, ctx, cb) => showEneCountPrompt(v, ctx, cb),
 };
 function runEffectQueue(queue, idx, ctx, done) {
-  runQueue(effectHost, queue, idx, ctx, done);
+  runQueue(state.mode === "auto" ? autoEffectHost : effectHost, queue, idx, ctx, done);
 }
 
-const TYPE_KANJI = {
-  "くさ": "草",
-  "ほのお": "炎",
-  "みず": "水",
-  "かみなり": "電",
-  "ちょう": "超",
-  "かくとう": "闘",
-  "あく": "悪",
-  "はがね": "鋼",
-  "ひこう": "飛",
-  "ドラゴン": "龍",
-  "無色": "無"
+// バトルモード: リアルモードで人に聞いていた数を、振った出目から答える
+const autoEffectHost: EffectHost = {
+  // 相手がエネコロを N 個振り、一番多いタイプの数を返す
+  diceNumber: (max, mult, ctx, cb) => {
+    const n = max / 2;
+    const energy = Array.from({ length: n }, () => rollEnergyFace(ctx.opp.energyDie, state.rng));
+    const top = mostCommonEnergy(energy);
+    showAutoRollPrompt({
+      title: "相手がエネコロを " + n + " 個振った",
+      energy,
+      summary: top.count ? "一番多いのは " + top.type + " " + top.count + " 個 → " + (top.count * mult) + " ダメージ追加" : "エネルギーが出なかった",
+    }, () => cb(top.count));
+  },
+  // 「キャラコロを合計 N 回振る」: 最初に N 個振ってあるので、合った数をそのまま返す
+  charaDiceCount: (_n, _v, _ctx, cb) => cb(state.resolvedRoll.judge.charaHits),
+  // 「失敗するまで繰り返せる」: 1 回目は成功済み。続きを振る
+  charaDiceRepeat: (v, ctx, cb) => {
+    const ce = ctx.mv.chara.find(c => c.type === "DAMAGE_EXTRA_CHARADICE_REPEAT");
+    const r0 = state.resolvedRoll.roll;
+    const r = rollRepeat(ce ? ce.orientations : [], r0.charaFixed ? r0.chara[0] : null, state.resolvedRoll.failFaces, state.rng, REPEAT_CAP - 1, state.resolvedRoll.nullFaces);
+    const total = 1 + r.successes;
+    // 続きの向きもダメージ無効の対象（振った向き全部で見る）
+    if (r.nullified) ctx.noDamage = true;
+    showAutoRollPrompt({
+      title: "キャラコロをくり返し振った",
+      faces: r.faces,
+      summary: r.nullified
+        ? "合計 " + total + " 回成功。相手の効果の向きが出た → ダメージ無効"
+        : r.stoppedByFail
+        ? "相手の効果で " + r.faces[r.faces.length - 1] + " → そこで終了。合計 " + total + " 回成功 → " + (total * v) + " ダメージ追加"
+        : "合計 " + total + " 回成功 → " + (total * v) + " ダメージ追加",
+    }, () => cb(total));
+  },
+  // 相手のワザを封じる: 人が選ぶ（リアルモードと同じ画面）
+  bindWaza: (key, count, _c, cb) => showBindWazaPrompt(key, count, cb),
+  eneCount: (_v, ctx, cb) => cb(countEnergy(state.resolvedRoll.roll.energy, extraEneType(ctx.mv))),
+  eneTypeCount: (t, _v, _ctx, cb) => cb(countEnergy(state.resolvedRoll.roll.energy, t)),
+  // 相手のキャラコロを 1 回振る（「次の相手の番」の向き固定はここには効かせない）
+  charaDiceEnemyManual: (orientations, v, _ctx, cb) => {
+    const face = rollOrientation(state.rng);
+    const ok = orientations.includes(face);
+    showAutoRollPrompt({
+      title: "相手のキャラコロを振った",
+      faces: [face],
+      summary: ok ? face + " が出た → " + v + " ダメージ追加" : face + " が出た → 追加なし",
+    }, () => cb(ok));
+  },
+  charaDiceComboEnemy: (n, orientations, v, _ctx, cb) => {
+    const faces = Array.from({ length: n }, () => rollOrientation(state.rng));
+    const hits = faces.filter(x => orientations.includes(x)).length;
+    showAutoRollPrompt({
+      title: "相手のキャラコロを " + n + " 回振った",
+      faces,
+      summary: hits + " 回当たり → " + (hits * v) + " ダメージ追加",
+    }, () => cb(hits));
+  },
+  // 「このワザで出たキャラコロの向き」
+  charaDiceSelect: (_o, _v, _ctx, _who, cb) => cb(state.resolvedRoll.roll.chara[0]),
 };
+
 
 
 // タイプアイコン。画像が無いタイプ（ドラゴン）は漢字で代替する
@@ -221,27 +271,36 @@ function newPlayer(name) {
   };
 }
 
-let state = {
-  phase: "select",
-  players: {
-    A: newPlayer("トレーナーA"),
-    B: newPlayer("トレーナーB")
-  },
-  firstPlayer: null,
-  turnPlayer: null,
-  turnCount: 0,
-  modal: null,
-  editingPlayerKey: null,
-  selectedMove: null,
-  winner: null,
-  revealed: false,
-  effectPrompt: null,
-  repeatUsesLeft: null,
-  repeatActive: false,
-  evoResume: null,
-  mode: null,
-  simStats: null
-};
+// 起動時と「もう一度遊ぶ」で同じ初期状態を使う
+function initialState() {
+  return {
+    phase: "select",
+    players: {
+      A: newPlayer("トレーナーA"),
+      B: newPlayer("トレーナーB")
+    },
+    firstPlayer: null,
+    turnPlayer: null,
+    turnCount: 0,
+    modal: null,
+    editingPlayerKey: null,
+    selectedMove: null,
+    winner: null,
+    revealed: false,
+    effectPrompt: null,
+    repeatUsesLeft: null,
+    repeatActive: false,
+    evoResume: null,
+    mode: null,
+    simStats: null,
+    seed: null,
+    rng: null,
+    roll: null,
+    resolvedRoll: null
+  };
+}
+
+let state = initialState();
 
 function opponentKey(k) {
   return k === "A" ? "B" : "A";
@@ -326,7 +385,7 @@ function render() {
     app.appendChild(hint);
   }
   if (state.phase === "moveSelect") app.appendChild(renderMoveSelectPanel());
-  if (state.phase === "diceRoll") app.appendChild(renderDiceOverlay());
+  if (state.phase === "diceRoll") app.appendChild(state.mode === "auto" ? renderAutoRollOverlay() : renderDiceOverlay());
   if (state.phase === "resolve" || state.phase === "effectPrompt") app.appendChild(renderResolveMovesPanel());
   if (state.phase === "effectPrompt") app.appendChild(renderEffectPromptOverlay());
   if (state.phase === "win") app.appendChild(renderWinOverlay());
@@ -359,6 +418,7 @@ function renderTitle() {
   wrap.appendChild(title);
   wrap.appendChild(sub);
   wrap.appendChild(mk("リアルモード", "実物のコロを振って、出た結果を入力する", () => { state.mode = "real"; state.phase = "select"; render(); }, true));
+  wrap.appendChild(mk("バトルモード", "アプリがコロを振って、成功・失敗まで自動で判定する", () => { state.mode = "auto"; state.phase = "select"; render(); }, false));
   // シミュレーションモードは準備中のため非表示（renderSimulation は残している）
   return wrap;
 }
@@ -433,6 +493,29 @@ function renderSimulation() {
 
 function bothLocked() {
   return state.players.A.locked && state.players.B.locked;
+}
+
+// バトルモード: 対戦開始時にシードとエネコロの面を決める（対戦中は変えない）
+function startAutoBattle() {
+  const fromUrl = seedFromQuery(location.search);
+  state.seed = fromUrl !== null ? fromUrl : (Date.now() ^ Math.floor(Math.random() * 0x100000000)) >>> 0;
+  state.rng = mulberry32(state.seed);
+  console.info("[plakoro] seed=" + state.seed);
+  ["A", "B"].forEach(k => {
+    state.players[k].energyDie = autoDieFor(state.players[k]);
+  });
+}
+
+// 選んだワザ 4 枚＋進化先で選んだワザのコストから、エネコロの面を 1 つ組む（3 個とも同じ構成）
+function autoDieFor(p) {
+  const ids = [...p.moveIds];
+  const hist = loadMoveHistory();
+  evolutionChain(p.character).forEach(c => {
+    const h = hist[c.id];
+    const valid = Array.isArray(h) && h.length === 4 && h.every(mid => c.moves.includes(mid));
+    ids.push(...(valid ? h : c.moves.slice(0, 4)));
+  });
+  return dieForDeck(ids.map(id => MOVES[id].cost));
 }
 
 function hpBarClass(p) {
@@ -966,6 +1049,7 @@ function renderSelectCard(key) {
     btn.style.background = isA ? "var(--trainerA-btn)" : "var(--trainerB-btn)";
     btn.textContent = "先攻で開始";
     btn.onclick = () => {
+      if (state.mode === "auto") startAutoBattle();
       state.firstPlayer = key;
       state.turnPlayer = key;
       state.turnCount = 0;
@@ -1066,6 +1150,28 @@ function renderResolveMovesPanel() {
   return panel;
 }
 
+// コロ画面の左上に出すワザカード（コストとワザ名）。リアルモードとバトルモードで共通
+function drMoveCard(mv) {
+  const moveCard = document.createElement("div");
+  moveCard.className = "dr-move-card";
+  moveCard.style.backgroundColor = typeBgColor(mv.type);
+  moveCard.style.backgroundImage = backUrl(mv.type);
+  const costRow = document.createElement("div");
+  costRow.className = "dr-cost-row";
+  mv.cost.forEach(t => {
+    const dot = document.createElement("div");
+    dot.className = "cost-dot";
+    dot.innerHTML = typeIcon(t);
+    costRow.appendChild(dot);
+  });
+  moveCard.appendChild(costRow);
+  const nameEl = document.createElement("div");
+  nameEl.className = "dr-move-name mc-name-big";
+  nameEl.textContent = mv.name;
+  moveCard.appendChild(nameEl);
+  return moveCard;
+}
+
 function renderDiceOverlay() {
   const ov = document.createElement("div");
   ov.className = "dice-overlay";
@@ -1075,16 +1181,11 @@ function renderDiceOverlay() {
   const dmgInfo = computeDisplayDamage(mv, p, opp);
   const isFirstTurn = state.turnCount === 0;
   const isEvolution = mv.effectType === "SPECIAL_EVOLUTION";
-  const energyCount = isEvolution ? 0 : Math.max(0, (isFirstTurn ? 2 : (p.energyDice ?? 3)) + (p.diceMod || 0));
+  const energyCount = energyRollCount(mv, p, isFirstTurn);
   const hasChara = mv.chara && mv.chara.length > 0 && !p.charaDiceBlocked;
   const topRow = document.createElement("div");
   topRow.className = "dr-top-row";
-  const moveCard = document.createElement("div");
-  moveCard.className = "dr-move-card";
-  moveCard.style.backgroundColor = typeBgColor(mv.type);
-  moveCard.style.backgroundImage = backUrl(mv.type);
-  moveCard.innerHTML = `\n    <div class="dr-cost-row">${mv.cost.map(t => `<div class="cost-dot">${typeIcon(t)}</div>`).join("")}</div>\n    <div class="dr-move-name mc-name-big">${mv.name}</div>\n  `;
-  topRow.appendChild(moveCard);
+  topRow.appendChild(drMoveCard(mv));
   const rollLine = document.createElement("div");
   rollLine.className = "dr-roll-line";
   let rollHtml = "";
@@ -1244,6 +1345,251 @@ function renderDiceOverlay() {
   return ov;
 }
 
+// 読み上げ用の常設ライブリージョン（index.html に最初から置いてある）。render() が app を消しても残る
+let lastAnnounce = "";
+function announce(text) {
+  let live = document.getElementById("sr-live");
+  if (!live) {
+    live = document.createElement("div");
+    live.id = "sr-live";
+    live.className = "visually-hidden";
+    live.setAttribute("role", "status");
+    document.body.appendChild(live);
+  }
+  // 同じ文言が続くと読み上げられない環境があるので、2 回目だけ不可視の文字を足す
+  live.textContent = text === lastAnnounce ? text + "\u200B" : text;
+  lastAnnounce = text;
+}
+
+// 再描画後にフォーカスを戻す先（振り直しの直後だけ振り直しボタンへ）
+let autoFocusSel = ".ar-next";
+
+// バトルモードのコロ画面。振る前と振った後を同じ場所に描く
+function renderAutoRollOverlay() {
+  const mv = MOVES[state.selectedMove];
+  const p = state.players[state.turnPlayer];
+  const ov = document.createElement("div");
+  ov.className = "dice-overlay ar";
+
+  const topRow = document.createElement("div");
+  topRow.className = "dr-top-row";
+  topRow.appendChild(drMoveCard(mv));
+
+  const head = document.createElement("div");
+  head.className = "ar-head";
+  topRow.appendChild(head);
+  ov.appendChild(topRow);
+
+  const actions = document.createElement("div");
+  actions.className = "ar-actions";
+
+  if (!state.roll) {
+    head.textContent = autoRollHeadText(mv, p);
+    ov.appendChild(renderAutoLines(autoRollBeforeLines(mv, p)));
+    const rollBtn = document.createElement("button");
+    rollBtn.className = "btn ar-roll";
+    rollBtn.textContent = "コロを振る";
+    rollBtn.onclick = () => doAutoRoll();
+    actions.appendChild(rollBtn);
+    const back = document.createElement("button");
+    back.className = "dr-back-btn";
+    back.textContent = "戻る";
+    if (state.repeatActive) {
+      back.disabled = true;
+    } else {
+      back.onclick = () => {
+        state.selectedMove = null;
+        state.phase = "moveSelect";
+        render();
+      };
+    }
+    actions.appendChild(back);
+    ov.appendChild(actions);
+    requestAnimationFrame(() => ov.querySelector(".ar-roll")?.focus());
+    return ov;
+  }
+
+  const rr = state.roll.roll;
+  const judge = state.roll.judge;
+  const verdict = document.createElement("div");
+  verdict.className = "ar-verdict " + (judge.kind === "fail" ? "ng" : "ok");
+  verdict.textContent = judge.kind === "fail" ? "ワザ失敗…" : "ワザ成功！";
+  head.appendChild(verdict);
+
+  const tray = document.createElement("div");
+  tray.className = "ar-tray";
+  rr.chara.forEach((face, i) => tray.appendChild(autoCharaDieEl(face, i)));
+  rr.energy.forEach((types, i) => tray.appendChild(autoEnergyDieEl(types, i)));
+  if (rr.evolution !== null) tray.appendChild(autoEvolutionDieEl(rr.evolution, rr.chara.length + rr.energy.length));
+  ov.appendChild(tray);
+
+  const lines = autoRollAfterLines(rr, judge);
+  ov.appendChild(renderAutoLines(lines));
+
+  const next = document.createElement("button");
+  next.className = "btn ar-next";
+  next.textContent = "つぎへ";
+  next.onclick = () => confirmAutoRoll();
+  actions.appendChild(next);
+  if ((p.rerollChara || 0) > 0 && rr.chara.length > 0 && !rr.charaFixed) {
+    const rerollBtn = document.createElement("button");
+    rerollBtn.className = "dr-back-btn ar-reroll";
+    rerollBtn.textContent = "キャラコロを振り直す（残り" + p.rerollChara + "）";
+    rerollBtn.onclick = () => rerollAuto();
+    actions.appendChild(rerollBtn);
+  }
+  ov.appendChild(actions);
+
+  // 振り直した直後は、同じボタンにフォーカスを戻す（連続で押せるように）。
+  // 読み上げはフォーカス移動の後にする（同時に重ならないように）
+  const focusSel = autoFocusSel;
+  autoFocusSel = ".ar-next";
+  requestAnimationFrame(() => {
+    // 連打で描き直された古い画面なら何もしない（古い結果を読み上げない）
+    if (!ov.isConnected) return;
+    // 振り直しを使い切るとボタンが消えるので、そのときは「つぎへ」へ
+    (ov.querySelector(focusSel) ?? ov.querySelector(".ar-next"))?.focus();
+    announce(verdict.textContent.replace(/[！…]+$/, "") + "。" + lines.join("。"));
+  });
+  return ov;
+}
+
+function autoRollHeadText(mv, p) {
+  const parts = [];
+  const nChara = charaRollCount(mv, p);
+  const nEne = energyRollCount(mv, p, state.turnCount === 0);
+  if (nChara > 0) parts.push("キャラコロ " + nChara + " 個");
+  if (nEne > 0) parts.push("エネコロ " + nEne + " 個");
+  if (mv.effectType === "SPECIAL_EVOLUTION") parts.push("進化サイコロ");
+  if (parts.length === 0) return "振るコロがない";
+  return parts.join(" と ") + " を振る";
+}
+
+function autoRollBeforeLines(mv, p) {
+  const lines = [];
+  const isEvolution = mv.effectType === "SPECIAL_EVOLUTION";
+  const nEne = energyRollCount(mv, p, state.turnCount === 0);
+  if (!isEvolution && state.turnCount === 0 && nEne > 0) lines.push("先攻の最初の番はエネコロ 2 個");
+  if (!isEvolution && (p.diceModBadges || []).length) lines.push("エネコロの数が変わっている（" + p.diceModBadges.map(b => b.name).join("・") + "）");
+  if (p.charaDiceBlocked) lines.push("相手の効果でキャラコロを振れない");
+  if (p.fixCharaDice) lines.push("相手の効果でキャラコロの向きが決まっている");
+  if (!isEvolution && nEne > 0) lines.push("エネコロの面: " + dieSummary(p.energyDie));
+  return lines;
+}
+
+function autoRollAfterLines(rr, judge) {
+  const lines = [];
+  if (rr.charaFixed) lines.push("相手の効果でキャラコロは " + rr.chara[0] + " に決まっている");
+  if (judge.failReason === "energy") lines.push("エネルギーが足りない");
+  if (judge.failReason === "face") lines.push("相手の効果: キャラコロが " + judge.failFace + " → ワザ失敗");
+  if (judge.kind !== "fail") {
+    if (rr.evolution === true) lines.push("進化サイコロ成功 → 進化！");
+    else if (rr.evolution === false) lines.push("進化サイコロはずれ");
+    if (judge.ce) {
+      const hits = rr.chara.length > 1 ? "（" + judge.charaHits + " 回成功）" : "";
+      lines.push("キャラコロ効果: " + hits + judge.ce.text);
+    } else {
+      lines.push("キャラコロ効果なし");
+    }
+  }
+  if (judge.noDamage) lines.push("相手の効果: キャラコロが " + judge.nullFace + " → ダメージ無効");
+  return lines;
+}
+
+function renderAutoLines(lines) {
+  const box = document.createElement("div");
+  box.className = "ar-lines";
+  lines.forEach(t => {
+    const d = document.createElement("div");
+    d.className = "ar-line";
+    d.textContent = t;
+    box.appendChild(d);
+  });
+  return box;
+}
+
+// 出目はアイコンだけだと色と形に頼るので、短い文字を添える（読み上げもこの文字が担う）
+function autoDieLabel(d, text) {
+  const label = document.createElement("span");
+  label.className = "ar-die-label";
+  label.textContent = text;
+  d.appendChild(label);
+}
+
+function autoCharaDieEl(face, i) {
+  const d = document.createElement("div");
+  d.className = "ar-die ar-chara";
+  d.style.setProperty("--i", String(i));
+  const img = document.createElement("img");
+  img.src = "image/ICON/" + face + ".webp";
+  img.alt = "";
+  d.appendChild(img);
+  autoDieLabel(d, face);
+  return d;
+}
+
+function autoEnergyDieEl(types, i) {
+  const d = document.createElement("div");
+  d.className = "ar-die ar-ene";
+  d.style.setProperty("--i", String(i));
+  types.forEach(t => {
+    const img = document.createElement("img");
+    img.src = "image/ICON/" + t + ".webp";
+    img.alt = "";
+    d.appendChild(img);
+  });
+  // 面に複数タイプが載る場合もあるので、重複を除いて全部ラベルに出す
+  if (types.length) autoDieLabel(d, [...new Set(types.map(t => TYPE_KANJI[t] ?? t))].join(""));
+  return d;
+}
+
+function autoEvolutionDieEl(success, i) {
+  const d = document.createElement("div");
+  d.className = "ar-die ar-evo" + (success ? "" : " miss");
+  d.style.setProperty("--i", String(i));
+  const img = document.createElement("img");
+  img.src = "image/ICON/進化サイコロ.webp";
+  img.alt = "進化サイコロ";
+  d.appendChild(img);
+  const label = document.createElement("span");
+  label.textContent = success ? "進化！" : "はずれ";
+  d.appendChild(label);
+  return d;
+}
+
+function doAutoRoll() {
+  const mv = MOVES[state.selectedMove];
+  const p = state.players[state.turnPlayer];
+  const opp = state.players[opponentKey(state.turnPlayer)];
+  const rr = rollTurn({ mv, mover: p, isFirstTurn: state.turnCount === 0, die: p.energyDie, rng: state.rng });
+  state.roll = { roll: rr, judge: judgeTurn({ mv, mover: p, opp, roll: rr }) };
+  render();
+}
+
+function rerollAuto() {
+  const mv = MOVES[state.selectedMove];
+  const p = state.players[state.turnPlayer];
+  const opp = state.players[opponentKey(state.turnPlayer)];
+  p.rerollChara -= 1;
+  autoFocusSel = ".ar-reroll";
+  const rr = rerollCharaDice(state.roll.roll, mv, p, state.rng);
+  state.roll = { roll: rr, judge: judgeTurn({ mv, mover: p, opp, roll: rr }) };
+  render();
+}
+
+function confirmAutoRoll() {
+  const mv = MOVES[state.selectedMove];
+  const p = state.players[state.turnPlayer];
+  const opp = state.players[opponentKey(state.turnPlayer)];
+  const rr = state.roll.roll;
+  const judge = state.roll.judge;
+  // 繰り返しワザの続きでも相手の妨害を効かせるため、判定に使った向きを控える（resolveTurn が消す前）
+  state.resolvedRoll = { roll: rr, judge, failFaces: [...(p.nextMoveFailFaces || [])], nullFaces: [...(opp.nextDamageNullifyFaces || [])] };
+  state.roll = null;
+  if (judge.kind === "fail") return resolveTurn({ kind: "fail" });
+  resolveTurn({ kind: judge.kind, ce: judge.ce, dmgInfo: computeDisplayDamage(mv, p, opp), noDamage: judge.noDamage });
+}
+
 function charaById() {
   return new Map(CHARACTERS.map(c => [c.id, c]));
 }
@@ -1254,8 +1600,8 @@ function resolveTurn(result) {
   const oppKey = opponentKey(moverKey);
   const opp = state.players[oppKey];
   const mv = MOVES[state.selectedMove];
-  // 相手の効果「この向きが出たらワザ失敗」は、このワザ 1 回ぶんだけ効く（失敗は UI 側で選ぶ）
-  mover.nextMoveFailFaces = [];
+  // 前の番に仕込まれた「次の自分の番」効果を使い切る。この番のワザ効果は、このあとの効果キューが入れる
+  consumeOwnEffectsForTurn(mover);
   let evo = null;
   if (mv.effectType === "SPECIAL_EVOLUTION" && result.kind === "evolution") {
     const target = evolutionTarget(mover.character, charaById(), mv.effectValue || 30);
@@ -1274,19 +1620,12 @@ function resolveTurn(result) {
   mover.lastMoveFailed = result.kind === "fail";
   mover.bannedMoveIds = [];
   mover.bannedMoveSourceName = "";
-  mover.diceMod = 0;
-  mover.diceModBadges = [];
-  mover.charaDiceBlockedDisplay = mover.charaDiceBlocked;
-  mover.fixCharaDiceDisplay = mover.fixCharaDice;
-  mover.charaDiceBlocked = false;
-  mover.fixCharaDice = null;
   state.phase = "resolve";
   render();
 
   const startEffects = () => {
     if (result.kind === "fail") {
-      opp.incomingDamageMod = 0;
-      opp.incomingDamageNullify = null;
+      clearOpponentReservations(opp);
       proceedToAnimateWithCtx({
         moverKey: moverKey,
         mover: mover,
@@ -1320,6 +1659,8 @@ function resolveTurn(result) {
       dmgToSelf: 0
     };
     runEffectQueue(queue, 0, ctx, () => {
+      // 「この向きが出たらダメージを受けない」: 効果でダメージが足されても 0 のまま
+      if (result.noDamage || ctx.noDamage) ctx.dmgToOpp = 0;
       if (evo) {
         // 進化先のワザが 4 枚以下なら選びようがないので、そのまま決める
         if (mover.character.moves.length <= 4) {
@@ -1481,6 +1822,12 @@ function showCharaDiceComboEnemyPrompt(n, orientations, effectValue, ctx, onPick
   render();
 }
 
+function showAutoRollPrompt(info, onNext) {
+  state.effectPrompt = { kind: "autoRoll", title: info.title, faces: info.faces || [], energy: info.energy || [], summary: info.summary, onNext };
+  state.phase = "effectPrompt";
+  render();
+}
+
 function proceedToAnimateWithCtx(ctx) {
   const {moverKey: moverKey, mover: mover, oppKey: oppKey, opp: opp, mv: mv} = ctx;
   // 弱点・軽減・無効の順番はルール層（resolveDamage）に置く
@@ -1511,9 +1858,8 @@ function proceedToAnimateWithCtx(ctx) {
         return;
       }
       state.repeatActive = false;
-      opp.incomingDamageMod = 0;
-      opp.incomingDamageNullify = null;
-      opp.incomingDamageNullifyMax = null;
+      // 相手の番が終わったので、こちらに予約されていた「ダメージ軽減・無効」を消す
+      clearOpponentReservations(opp);
       mover.committedLastMoveId = mover.lastMoveId;
       mover.committedLastMoveFailed = mover.lastMoveFailed;
       mover.committedBannedMoveIds = mover.bannedMoveIds;
@@ -1523,25 +1869,14 @@ function proceedToAnimateWithCtx(ctx) {
       mover.charaDiceBlockedDisplay = undefined;
       mover.fixCharaDiceDisplay = undefined;
       mover.tookDamageLastOpponentTurn = false;
-      mover.rerollChara = 0;
-      // 相手の番が終わったので、こちらに予約されていた「ダメージ無効」を消す
-      opp.nextDamageNullifyFaces = [];
-      if (ctx.extraTurn) {
-        // 進化チャンス！のキャラコロ効果: 自分の番をもう一度行う
-        state.turnPlayer = moverKey;
-        state.turnCount++;
-        state.selectedMove = null;
-        state.phase = "moveSelect";
-        render();
-        showTurnCutIn(moverKey);
-        return;
-      }
-      state.turnPlayer = oppKey;
-      state.turnCount++;
+      // 進化チャンス！のキャラコロ効果（extraTurn）なら、自分の番をもう一度行う
+      const nt = nextTurn(state.turnCount, moverKey, oppKey, !!ctx.extraTurn);
+      state.turnPlayer = nt.turnPlayer;
+      state.turnCount = nt.turnCount;
       state.selectedMove = null;
       state.phase = "moveSelect";
       render();
-      showTurnCutIn(oppKey);
+      showTurnCutIn(nt.turnPlayer);
     };
     if (dmgToSelf !== 0) {
       setTimeout(() => {
@@ -1565,6 +1900,37 @@ function renderEffectPromptOverlay() {
   const ov = document.createElement("div");
   ov.className = "overlay full";
   const ep = state.effectPrompt;
+  if (ep.kind === "autoRoll") {
+    const title = document.createElement("div");
+    title.className = "overlay-title";
+    title.textContent = ep.title;
+    ov.appendChild(title);
+    const tray = document.createElement("div");
+    tray.className = "ar-tray";
+    ep.faces.forEach((face, i) => tray.appendChild(autoCharaDieEl(face, i)));
+    ep.energy.forEach((types, i) => tray.appendChild(autoEnergyDieEl(types, i)));
+    ov.appendChild(tray);
+    const sub = document.createElement("div");
+    sub.className = "overlay-sub";
+    sub.textContent = ep.summary;
+    ov.appendChild(sub);
+    const next = document.createElement("button");
+    next.className = "btn ar-next";
+    next.textContent = "つぎへ";
+    next.onclick = () => {
+      const cb = ep.onNext;
+      state.effectPrompt = null;
+      state.phase = "resolve";
+      render();
+      cb();
+    };
+    ov.appendChild(next);
+    requestAnimationFrame(() => {
+      next.focus();
+      announce(ep.title + "。" + ep.summary);
+    });
+    return ov;
+  }
   if (ep.kind === "diceNumber") {
     const diceCountLabel = ep.max === 6 ? "３個" : ep.max === 4 ? "２個" : "１個";
     const title = document.createElement("div");
@@ -2031,27 +2397,7 @@ function renderWinOverlay() {
   btn.className = "win-again-btn";
   btn.textContent = "もう一度遊ぶ";
   btn.onclick = () => {
-    state = {
-      phase: "select",
-      players: {
-        A: newPlayer("トレーナーA"),
-        B: newPlayer("トレーナーB")
-      },
-      firstPlayer: null,
-      turnPlayer: null,
-      turnCount: 0,
-      modal: null,
-      editingPlayerKey: null,
-      selectedMove: null,
-      winner: null,
-      revealed: false,
-      effectPrompt: null,
-      repeatUsesLeft: null,
-      repeatActive: false,
-  evoResume: null,
-  mode: null,
-  simStats: null
-    };
+    state = initialState();
     render();
   };
   textCol.appendChild(btn);

@@ -557,8 +557,36 @@
 @keyframes evoMsg2{0%,63%{opacity:1; clip-path:inset(0 100% 0 0); animation-timing-function:steps(24,end);} 78%{opacity:1; clip-path:inset(0 0 0 0);} 100%{opacity:1; clip-path:inset(0 0 0 0);}}
 @keyframes evoStats{0%,72%{opacity:0; transform:translateY(6px);} 77%{opacity:1; transform:translateY(0);} 92.5%{opacity:1;} 100%{opacity:0;}}
 
+  /* バトルモード（アプリがコロを振る） */
+  .dice-overlay.ar{gap:6px;}
+  .ar-head{flex:1; min-width:0; display:flex; align-items:center; justify-content:center; text-align:center;
+    font-size:16px; font-weight:900; color:var(--ink);}
+  .ar-verdict{font-size:24px; font-weight:900; letter-spacing:1px;}
+  .ar-verdict.ok{color:#1F7A3E;}
+  .ar-verdict.ng{color:#B3261E;}
+  .ar-tray{flex-shrink:0; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; min-height:56px;}
+  .ar-die{position:relative; width:52px; height:52px; border-radius:12px; background:#fff; border:2px solid var(--line);
+    box-shadow:0 3px 8px rgba(0,0,0,.12); display:flex; align-items:center; justify-content:center; gap:2px; padding:5px;
+    animation:arPop .42s cubic-bezier(.2,1.4,.4,1) both; animation-delay:calc(var(--i, 0) * 70ms);}
+  .ar-die img{width:100%; height:100%; object-fit:contain; min-width:0;}
+  .ar-die.ar-ene img{width:20px; height:20px; flex:0 0 auto;}
+  .ar-die.ar-ene img:only-child{width:30px; height:30px;}
+  .ar-die.ar-evo{flex-direction:column; gap:0; padding:3px; font-size:11px; font-weight:800; color:var(--ink);}
+  .ar-die-label{position:absolute; right:2px; bottom:1px; padding:0 2px; border-radius:4px; background:#fff;
+    font-size:10px; font-weight:900; line-height:1.2; color:var(--ink);}
+  .ar-die.ar-evo img{height:30px;}
+  .ar-die.ar-evo.miss img{opacity:.3;}
+  .ar-lines{flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:3px; font-size:12px; font-weight:700; color:var(--ink); text-align:center; line-height:1.35;}
+  .ar-actions{flex-shrink:0; display:flex; align-items:center; justify-content:center; gap:10px;}
+  .ar-actions .btn{min-width:180px;}
+  .ar-actions .dr-back-btn{flex:0 0 auto; margin:0; padding:10px 16px;}
+  .ar-actions .dr-back-btn:disabled{opacity:.35; pointer-events:none;}
+  @keyframes arPop{0%{opacity:0; transform:translateY(-14px) rotate(-18deg) scale(.6);} 100%{opacity:1; transform:none;}}
+
 /* 動きを減らす設定のとき: 回転・拡縮・粒・フラッシュをやめ、前後の姿を静かに入れ替える */
 @media (prefers-reduced-motion: reduce){
+  .ar-die{animation:none;}
   .evo-cutin-rays,.evo-cutin-ring,.evo-gather,.evo-spark,.evo-cutin-flash,.evo-img-old-white,.evo-img-new-white{display:none;}
   .evo-img-old{animation-name:evoCalmOld;}
   .evo-img-new{animation-name:evoCalmNew;}

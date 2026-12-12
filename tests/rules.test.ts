@@ -4,17 +4,10 @@ import { addWeakness, computeDisplayDamage, resolveDamage } from "../src/rules/d
 import { charaDiceOrientationAllowed, isCharaColorConditionMet } from "../src/rules/dice";
 import { runEffectQueue, type EffectHost } from "../src/rules/effects";
 import type { EffectCtx, Move, Player } from "../src/types";
+import { makeChara, makeMove as move, makePlayer } from "./fixtures";
 
-const player = (o: Partial<Player> = {}): Player => ({
-  name: "p", character: { id: "c", name: "c", type: "くさ", weakness: "ほのお", weaknessDamage: 20, hp: 100, imageUrl: "", moves: [] },
-  moveIds: [], locked: false, hp: 100, maxHp: 100, lastMoveId: null, incomingDamageMod: 0, incomingDamageNullify: null,
-  diceMod: 0, diceModBadges: [], bannedMoveIds: [], bannedMoveSourceName: "", committedBannedMoveIds: [],
-  committedBannedMoveSourceName: "", charaDiceBlocked: false, fixCharaDice: null, lastMoveFailed: false,
-  committedLastMoveId: null, committedLastMoveFailed: false, energyDice: 3, nextMoveFailFaces: [], incomingDamageNullifyMax: null, nextDamageNullifyFaces: [], rerollChara: 0, tookDamageLastOpponentTurn: false, ...o,
-});
-const move = (o: Partial<Move> = {}): Move => ({
-  id: "m", chara_name: "c", name: "m", type: "ほのお", cost: [], baseDamage: 50, effect: "", effectType: "", effectValue: 0, chara: [], ...o,
-});
+const player = (o: Partial<Player> = {}): Player =>
+  makePlayer({ character: makeChara({ type: "くさ", weakness: "ほのお", hp: 100 }), hp: 100, maxHp: 100, ...o });
 const MOVES: Record<string, Move> = { prev: move({ id: "prev", baseDamage: 30 }) };
 
 describe("damage", () => {
