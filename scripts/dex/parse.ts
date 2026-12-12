@@ -174,6 +174,8 @@ const canon = (text: string) => asciiDigits(text).replace(/[、。，．\s\[\]�
 const ORIENTATION_TOKENS = /(逆立ち|横向き|仰向け|うつぶせ|立ち)/g;
 
 const FACE_TOKENS = /([立上下左右逆](?:[,、][立上下左右逆])+)/;
+const WIKI_FACE_TOKENS = /([直仰俯右左逆]{2,})/;
+const WIKI_ORI: Record<string, Orientation> = { 直: "立", 仰: "上", 俯: "下", 右: "右", 左: "左", 逆: "逆" };
 
 const orientationsIn = (text: string): Orientation[] | null => {
   const out: Orientation[] = [];
@@ -182,6 +184,10 @@ const orientationsIn = (text: string): Orientation[] | null => {
   if (!out.length) {
     const faces = FACE_TOKENS.exec(text)?.[1];
     if (faces) out.push(...(faces.split(/[,、]/) as Orientation[]));
+  }
+  if (!out.length) {
+    const wiki = WIKI_FACE_TOKENS.exec(text)?.[1];
+    if (wiki) out.push(...[...wiki].map((ch) => WIKI_ORI[ch]));
   }
   return out.length ? out : null;
 };
@@ -258,7 +264,8 @@ const RULES: Rule[] = [
   {
     re: /^次の相手の番相手のキャラコロの向きを.+にする$/,
     to: (_n, text) => {
-      const o = orientationsIn(text);
+      const ch = /向きを([直仰俯右左逆])にする/.exec(text)?.[1];
+      const o = orientationsIn(text) ?? (ch ? [WIKI_ORI[ch]] : null);
       return o ? { type: `FIX_CHARADICE_ENEMY_${o.join(",")}`, value: 1 } : null;
     },
   },
@@ -320,6 +327,49 @@ const RULES: Rule[] = [
   {
     re: /^次の相手の番このポケモンが受けるダメージをこのワザのエネコロで出た(水|みず)エネルギーの数N個につき-Nする$/,
     to: (nums) => ({ type: "MOD_REDUCE_TAKEN_BY_ENE_みず", value: -nums[nums.length - 1] }),
+  },
+  {
+    re: /^次の相手の番相手が使うワザのキャラコロで.+が出たならそのワザのダメージを受けない(ダメージ以外の効果は受ける)?$/,
+    to: (_n, text) => {
+      const o = orientationsIn(text);
+      return o ? { type: `MOD_NULLIFY_DAMAGE_ON_FACE_${o.join(",")}`, value: 0 } : null;
+    },
+  },
+  {
+    re: /^相手が竜タイプならNダメージ追加$/,
+    to: ([n]) => ({ type: "DAMAGE_EXTRA_IF_TYPE_ドラゴン", value: n }),
+  },
+  {
+    re: /^次の自分の番キャラコロをN回振りなおせる$/,
+    to: ([n]) => ({ type: "SPECIAL_REROLL_CHARA", value: n }),
+  },
+  {
+    re: /^N回ではなくN回振りなおせる$/,
+    to: (nums) => ({ type: "SPECIAL_REROLL_CHARA", value: nums[nums.length - 1] }),
+  },
+  {
+    re: /^このポケモンのHPをすべて回復する$/,
+    to: () => ({ type: "DAMAGE_SELF_ALL", value: 0 }),
+  },
+  {
+    re: /^自分のエネコロをN個選びカスタムチップを好きなだけつけ替える(自分の持っているカスタムチップを使う)?$/,
+    to: () => ({ type: "SPECIAL_SWAP_CHIP", value: 0 }),
+  },
+  {
+    re: /^次の相手のワザで振ったエネコロをN個選び振りなおさせる(振りなおすエネコロは自分が選ぶ)?$/,
+    to: ([n]) => ({ type: "SPECIAL_REROLL_ENEMY_ENE", value: n }),
+  },
+  {
+    re: /^次の相手の番相手が使うワザは自分が選ぶ$/,
+    to: () => ({ type: "SPECIAL_CHOOSE_ENEMY_MOVE", value: 0 }),
+  },
+  {
+    re: /^次の相手の番このポケモンが受けるダメージがN以下ならそのダメージを受けない$/,
+    to: ([n]) => ({ type: `MOD_NULLIFY_TAKEN_MAX_${n}`, value: 0 }),
+  },
+  {
+    re: /^前の相手の番このポケモンがワザのダメージを受けていないならNダメージ追加$/,
+    to: ([n]) => ({ type: "DAMAGE_EXTRA_IF_NO_DAMAGE_LAST", value: n }),
   },
   {
     re: /^このワザはキャラコロを合計N回振る$/,

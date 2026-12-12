@@ -75,7 +75,7 @@ describe("inferEffect", () => {
   });
   it("全角数字も読む", () => expect(inferEffect("４０ダメージ追加。")).toEqual({ type: "DAMAGE_EXTRA", value: 40 }));
   it("知らない文は null（未判定として報告される）", () => expect(inferEffect("このポケモンはとてもつよい。")).toBeNull());
-  it("文脈なしでは推定できない文が既知の 6 件だけ（増えたら規則の退行）", async () => {
+  it("文脈なしでは推定できない文が既知の 7 件だけ（増えたら規則の退行）", async () => {
     const data = (await import("../data/plakoro-data.json")).default as unknown as { waza: Array<Record<string, unknown>> };
     const texts = new Set<string>();
     for (const w of data.waza) {
@@ -91,6 +91,7 @@ describe("inferEffect", () => {
       "前の自分の番、「どくガス」のエネコロが成功していたなら、30ダメージ追加。",
       "次の自分の番、自分が振るキャラコロの向きをこのワザで出たキャラコロの向きにする。",
       "このワザでキャラコロが成功するたび、50ダメージ追加。",
+      "このワザでキャラコロが成功するたび、40ダメージ追加。",
     ];
     expect([...texts].filter((t) => !inferEffect(t)).sort()).toEqual([...known].sort());
   });
@@ -161,7 +162,7 @@ describe("図鑑と既存データの突き合わせ", () => {
 });
 
 describe("効果の推定が既存データと全件一致する（回帰）", () => {
-  it("190 個のキャラコロ効果すべてで type と value が一致", async () => {
+  it("275 個のキャラコロ効果すべてで type と value が一致", async () => {
     const data = (await import("../data/plakoro-data.json")).default as unknown as {
       waza: Array<Record<string, string | number | null>>;
     };
@@ -192,7 +193,7 @@ describe("効果の推定が既存データと全件一致する（回帰）", (
         }
       }
     }
-    expect(checked).toBe(190);
+    expect(checked).toBe(275);
     expect(mismatches).toEqual([]);
   });
 });

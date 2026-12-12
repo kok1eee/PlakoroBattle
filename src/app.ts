@@ -52,7 +52,8 @@ const TYPE_BG_COLORS = {
   "はがね": "#D3D6DA",
   "あく": "#A3D9CE",
   "ひこう": "#C6E6FA",
-  "かみなり": "#FFE58A"
+  "かみなり": "#FFE58A",
+  "ドラゴン": "#B7A6E8"
 };
 
 const TYPE_BG_FALLBACK = "#ECEAE3";

@@ -97,8 +97,8 @@ describe("effects", () => {
 describe("data", () => {
   const { MOVES: M, CHARACTERS: C } = load(rawData);
   it("件数", () => {
-    expect(C).toHaveLength(21);
-    expect(Object.keys(M)).toHaveLength(166);
+    expect(C).toHaveLength(29);
+    expect(Object.keys(M)).toHaveLength(242);
   });
   it("図鑑との照合で直した値を固定する", () => {
     // 2026-12 に plakoro-dex.com と突き合わせて修正した 3 件 + 追加 1 件
