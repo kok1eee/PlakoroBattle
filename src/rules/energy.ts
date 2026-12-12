@@ -98,3 +98,92 @@ export function rollEnergies(die: EnergyDie, chunks: Array<"male" | "female" | "
   }
   return out;
 }
+
+/** そのワザを狙うときの「無理のない」構成。単色ならフルカスタムと一致する。 */
+export function dieForCost(cost: string[]): EnergyDie {
+  const need = new Map<string, number>();
+  for (const t of cost) if (t !== "無色") need.set(t, (need.get(t) ?? 0) + 1);
+  const types = [...need.keys()];
+
+  const male = types.find((t) => (MALE_TYPES as readonly string[]).includes(t)) ?? types[0] ?? "くさ";
+  const female = types.find((t) => (FEMALE_TYPES as readonly string[]).includes(t)) ?? "あく";
+  const left = new Map(need);
+  const dec = (t: string, n: number) => left.set(t, (left.get(t) ?? 0) - n);
+  dec(male, 1);
+  dec(female, 1);
+
+  // 重み 1 の枠（○）2 つと、重み 2 の枠（□）2 つ
+  const slots: Array<1 | 2> = [1, 1, 2, 2];
+  const round: string[] = [];
+  const square: string[] = [];
+  const put = (t: string, weight: 1 | 2) => {
+    const i = slots.indexOf(weight);
+    if (i < 0) return false;
+    slots.splice(i, 1);
+    (weight === 1 ? round : square).push(t);
+    dec(t, weight);
+    return true;
+  };
+
+  // まず「まだ 1 面も無い色」に枠を確保する（多色デッキで色が落ちるのを防ぐ）
+  const chips: string[] = [...round, ...square];
+  const uncoveredTypes = types.filter((t) => !chips.includes(t) && t !== male && t !== female).sort((a, b) => (left.get(b) ?? 0) - (left.get(a) ?? 0));
+  for (const t of uncoveredTypes) {
+    const n = left.get(t) ?? 0;
+    if (n <= 0) continue;
+    if (n >= 2 && slots.includes(2)) put(t, 2);
+    else if (slots.includes(1)) put(t, 1);
+    else if (slots.includes(2)) put(t, 2);
+  }
+  // 残りは不足の多い色へ
+  while (slots.length) {
+    let best = male;
+    let bestN = -1;
+    for (const [t, n] of left) if (n > bestN) { best = t; bestN = n; }
+    put(best, slots.includes(1) && bestN < 2 ? 1 : 2);
+  }
+
+  return { male, female, round: [round[0] ?? male, round[1] ?? male], square: [square[0] ?? male, square[1] ?? male] };
+}
+
+/** 複数ワザ（デッキ 4 枚）に合わせた構成。単色が混ざるなら最多色を優先する。 */
+export function dieForDeck(costs: string[][]): EnergyDie {
+  const merged: string[] = [];
+  costs.forEach((c) => merged.push(...c));
+  if (!merged.length) return FULL_CUSTOM("くさ");
+  const mono = new Set(merged.filter((t) => t !== "無色"));
+  if (mono.size === 1) return FULL_CUSTOM([...mono][0]);
+  return dieForCost(merged);
+}
+
+/** 1 個のダイの 6 面を、出るエネルギーの並び（□は 2 個に展開）で返す */
+export function dieChunks(die: EnergyDie): string[][] {
+  return [
+    [die.male],
+    [die.female],
+    [die.round[0]],
+    [die.round[1]],
+    [die.square[0], die.square[0]],
+    [die.square[1], die.square[1]],
+  ];
+}
+
+/**
+ * n 個振って cost を支払える確率。全列挙（6^n）。
+ * ponytail: n<=5 前提の素朴な全列挙（最大 7776 通り）。増えるなら分布の畳み込みに変える。
+ */
+export function successProbability(cost: string[], die: EnergyDie, n: number): number {
+  if (cost.length === 0) return 1;
+  if (n <= 0) return 0;
+  const chunks = dieChunks(die);
+  let ok = 0;
+  const rec = (i: number, energies: string[]) => {
+    if (i === n) {
+      if (payable(cost, energies)) ok++;
+      return;
+    }
+    for (const c of chunks) rec(i + 1, [...energies, ...c]);
+  };
+  rec(0, []);
+  return ok / Math.pow(chunks.length, n);
+}

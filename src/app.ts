@@ -4,7 +4,7 @@ import { computeDisplayDamage as computeDamage } from "./rules/damage";
 import { charaDiceOrientationAllowed, isCharaColorConditionMet } from "./rules/dice";
 import { pushDiceModBadge, runEffectQueue as runQueue, type EffectHost } from "./rules/effects";
 import { applyEvolution, evolutionTarget } from "./rules/evolution";
-import { FEMALE_TYPES, MALE_TYPES, FULL_CUSTOM, faceCount, validateDie, type EnergyDie } from "./rules/energy";
+import { FEMALE_TYPES, MALE_TYPES, FULL_CUSTOM, dieForDeck, faceCount, successProbability, validateDie, type EnergyDie } from "./rules/energy";
 
 function computeDisplayDamage(mv, _mover, target) {
   return computeDamage(mv, target, MOVES);
@@ -566,6 +566,21 @@ function buildDieModal(sheet, m) {
     sheet.appendChild(e);
   }
 
+  const recBtn = document.createElement("button");
+  recBtn.className = "btn wide";
+  recBtn.style.cssText = "margin:6px 0; font-size:13px; padding:10px; background:#fff; color:var(--ink); border:2px solid var(--line); box-shadow:none;";
+  recBtn.textContent = p.moveIds.length ? "選んだワザ 4 枚に合わせて組む" : "このポケモンのタイプに合わせて組む";
+  recBtn.onclick = () => {
+    const costs = p.moveIds.length ? p.moveIds.map(id => MOVES[id].cost) : [[p.character.type]];
+    const rec = dieForDeck(costs);
+    m.draft.male = rec.male;
+    m.draft.female = rec.female;
+    m.draft.round = [...rec.round];
+    m.draft.square = [...rec.square];
+    render();
+  };
+  sheet.appendChild(recBtn);
+
   const btn = document.createElement("button");
   btn.className = "btn wide";
   btn.textContent = "この構成にする";
@@ -795,6 +810,14 @@ function buildMovesGrid(p, opp, interactive) {
         state.phase = "diceRoll";
         render();
       };
+    }
+    if (interactive && !disabled) {
+      const n = (state.turnCount === 0 ? 2 : (p.energyDice ?? 3)) + (p.diceMod || 0);
+      const pct = Math.round(successProbability(mv.cost, p.energyDie, Math.max(0, n)) * 100);
+      const badge = document.createElement("div");
+      badge.style.cssText = "position:absolute; right:6px; bottom:6px; font-size:11px; font-weight:800; color:#fff; background:rgba(0,0,0,.55); border-radius:8px; padding:2px 6px; pointer-events:none;";
+      badge.textContent = `成功 ${pct}%`;
+      wrap.appendChild(badge);
     }
     wrap.appendChild(card);
     if (disabled) {

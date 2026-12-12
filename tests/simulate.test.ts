@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { successProbability, dieForMove } from "../scripts/simulate";
-import { FULL_CUSTOM } from "../src/rules/energy";
+import { dieForDeck, FULL_CUSTOM } from "../src/rules/energy";
 import type { Move } from "../src/types";
 
 const move = (cost: string[], type = "くさ"): Move => ({
@@ -54,5 +54,17 @@ describe("カードから確率を引ける", () => {
     const d = dieForMove(move(["みず"], "みず"));
     expect(d.male).toBe("みず");
     expect(successProbability(["みず"], d, 1)).toBeCloseTo(5 / 6, 6);
+  });
+});
+
+describe("おすすめ構成", () => {
+  it("単色デッキはフルカスタムになる", () => {
+    const d = dieForDeck([["くさ"], ["くさ", "くさ"], ["くさ", "くさ", "くさ"]]);
+    expect(d).toEqual(FULL_CUSTOM("くさ"));
+  });
+  it("多色デッキでも、4 枚すべてを払える構成になる", () => {
+    const deck = [["みず", "みず", "かくとう"], ["みず", "みず"], ["ほのお", "ほのお"], ["くさ"]];
+    const d = dieForDeck(deck);
+    for (const cost of deck) expect(successProbability(cost, d, 5)).toBeGreaterThan(0);
   });
 });
