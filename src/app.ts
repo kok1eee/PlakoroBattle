@@ -164,7 +164,9 @@ async function loadData() {
     return;
   }
   ({ MOVES, CHARACTERS } = load(rawData));
-  await Promise.all([ essentialImagesReadyPromise, preloadCharacterImages(CHARACTERS) ]);
+  // キャラ画像は一覧で遅延読み込みする。ここで全部待つと初回表示が重くなる
+  await essentialImagesReadyPromise;
+  preloadCharacterImages(CHARACTERS);
   isLoading = false;
   render();
 }
@@ -723,7 +725,7 @@ function buildCharModal(sheet, m) {
   selectable.forEach(c => {
     const card = document.createElement("div");
     card.className = "pick-card";
-    card.innerHTML = `\n      <div class="pick-top" style="background:${typeBgColor(c.type)}">\n        <div class="pick-type-icon">${typeIcon(c.type)}</div>\n        <div class="ic"><img src="${c.imageUrl || `image/CHARA/${c.name}.png`}" class="img-icon" alt="${c.name}"></div>\n      </div>\n      <div class="pick-bottom">\n        <div class="nm-row">\n          <span class="nm">${c.name}</span>\n          <span class="nm-wk">(弱点:${typeIcon(c.weakness, "img-icon nm-wk-icon")})</span>\n        </div>\n      </div>`;
+    card.innerHTML = `\n      <div class="pick-top" style="background:${typeBgColor(c.type)}">\n        <div class="pick-type-icon">${typeIcon(c.type)}</div>\n        <div class="ic"><img src="${c.imageUrl || `image/CHARA/${c.name}.png`}" class="img-icon" alt="${c.name}" loading="lazy" decoding="async"></div>\n      </div>\n      <div class="pick-bottom">\n        <div class="nm-row">\n          <span class="nm">${c.name}</span>\n          <span class="nm-wk">(弱点:${typeIcon(c.weakness, "img-icon nm-wk-icon")})</span>\n        </div>\n      </div>`;
     card.onclick = () => openMoveSelect(m.playerKey, c);
     grid.appendChild(card);
   });
