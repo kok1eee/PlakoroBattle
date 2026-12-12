@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { load, rawData } from "../src/data";
-import { addWeakness, computeDisplayDamage } from "../src/rules/damage";
+import { addWeakness, computeDisplayDamage, resolveDamage } from "../src/rules/damage";
 import { charaDiceOrientationAllowed, isCharaColorConditionMet } from "../src/rules/dice";
 import { runEffectQueue, type EffectHost } from "../src/rules/effects";
 import type { EffectCtx, Move, Player } from "../src/types";
@@ -25,9 +25,30 @@ describe("damage", () => {
     const mv = move();
     const target = player();
     expect(addWeakness(50, mv, target, false)).toBe(70);
-    expect(addWeakness(0, mv, target, false)).toBe(20); // 基本 0 + キャラコロ効果 0 でも弱点なら +20
+    expect(addWeakness(0, mv, target, false)).toBe(0); // ダメージの無いワザは弱点タイプでも 0 のまま
+    expect(addWeakness(10, mv, target, false)).toBe(30); // 基本 0 でもキャラコロ効果で 10 入れば弱点が付く
     expect(addWeakness(70, mv, target, true)).toBe(70); // 失敗時は足さない
     expect(addWeakness(50, move({ effectType: "SPECIAL_IGNORE_WEAKNESS" }), target, false)).toBe(50);
+  });
+  it("ダメージ 0 のワザは、弱点タイプでも表示が 0 で弱点扱いにしない", () => {
+    expect(computeDisplayDamage(move({ baseDamage: 0 }), player(), MOVES)).toMatchObject({ display: 0, raw: 0, weak: false, mode: "normal" });
+  });
+  it("弱点 +20 を足してから軽減を引く（wiki: 30 + 20 - 40 = 10）", () => {
+    const target = player({ incomingDamageMod: -40 });
+    expect(resolveDamage(20 + 10, move({ baseDamage: 20 }), target, false)).toBe(10);
+    expect(computeDisplayDamage(move({ baseDamage: 30 }), target, MOVES)).toMatchObject({ display: 10, raw: 30, mode: "down" });
+    expect(resolveDamage(30, move({ type: "みず" }), target, false)).toBe(0); // 弱点でなければ 30 - 40 で 0
+  });
+  it("「ダメージを受けない」が付いていれば、弱点も付かず 0", () => {
+    expect(resolveDamage(50, move(), player({ incomingDamageNullify: 0 }), false)).toBe(0);
+  });
+  it("失敗したワザ・キャラコロ効果で失敗になったワザは 0（弱点も付かない）", () => {
+    expect(resolveDamage(50, move(), player(), true)).toBe(0);
+    expect(resolveDamage(0, move(), player(), false)).toBe(0);
+  });
+  it("「N 以下なら無効」は弱点と軽減を入れた最終値で判定する", () => {
+    expect(resolveDamage(20, move(), player({ incomingDamageNullifyMax: 40 }), false)).toBe(0); // 20 + 20 = 40
+    expect(resolveDamage(30, move(), player({ incomingDamageNullifyMax: 40 }), false)).toBe(50);
   });
   it("弱点なしタイプは据え置き", () => expect(computeDisplayDamage(move({ type: "みず" }), player(), MOVES).raw).toBe(50));
   it("SPECIAL_IGNORE_WEAKNESS", () => expect(computeDisplayDamage(move({ effectType: "SPECIAL_IGNORE_WEAKNESS" }), player(), MOVES).raw).toBe(50));

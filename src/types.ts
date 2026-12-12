@@ -119,7 +119,9 @@ export interface Player {
 export type DamageMode = "normal" | "weak" | "up" | "down";
 
 export interface DamageInfo {
+  /** 相手に入る見込みのダメージ（弱点・相手側の増減込み） */
   display: number;
+  /** ワザそのもののダメージ（弱点・相手側の増減を入れる前） */
   raw: number;
   orig: number;
   mode: DamageMode;

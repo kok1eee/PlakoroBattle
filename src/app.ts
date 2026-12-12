@@ -1,6 +1,6 @@
 // @ts-nocheck  ponytail: UI 層は元の JS を移設しただけ。型付けは段階的に（ルール層は型付け済み）
 import { load, rawData } from "./data";
-import { addWeakness, applyNullifyThreshold, computeDisplayDamage as computeDamage } from "./rules/damage";
+import { computeDisplayDamage as computeDamage, resolveDamage } from "./rules/damage";
 import { charaDiceOrientationAllowed, isCharaColorConditionMet } from "./rules/dice";
 import { pushDiceModBadge, runEffectQueue as runQueue, type EffectHost } from "./rules/effects";
 import { applyEvolution, evolutionStatDiff, evolutionTarget } from "./rules/evolution";
@@ -984,7 +984,7 @@ function renderSelectCard(key) {
 
 function buildMoveCardInnerHTML(mv, dmgInfo, owner, opponent) {
   const dmgClass = dmgInfo.mode === "weak" ? "weak" : dmgInfo.mode === "up" ? "up" : dmgInfo.mode === "down" ? "down" : "";
-  const dmgDiff = dmgInfo.raw - dmgInfo.orig;
+  const dmgDiff = dmgInfo.display - dmgInfo.orig;
   const dmgDiffSign = dmgDiff >= 0 ? "+" : "-";
   const dmgDiffLabel = `${dmgInfo.orig}${dmgDiffSign}${Math.abs(dmgDiff)}`;
   return `\n    <div class="mc-top" style="background-color:${typeBgColor(mv.type)}; ${backImage(mv.type)} background-size:cover; background-position:center;">\n      <div class="mc-top-row">\n        <div class="mc-typename">\n          <div class="mc-type-icon">${typeIcon(mv.type)}</div>\n          <div class="mc-name-big">${mv.name}</div>\n        </div>\n        <div class="mc-right-stack">\n          <div class="mc-cost">${mv.cost.map(t => `<div class="cost-dot">${typeIcon(t)}</div>`).join("")}</div>\n          <div class="mc-dmg ${dmgClass}">${dmgInfo.display}${dmgInfo.mode !== "normal" ? `<span class="orig">(${dmgDiffLabel})</span>` : ""}</div>\n        </div>\n      </div>\n      ${mv.effect ? `<div class="mc-effect">${mv.effect}</div>` : ""}\n    </div>\n    <div class="mc-bottom">\n      ${mv.chara.map(ce => {
@@ -1483,13 +1483,8 @@ function showCharaDiceComboEnemyPrompt(n, orientations, effectValue, ctx, onPick
 
 function proceedToAnimateWithCtx(ctx) {
   const {moverKey: moverKey, mover: mover, oppKey: oppKey, opp: opp, mv: mv} = ctx;
-  let dmgToOpp = ctx.dmgToOpp;
-  const nullified = opp.incomingDamageNullify !== null && opp.incomingDamageNullify !== undefined;
-  if (nullified) dmgToOpp = Math.max(opp.incomingDamageNullify, 0);
-  if (!nullified) dmgToOpp = addWeakness(dmgToOpp, mv, opp, !!ctx.isMiss);
-  dmgToOpp = Math.max(dmgToOpp, 0);
-  // 「受けるダメージが N 以下なら無効」は、キャラコロ効果を足した最終値で判定する
-  dmgToOpp = applyNullifyThreshold(dmgToOpp, opp.incomingDamageNullifyMax);
+  // 弱点・軽減・無効の順番はルール層（resolveDamage）に置く
+  const dmgToOpp = resolveDamage(ctx.dmgToOpp, mv, opp, !!ctx.isMiss);
   const dmgToSelf = ctx.dmgToSelf;
   playEffectOn(oppKey, mv.type, dmgToOpp, () => {
     if (dmgToOpp > 0) opp.tookDamageLastOpponentTurn = true;
