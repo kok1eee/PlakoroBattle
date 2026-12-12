@@ -147,6 +147,21 @@ export function judgeTurn(a: { mv: Move; mover: Player; opp: Player; roll: TurnR
   };
 }
 
+/**
+ * 出目を読み上げ用の 1 文にする（画面の絵と短いラベルの代わり）。
+ * □の面は同じタイプが 2 個出るので「くさ 2 個」と読む。
+ */
+export function describeRoll(roll: TurnRoll): string {
+  const parts: string[] = [];
+  if (roll.chara.length) parts.push("キャラコロ " + roll.chara.join("、"));
+  if (roll.energy.length) {
+    const faces = roll.energy.map((face) => (face.length > 1 ? `${face[0]} ${face.length} 個` : (face[0] ?? "なし")));
+    parts.push("エネコロ " + faces.join("、"));
+  }
+  if (roll.evolution !== null) parts.push("進化サイコロ " + (roll.evolution ? "成功" : "はずれ"));
+  return parts.join("。");
+}
+
 export function countEnergy(energy: string[][], type: string): number {
   return energy.flat().filter((e) => e === type).length;
 }

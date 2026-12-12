@@ -17,6 +17,7 @@
     --card:#FFFFFF;
     --ink:#3A3A3A;
     --sub:#9A9A93;
+    --sub-strong:#66665E; /* 明るい背景に小さい文字を置くとき用（4.5:1 以上） */
     --line:#ECEAE3;
     --accent:#BFE3D0;
     --accent-strong:#8FCDA9;

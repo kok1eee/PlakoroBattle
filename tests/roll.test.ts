@@ -8,6 +8,7 @@ import {
   REPEAT_CAP,
   charaRollCount,
   countEnergy,
+  describeRoll,
   energyRollCount,
   extraEneType,
   judgeTurn,
@@ -304,5 +305,19 @@ describe("実データと統計", () => {
       if (payable(cost, energy)) ok++;
     }
     expect(Math.abs(ok / total - successProbability(cost, die, 3))).toBeLessThan(0.02);
+  });
+});
+
+describe("出目の読み上げ文", () => {
+  it("キャラコロ・エネコロ・進化サイコロを 1 文にする（□の面は 2 個と読む）", () => {
+    expect(describeRoll({ chara: ["立"], charaFixed: false, energy: [["くさ"], ["ほのお", "ほのお"], ["あく"]], evolution: null }))
+      .toBe("キャラコロ 立。エネコロ くさ、ほのお 2 個、あく");
+  });
+
+  it("複数回振ったキャラコロは全部読む。進化チャンス！はエネコロが無い", () => {
+    expect(describeRoll({ chara: ["立", "下", "逆"], charaFixed: false, energy: [["かみなり"]], evolution: null }))
+      .toBe("キャラコロ 立、下、逆。エネコロ かみなり");
+    expect(describeRoll({ chara: ["右"], charaFixed: false, energy: [], evolution: true })).toBe("キャラコロ 右。進化サイコロ 成功");
+    expect(describeRoll({ chara: [], charaFixed: false, energy: [], evolution: false })).toBe("進化サイコロ はずれ");
   });
 });

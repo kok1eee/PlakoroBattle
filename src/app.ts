@@ -8,7 +8,7 @@ import { clearOpponentReservations, consumeOwnEffectsForTurn, nextTurn } from ".
 import { FEMALE_TYPES, MALE_TYPES, FULL_CUSTOM, TYPE_KANJI, dieForDeck, faceCount, successProbability, validateDie, type EnergyDie } from "./rules/energy";
 import { runMatches } from "./rules/battle";
 import { mulberry32, seedFromQuery } from "./rules/rng";
-import { charaRollCount, countEnergy, energyRollCount, extraEneType, judgeTurn, mostCommonEnergy, REPEAT_CAP, rerollCharaDice, rollEnergyFace, rollOrientation, rollRepeat, rollTurn } from "./rules/roll";
+import { charaRollCount, countEnergy, describeRoll, energyRollCount, extraEneType, judgeTurn, mostCommonEnergy, REPEAT_CAP, rerollCharaDice, rollEnergyFace, rollOrientation, rollRepeat, rollTurn } from "./rules/roll";
 
 function computeDisplayDamage(mv, _mover, target) {
   return computeDamage(mv, target, MOVES);
@@ -405,7 +405,7 @@ function renderTitle() {
   title.style.cssText = "font-size:34px; font-weight:900; letter-spacing:2px;";
   title.textContent = "プラコロバトル";
   const sub = document.createElement("div");
-  sub.style.cssText = "font-size:12px; color:var(--sub); margin-bottom:6px;";
+  sub.style.cssText = "font-size:12px; color:var(--sub-strong); margin-bottom:6px;";
   sub.textContent = "あそびかたを選んでください";
   const mk = (label, desc, onClick, primary) => {
     const b = document.createElement("button");
@@ -1347,6 +1347,7 @@ function renderDiceOverlay() {
 
 // 読み上げ用の常設ライブリージョン（index.html に最初から置いてある）。render() が app を消しても残る
 let lastAnnounce = "";
+let lastAnnouncePadded = false;
 function announce(text) {
   let live = document.getElementById("sr-live");
   if (!live) {
@@ -1356,10 +1357,15 @@ function announce(text) {
     live.setAttribute("role", "status");
     document.body.appendChild(live);
   }
-  // 同じ文言が続くと読み上げられない環境があるので、2 回目だけ不可視の文字を足す
-  live.textContent = text === lastAnnounce ? text + "\u200B" : text;
+  // 同じ文言が続くと読み上げられない環境があるので、不可視の文字を付ける・付けないを交互にする
+  // （3 回以上続いても、直前とは必ず違う文字列になる）
+  lastAnnouncePadded = text === lastAnnounce && !lastAnnouncePadded;
+  live.textContent = lastAnnouncePadded ? text + "\u200B" : text;
   lastAnnounce = text;
 }
+
+// フォーカス移動から読み上げまでの間（ボタン名の読み上げと重ならないように）
+const ANNOUNCE_DELAY_MS = 150;
 
 // 再描画後にフォーカスを戻す先（振り直しの直後だけ振り直しボタンへ）
 let autoFocusSel = ".ar-next";
@@ -1418,6 +1424,8 @@ function renderAutoRollOverlay() {
 
   const tray = document.createElement("div");
   tray.className = "ar-tray";
+  tray.setAttribute("role", "group");
+  tray.setAttribute("aria-label", "出目");
   rr.chara.forEach((face, i) => tray.appendChild(autoCharaDieEl(face, i)));
   rr.energy.forEach((types, i) => tray.appendChild(autoEnergyDieEl(types, i)));
   if (rr.evolution !== null) tray.appendChild(autoEvolutionDieEl(rr.evolution, rr.chara.length + rr.energy.length));
@@ -1441,7 +1449,9 @@ function renderAutoRollOverlay() {
   ov.appendChild(actions);
 
   // 振り直した直後は、同じボタンにフォーカスを戻す（連続で押せるように）。
-  // 読み上げはフォーカス移動の後にする（同時に重ならないように）
+  // 読み上げは、フォーカス先のボタン名の読み上げと重ならないよう少し遅らせる。
+  // フォーカスは「つぎへ」に移るので、出目そのものも文にして読む
+  const spoken = [verdict.textContent.replace(/[！…]+$/, ""), describeRoll(rr), ...lines].join("。");
   const focusSel = autoFocusSel;
   autoFocusSel = ".ar-next";
   requestAnimationFrame(() => {
@@ -1449,7 +1459,9 @@ function renderAutoRollOverlay() {
     if (!ov.isConnected) return;
     // 振り直しを使い切るとボタンが消えるので、そのときは「つぎへ」へ
     (ov.querySelector(focusSel) ?? ov.querySelector(".ar-next"))?.focus();
-    announce(verdict.textContent.replace(/[！…]+$/, "") + "。" + lines.join("。"));
+    setTimeout(() => {
+      if (ov.isConnected) announce(spoken);
+    }, ANNOUNCE_DELAY_MS);
   });
   return ov;
 }
@@ -1508,7 +1520,7 @@ function renderAutoLines(lines) {
   return box;
 }
 
-// 出目はアイコンだけだと色と形に頼るので、短い文字を添える（読み上げもこの文字が担う）
+// 出目はアイコンだけだと色と形に頼るので、短い文字を添える（読み上げは describeRoll の文が担う）
 function autoDieLabel(d, text) {
   const label = document.createElement("span");
   label.className = "ar-die-label";
