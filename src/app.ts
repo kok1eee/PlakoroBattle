@@ -4,6 +4,7 @@ import { computeDisplayDamage as computeDamage } from "./rules/damage";
 import { charaDiceOrientationAllowed, isCharaColorConditionMet } from "./rules/dice";
 import { pushDiceModBadge, runEffectQueue as runQueue, type EffectHost } from "./rules/effects";
 import { applyEvolution, evolutionTarget } from "./rules/evolution";
+import { FEMALE_TYPES, MALE_TYPES, FULL_CUSTOM, faceCount, validateDie, type EnergyDie } from "./rules/energy";
 
 function computeDisplayDamage(mv, _mover, target) {
   return computeDamage(mv, target, MOVES);
@@ -183,6 +184,7 @@ function newPlayer(name) {
     committedLastMoveId: null,
     committedLastMoveFailed: false,
     energyDice: 3,
+    energyDie: loadEnergyDie(name),
     nextMoveFailFaces: [],
     incomingDamageNullifyMax: null,
     nextDamageNullifyFaces: [],
@@ -419,6 +421,25 @@ function renderPlayerCard(key) {
 
 const MOVE_HISTORY_STORAGE_KEY = "baycal_move_select_history_v1";
 
+const ENERGY_DIE_KEY = "plakoro_energy_die_v1";
+
+function loadEnergyDie(playerName) {
+  try {
+    const raw = localStorage.getItem(ENERGY_DIE_KEY + ":" + playerName);
+    if (!raw) return FULL_CUSTOM("くさ");
+    const d = JSON.parse(raw);
+    return validateDie(d).length === 0 ? d : FULL_CUSTOM("くさ");
+  } catch (e) {
+    return FULL_CUSTOM("くさ");
+  }
+}
+
+function saveEnergyDie(playerName, die) {
+  try {
+    localStorage.setItem(ENERGY_DIE_KEY + ":" + playerName, JSON.stringify(die));
+  } catch (e) {}
+}
+
 function loadMoveHistory() {
   try {
     const raw = localStorage.getItem(MOVE_HISTORY_STORAGE_KEY);
@@ -485,7 +506,80 @@ function renderModal() {
   const m = state.modal;
   if (m.type === "char") buildCharModal(sheet, m);
   if (m.type === "move") buildMoveModal(sheet, m);
+  if (m.type === "die") buildDieModal(sheet, m);
   return wrap;
+}
+
+
+// エネコロの構築。実物どおり「オス1・メス1・○2・□2」を選ぶ。
+function buildDieModal(sheet, m) {
+  const title = document.createElement("div");
+  title.className = "modal-title";
+  title.textContent = "エネコロを組む";
+  sheet.appendChild(title);
+
+  const hint = document.createElement("div");
+  hint.style.cssText = "font-size:11px; color:var(--sub); line-height:1.5; margin-bottom:8px;";
+  hint.textContent = "オス側は 草・炎・水・雷・鋼、メス側は 超・闘・悪・空・無色。○は1エネ、□は2エネ。1タイプは最大5面まで。";
+  sheet.appendChild(hint);
+
+  const makeSelect = (label, value, options, onChange) => {
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex; align-items:center; gap:8px; margin-bottom:8px;";
+    const l = document.createElement("div");
+    l.style.cssText = "width:76px; font-size:12px; font-weight:700;";
+    l.textContent = label;
+    const sel = document.createElement("select");
+    sel.style.cssText = "flex:1; padding:8px; font-size:13px; border-radius:10px; border:2px solid var(--line); background:#fff;";
+    options.forEach(t => {
+      const o = document.createElement("option");
+      o.value = t; o.textContent = t; if (t === value) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.onchange = () => { onChange(sel.value); render(); };
+    row.appendChild(l); row.appendChild(sel);
+    return row;
+  };
+
+  const d = m.draft;
+  const all = [...MALE_TYPES, ...FEMALE_TYPES];
+  sheet.appendChild(makeSelect("オス(凸)", d.male, [...MALE_TYPES], v => { d.male = v; }));
+  sheet.appendChild(makeSelect("メス(凹)", d.female, [...FEMALE_TYPES], v => { d.female = v; }));
+  sheet.appendChild(makeSelect("○1", d.round[0], all, v => { d.round[0] = v; }));
+  sheet.appendChild(makeSelect("○2", d.round[1], all, v => { d.round[1] = v; }));
+  sheet.appendChild(makeSelect("□1", d.square[0], all, v => { d.square[0] = v; }));
+  sheet.appendChild(makeSelect("□2", d.square[1], all, v => { d.square[1] = v; }));
+
+  const p = state.players[m.playerKey];
+  const mainType = p.character ? p.character.type : "くさ";
+  const unknown = all.filter(t => faceCount(d, t) > 0).map(t => `${t}${faceCount(d, t)}面`).join(" / ");
+  const summary = document.createElement("div");
+  summary.style.cssText = "font-size:12px; color:var(--ink); background:var(--bg); border-radius:10px; padding:8px; margin:6px 0;";
+  summary.textContent = `いまの構成: ${unknown}（${mainType}は ${faceCount(d, mainType)}面）`;
+  sheet.appendChild(summary);
+
+  const errs = validateDie(d);
+  if (errs.length) {
+    const e = document.createElement("div");
+    e.style.cssText = "font-size:12px; color:#B03A3A; margin-bottom:8px;";
+    e.textContent = errs.map(x => x.message).join(" / ");
+    sheet.appendChild(e);
+  }
+
+  const btn = document.createElement("button");
+  btn.className = "btn wide";
+  btn.textContent = "この構成にする";
+  btn.style.background = "#AEFF3E";
+  btn.disabled = errs.length > 0;
+  btn.style.opacity = errs.length ? .4 : 1;
+  btn.onclick = () => {
+    if (errs.length) return;
+    p.energyDie = m.draft;
+    saveEnergyDie(p.name, m.draft);
+    state.modal = null;
+    render();
+  };
+  sheet.appendChild(btn);
 }
 
 function buildCharModal(sheet, m) {
@@ -631,6 +725,16 @@ function renderSelectCard(key) {
     };
   }
   card.appendChild(box);
+  const dieBtn = document.createElement("button");
+  dieBtn.className = "btn wide";
+  dieBtn.style.cssText = "margin-top:8px; font-size:13px; padding:8px 10px; background:#fff; color:var(--ink); box-shadow:none; border:2px solid var(--line);";
+  const mainType = p.character ? p.character.type : "くさ";
+  dieBtn.textContent = `エネコロ: ${mainType} ${faceCount(p.energyDie, mainType)}面（設定）`;
+  dieBtn.onclick = () => {
+    state.modal = { type: "die", playerKey: key, draft: { ...p.energyDie, round: [...p.energyDie.round], square: [...p.energyDie.square] } };
+    render();
+  };
+  card.appendChild(dieBtn);
   if (bothLocked()) {
     const btn = document.createElement("button");
     btn.className = "btn wide start-first-btn";
@@ -792,6 +896,13 @@ function renderDiceOverlay() {
   rollHtml += `<span class="dr-flow-word">を振ろう！</span>`;
   rollLine.innerHTML = rollHtml;
   topRow.appendChild(rollLine);
+  if (!isEvolution) {
+    const types = [...new Set([p.energyDie.male, p.energyDie.female, ...p.energyDie.round, ...p.energyDie.square])];
+    const note = document.createElement("div");
+    note.style.cssText = "font-size:11px; color:var(--sub); padding:2px 8px 0;";
+    note.textContent = "このエネコロ: " + types.map(t => `${t}${faceCount(p.energyDie, t)}面`).join(" / ");
+    topRow.appendChild(note);
+  }
   ov.appendChild(topRow);
   const resultCols = document.createElement("div");
   resultCols.className = "dr-result-cols";
