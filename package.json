@@ -9,12 +9,16 @@
     "test": "vitest run",
     "fetch:dex": "bun run scripts/fetch-dex.ts",
     "prob": "bun run scripts/probability.ts",
-    "sim": "bun run scripts/simulate.ts"
+    "sim": "bun run scripts/simulate.ts",
+    "deploy": "wrangler deploy",
+    "preview": "bun run build && wrangler dev"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.1",
     "@types/bun": "^1.4.5",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
   }
 }
