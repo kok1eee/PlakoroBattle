@@ -43,6 +43,14 @@ const TYPE_KANJI = {
 
 // タイプアイコン。画像が無いタイプ（ドラゴン）は漢字で代替する
 const MISSING_TYPE_ICONS = new Set([]);
+// 一覧・対戦のキャラ画像は同梱サムネを使う（無ければ公式ずかんへフォールバック）
+function charImgAttr(c) {
+  const local = `image/CHARA/${c.name}.webp`;
+  return c.imageUrl
+    ? `src="${local}" onerror="this.onerror=null;this.src='${c.imageUrl}'"`
+    : `src="${local}"`;
+}
+
 function typeIcon(t, cls = "img-icon") {
   return MISSING_TYPE_ICONS.has(t)
     ? `<span class="${cls} type-icon-text" aria-label="${t}">${TYPE_KANJI[t] ?? t}</span>`
@@ -454,7 +462,7 @@ function renderPlayerCard(key) {
     slot.textContent = "未選択";
   } else {
     slot.className = "mon-slot";
-    const picSrc = p.character.imageUrl || `image/CHARA/${p.character.name}.webp`;
+    const picSrc = `image/CHARA/${p.character.name}.webp`;
     slot.innerHTML = `<img src="${picSrc}" class="img-icon" alt="${p.character.name}">`;
   }
   slot.onclick = () => onCardTap(key);
@@ -762,7 +770,8 @@ function buildCharModal(sheet, m) {
   selectable.filter(c => (c.pack || "その他") === current).forEach(c => {
     const card = document.createElement("div");
     card.className = "pick-card";
-    card.innerHTML = `\n      <div class="pick-top" style="background:${typeBgColor(c.type)}">\n        <div class="pick-type-icon">${typeIcon(c.type)}</div>\n        <div class="ic"><img src="${c.imageUrl || `image/CHARA/${c.name}.webp`}" class="img-icon" alt="${c.name}" loading="lazy" decoding="async"></div>\n      </div>\n      <div class="pick-bottom">\n        <div class="nm-row">\n          <span class="nm">${c.name}</span>\n          <span class="nm-wk">(弱点:${typeIcon(c.weakness, "img-icon nm-wk-icon")})</span>\n        </div>\n      </div>`;
+    card.innerHTML = `\n      <div class="pick-top" style="background:${typeBgColor(c.type)}">\n        <div class="pick-type-icon">${typeIcon(c.type)}</div>\n        <div class="ic"><img ${charImgAttr(c)} class="img-icon" alt="${c.name}" loading="lazy" decoding="async"></div>
+        ${c.evolvesTo ? `<div class="evo-badge">進化できる</div>` : ""}\n      </div>\n      <div class="pick-bottom">\n        <div class="nm-row">\n          <span class="nm">${c.name}</span>\n          <span class="nm-wk">(弱点:${typeIcon(c.weakness, "img-icon nm-wk-icon")})</span>\n        </div>\n      </div>`;
     card.onclick = () => openMoveSelect(m.playerKey, c);
     grid.appendChild(card);
   });
@@ -1258,6 +1267,13 @@ function resolveTurn(result) {
   };
   runEffectQueue(queue, 0, ctx, () => {
     if (evolved) {
+      // 進化先のワザが 4 枚以下なら選びようがないので、そのまま決める
+      if (mover.character.moves.length <= 4) {
+        mover.moveIds = [...mover.character.moves];
+        saveMoveHistoryForChar(mover.character.id, mover.moveIds);
+        proceedToAnimateWithCtx(ctx);
+        return;
+      }
       const hist = loadMoveHistory()[mover.character.id];
       const valid = Array.isArray(hist) && hist.length === 4 && hist.every(mid => mover.character.moves.includes(mid));
       state.evoResume = () => proceedToAnimateWithCtx(ctx);
@@ -1863,7 +1879,7 @@ function renderWinOverlay() {
   ov.style.backgroundImage = backUrl(type);
   const mon = document.createElement("div");
   mon.className = "win-mon-big";
-  mon.innerHTML = `<img src="${winner.character.imageUrl || `image/CHARA/${winner.character.name}.webp`}" alt="${winner.character.name}">`;
+  mon.innerHTML = `<img ${charImgAttr(winner.character)} alt="${winner.character.name}">`;
   ov.appendChild(mon);
   const textCol = document.createElement("div");
   textCol.className = "win-text-col";
