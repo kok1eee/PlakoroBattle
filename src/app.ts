@@ -49,6 +49,13 @@ function typeIcon(t, cls = "img-icon") {
     : `<img src="image/ICON/${t}.webp" class="${cls}" alt="${t}">`;
 }
 
+const backUrl = (type) => (type === "ドラゴン" ? "" : `url('image/BACK/back_${type}.webp')`);
+
+function backImage(type) {
+  // 公式の背景が無いタイプは色だけにする（404 を出さない）
+  return type === "ドラゴン" ? "" : `background-image:url('image/BACK/back_${type}.webp');`;
+}
+
 function typeVar(t) {
   return `var(--t-${t})`;
 }
@@ -75,7 +82,7 @@ function typeBgColor(t) {
   return TYPE_BG_COLORS[t] || TYPE_BG_FALLBACK;
 }
 
-const PRELOAD_IMAGE_PATHS = [ "image/ICON/キャラコロ.webp", "image/ICON/エネコロ1.webp", "image/ICON/エネコロ2.webp", "image/ICON/エネコロ3.webp", "image/ICON/エネコロ4.webp", "image/ICON/エネコロ5.webp", "image/ICON/エネコロ6.webp", ...Object.keys(TYPE_BG_COLORS).map(t => `image/BACK/back_${t}.webp`) ];
+const PRELOAD_IMAGE_PATHS = [ "image/ICON/キャラコロ.webp", "image/ICON/エネコロ1.webp", "image/ICON/エネコロ2.webp", "image/ICON/エネコロ3.webp", "image/ICON/エネコロ4.webp", "image/ICON/エネコロ5.webp", "image/ICON/エネコロ6.webp", ...Object.keys(TYPE_BG_COLORS).filter(t => t !== "ドラゴン").map(t => `image/BACK/back_${t}.webp`) ];
 
 let preloadedImages = [];
 
@@ -369,6 +376,17 @@ function renderSimulation() {
   note.textContent = "たねポケモンの総当たりを自動で対戦させます。プロンプトが必要な効果は単純な答えで進めるため、結果は参考値です。";
   wrap.appendChild(note);
 
+  const dieBtn = document.createElement("button");
+  dieBtn.className = "btn wide";
+  dieBtn.style.cssText = "padding:10px; background:#fff; color:var(--ink); border:2px solid var(--line); box-shadow:none;";
+  dieBtn.textContent = `エネコロ設定（参考）: ${dieSummary(state.players.A.energyDie)}`;
+  dieBtn.onclick = () => {
+    const p = state.players.A;
+    state.modal = { type: "die", playerKey: "A", draft: { ...p.energyDie, round: [...p.energyDie.round], square: [...p.energyDie.square] } };
+    render();
+  };
+  wrap.appendChild(dieBtn);
+
   const run = document.createElement("button");
   run.className = "btn wide";
   run.style.cssText = "padding:12px; background:#AEFF3E; color:#2A2A2A;";
@@ -455,10 +473,10 @@ function renderPlayerCard(key) {
   const nameWrap = document.createElement("div");
   nameWrap.className = "pc-name-wrap";
   if (showAsSelected) {
-    const typeIcon = document.createElement("div");
-    typeIcon.className = "pc-type-icon";
-    typeIcon.innerHTML = `${typeIcon(p.character.type)}`;
-    nameWrap.appendChild(typeIcon);
+    const typeIconEl = document.createElement("div");
+    typeIconEl.className = "pc-type-icon";
+    typeIconEl.innerHTML = `${typeIcon(p.character.type)}`;
+    nameWrap.appendChild(typeIconEl);
   }
   const nm = document.createElement("div");
   nm.className = "pc-name";
@@ -751,7 +769,7 @@ function buildMoveModal(sheet, m) {
     const maxedOut = !selected && m.tempMoves.length >= 4;
     el.className = "move-card" + (selected ? " selected" : "") + (maxedOut ? " disabled" : "");
     if (selected) el.dataset.selectOrder = String(selectOrder + 1);
-    el.innerHTML = `\n      <div class="mc-top" style="background-color:${typeBgColor(mv.type)}; background-image:url('image/BACK/back_${mv.type}.webp'); background-size:cover; background-position:center;">\n        <div class="mc-top-row">\n          <div class="mc-typename">\n            <div class="mc-type-icon">${typeIcon(mv.type)}</div>\n            <div class="mc-name-big">${mv.name}</div>\n          </div>\n          <div class="mc-right-stack">\n            <div class="mc-cost">${mv.cost.map(t => `<div class="cost-dot">${typeIcon(t)}</div>`).join("")}</div>\n            <div class="mc-dmg">${mv.baseDamage}</div>\n          </div>\n        </div>\n        ${mv.effect ? `<div class="mc-effect">${mv.effect}</div>` : ""}\n      </div>\n      <div class="mc-bottom">\n        ${mv.chara.map(ce => `\n          <div class="mc-chara-row">\n            <div style="display:flex; gap:2px; flex-shrink:0;">\n              ${ce.orientations.map(ori => `<div class="oi"><img src="image/ICON/${ori}.webp" class="img-icon" alt="${ori}"></div>`).join("")}\n            </div>\n            <div class="txt">${ce.text}</div>\n          </div>`).join("")}\n      </div>\n    `;
+    el.innerHTML = `\n      <div class="mc-top" style="background-color:${typeBgColor(mv.type)}; ${backImage(mv.type)} background-size:cover; background-position:center;">\n        <div class="mc-top-row">\n          <div class="mc-typename">\n            <div class="mc-type-icon">${typeIcon(mv.type)}</div>\n            <div class="mc-name-big">${mv.name}</div>\n          </div>\n          <div class="mc-right-stack">\n            <div class="mc-cost">${mv.cost.map(t => `<div class="cost-dot">${typeIcon(t)}</div>`).join("")}</div>\n            <div class="mc-dmg">${mv.baseDamage}</div>\n          </div>\n        </div>\n        ${mv.effect ? `<div class="mc-effect">${mv.effect}</div>` : ""}\n      </div>\n      <div class="mc-bottom">\n        ${mv.chara.map(ce => `\n          <div class="mc-chara-row">\n            <div style="display:flex; gap:2px; flex-shrink:0;">\n              ${ce.orientations.map(ori => `<div class="oi"><img src="image/ICON/${ori}.webp" class="img-icon" alt="${ori}"></div>`).join("")}\n            </div>\n            <div class="txt">${ce.text}</div>\n          </div>`).join("")}\n      </div>\n    `;
     el.onclick = () => {
       if (selected) {
         m.tempMoves = m.tempMoves.filter(x => x !== mid);
@@ -852,15 +870,6 @@ function renderSelectCard(key) {
     };
   }
   card.appendChild(box);
-  const dieBtn = document.createElement("button");
-  dieBtn.className = "btn wide";
-  dieBtn.style.cssText = "margin-top:8px; font-size:13px; padding:8px 10px; background:#fff; color:var(--ink); box-shadow:none; border:2px solid var(--line);";
-  dieBtn.textContent = `エネコロ: ${dieSummary(p.energyDie)}（設定）`;
-  dieBtn.onclick = () => {
-    state.modal = { type: "die", playerKey: key, draft: { ...p.energyDie, round: [...p.energyDie.round], square: [...p.energyDie.square] } };
-    render();
-  };
-  card.appendChild(dieBtn);
   if (p.locked) {
     const resetBtn = document.createElement("button");
     resetBtn.className = "btn wide";
@@ -903,7 +912,7 @@ function buildMoveCardInnerHTML(mv, dmgInfo, owner, opponent) {
   const dmgDiff = dmgInfo.raw - dmgInfo.orig;
   const dmgDiffSign = dmgDiff >= 0 ? "+" : "-";
   const dmgDiffLabel = `${dmgInfo.orig}${dmgDiffSign}${Math.abs(dmgDiff)}`;
-  return `\n    <div class="mc-top" style="background-color:${typeBgColor(mv.type)}; background-image:url('image/BACK/back_${mv.type}.webp'); background-size:cover; background-position:center;">\n      <div class="mc-top-row">\n        <div class="mc-typename">\n          <div class="mc-type-icon">${typeIcon(mv.type)}</div>\n          <div class="mc-name-big">${mv.name}</div>\n        </div>\n        <div class="mc-right-stack">\n          <div class="mc-cost">${mv.cost.map(t => `<div class="cost-dot">${typeIcon(t)}</div>`).join("")}</div>\n          <div class="mc-dmg ${dmgClass}">${dmgInfo.display}${dmgInfo.mode !== "normal" ? `<span class="orig">(${dmgDiffLabel})</span>` : ""}</div>\n        </div>\n      </div>\n      ${mv.effect ? `<div class="mc-effect">${mv.effect}</div>` : ""}\n    </div>\n    <div class="mc-bottom">\n      ${mv.chara.map(ce => {
+  return `\n    <div class="mc-top" style="background-color:${typeBgColor(mv.type)}; ${backImage(mv.type)} background-size:cover; background-position:center;">\n      <div class="mc-top-row">\n        <div class="mc-typename">\n          <div class="mc-type-icon">${typeIcon(mv.type)}</div>\n          <div class="mc-name-big">${mv.name}</div>\n        </div>\n        <div class="mc-right-stack">\n          <div class="mc-cost">${mv.cost.map(t => `<div class="cost-dot">${typeIcon(t)}</div>`).join("")}</div>\n          <div class="mc-dmg ${dmgClass}">${dmgInfo.display}${dmgInfo.mode !== "normal" ? `<span class="orig">(${dmgDiffLabel})</span>` : ""}</div>\n        </div>\n      </div>\n      ${mv.effect ? `<div class="mc-effect">${mv.effect}</div>` : ""}\n    </div>\n    <div class="mc-bottom">\n      ${mv.chara.map(ce => {
     const blockedFlag = owner ? (owner.charaDiceBlockedDisplay !== undefined ? owner.charaDiceBlockedDisplay : owner.charaDiceBlocked) : false;
     const fixDice = owner ? (owner.fixCharaDiceDisplay !== undefined ? owner.fixCharaDiceDisplay : owner.fixCharaDice) : null;
     const blocked = !!blockedFlag || !!(fixDice && !charaDiceOrientationAllowed(ce.orientations, fixDice));
@@ -936,14 +945,6 @@ function buildMovesGrid(p, opp, interactive) {
         state.phase = "diceRoll";
         render();
       };
-    }
-    if (interactive && !disabled) {
-      const n = (state.turnCount === 0 ? 2 : (p.energyDice ?? 3)) + (p.diceMod || 0);
-      const pct = Math.round(successProbability(mv.cost, p.energyDie, Math.max(0, n)) * 100);
-      const badge = document.createElement("div");
-      badge.style.cssText = "position:absolute; right:6px; bottom:6px; font-size:11px; font-weight:800; color:#fff; background:rgba(0,0,0,.55); border-radius:8px; padding:2px 6px; pointer-events:none;";
-      badge.textContent = `成功 ${pct}%`;
-      wrap.appendChild(badge);
     }
     wrap.appendChild(card);
     if (disabled) {
@@ -1006,7 +1007,7 @@ function renderDiceOverlay() {
   const moveCard = document.createElement("div");
   moveCard.className = "dr-move-card";
   moveCard.style.backgroundColor = typeBgColor(mv.type);
-  moveCard.style.backgroundImage = `url('image/BACK/back_${mv.type}.webp')`;
+  moveCard.style.backgroundImage = backUrl(mv.type);
   moveCard.innerHTML = `\n    <div class="dr-cost-row">${mv.cost.map(t => `<div class="cost-dot">${typeIcon(t)}</div>`).join("")}</div>\n    <div class="dr-move-name mc-name-big">${mv.name}</div>\n  `;
   topRow.appendChild(moveCard);
   const rollLine = document.createElement("div");
@@ -1045,13 +1046,6 @@ function renderDiceOverlay() {
   rollHtml += `<span class="dr-flow-word">を振ろう！</span>`;
   rollLine.innerHTML = rollHtml;
   topRow.appendChild(rollLine);
-  if (!isEvolution) {
-    const types = [...new Set([p.energyDie.male, p.energyDie.female, ...p.energyDie.round, ...p.energyDie.square])];
-    const note = document.createElement("div");
-    note.style.cssText = "font-size:11px; color:var(--sub); padding:2px 8px 0;";
-    note.textContent = "このエネコロ: " + types.map(t => `${t}${faceCount(p.energyDie, t)}面`).join(" / ");
-    topRow.appendChild(note);
-  }
   ov.appendChild(topRow);
   const resultCols = document.createElement("div");
   resultCols.className = "dr-result-cols";
@@ -1847,7 +1841,7 @@ function renderWinOverlay() {
   const type = winner.character.type;
   const ov = document.createElement("div");
   ov.className = "win-screen";
-  ov.style.backgroundImage = `url('image/BACK/back_${type}.webp')`;
+  ov.style.backgroundImage = backUrl(type);
   const mon = document.createElement("div");
   mon.className = "win-mon-big";
   mon.innerHTML = `<img src="${winner.character.imageUrl || `image/CHARA/${winner.character.name}.webp`}" alt="${winner.character.name}">`;
