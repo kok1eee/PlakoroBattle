@@ -3,14 +3,14 @@
     src:url('./fonts/851Gkktt_005.ttf') format('truetype');
     font-weight:normal;
     font-style:normal;
-    font-display:block;
+    font-display:swap;
   }
   @font-face{
     font-family:'CorporateLogoBold';
     src:url('./fonts/Corporate-Logo-Bold-ver3.otf') format('opentype');
     font-weight:normal;
     font-style:normal;
-    font-display:block;
+    font-display:swap;
   }
   :root{
     --bg:#FAFAF6;

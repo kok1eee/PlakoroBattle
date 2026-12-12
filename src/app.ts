@@ -834,6 +834,12 @@ function buildMoveModal(sheet, m) {
   btn.onclick = () => {
     if (m.tempMoves.length !== 4) return;
     const p = state.players[m.playerKey];
+    if (m.setup) {
+      // 準備時の進化先: 記録して次の段階へ
+      saveMoveHistoryForChar(m.tempChar.id, m.tempMoves);
+      openNextEvoSetup(m.playerKey);
+      return;
+    }
     if (m.evolve) {
       // 進化直後はキャラと HP を変えない（進化の適用で更新済み）。ワザ 4 枚だけ決める
       p.moveIds = m.tempMoves;
@@ -854,9 +860,50 @@ function buildMoveModal(sheet, m) {
     p.maxHp = m.tempChar.hp;
     saveMoveHistoryForChar(m.tempChar.id, m.tempMoves);
     state.modal = null;
+    // 進化するなら、進化先のワザ 4 枚も準備時に決めておく（対戦中の迷いをなくす）
+    const chain = evolutionChain(m.tempChar);
+    if (chain.length) {
+      state.evoSetupQueue = chain;
+      openNextEvoSetup(m.playerKey);
+      return;
+    }
     render();
   };
   sheet.appendChild(btn);
+}
+
+function evolutionChain(chara) {
+  const byId = charaById();
+  const out = [];
+  let cur = chara;
+  while (cur && cur.evolvesTo && out.length < 3) {
+    const next = byId.get(cur.evolvesTo);
+    if (!next) break;
+    out.push(next);
+    cur = next;
+  }
+  return out;
+}
+
+function openNextEvoSetup(playerKey) {
+  const queue = state.evoSetupQueue || [];
+  const next = queue.shift();
+  if (!next) {
+    state.evoSetupQueue = [];
+    state.modal = null;
+    render();
+    return;
+  }
+  const hist = loadMoveHistory()[next.id];
+  const valid = Array.isArray(hist) && hist.length === 4 && hist.every(mid => next.moves.includes(mid));
+  state.modal = {
+    type: "move",
+    playerKey,
+    tempChar: next,
+    tempMoves: valid ? [...hist] : next.moves.slice(0, 4),
+    setup: true,
+  };
+  render();
 }
 
 function renderSelectBoard() {
@@ -1276,6 +1323,11 @@ function resolveTurn(result) {
       }
       const hist = loadMoveHistory()[mover.character.id];
       const valid = Array.isArray(hist) && hist.length === 4 && hist.every(mid => mover.character.moves.includes(mid));
+      if (valid) {
+        mover.moveIds = [...hist];
+        proceedToAnimateWithCtx(ctx);
+        return;
+      }
       state.evoResume = () => proceedToAnimateWithCtx(ctx);
       state.modal = {
         type: "move",
