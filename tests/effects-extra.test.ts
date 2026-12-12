@@ -79,11 +79,11 @@ describe("向きによるダメージ無効・振り直し", () => {
   it("向きの予約を立てる", () => {
     expect(run([{ type: "MOD_NULLIFY_DAMAGE_ON_FACE_右,左", value: 0 }]).mover.nextDamageNullifyFaces).toEqual(["右", "左"]);
   });
-  it("振り直し回数を積む", () => {
+  it("振り直し回数は上書き（「2回」が3回にならない）", () => {
     expect(run([{ type: "SPECIAL_REROLL_CHARA", value: 2 }]).mover.rerollChara).toBe(2);
     const p = player({ rerollChara: 1 });
     run([{ type: "SPECIAL_REROLL_CHARA", value: 1 }], { mover: p });
-    expect(p.rerollChara).toBe(2);
+    expect(p.rerollChara).toBe(1);
   });
   it("アプリで表現しない効果でもキューは止まらない", () => {
     const c = run([{ type: "SPECIAL_SWAP_CHIP", value: 0 }, { type: "SPECIAL_REROLL_ENEMY_ENE", value: 1 }, { type: "SPECIAL_CHOOSE_ENEMY_MOVE", value: 0 }, { type: "DAMAGE_EXTRA", value: 5 }]);

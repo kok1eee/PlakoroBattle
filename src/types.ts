@@ -121,6 +121,7 @@ export interface DamageInfo {
   raw: number;
   orig: number;
   mode: DamageMode;
+  weak: boolean;
 }
 
 export interface EffectCtx {

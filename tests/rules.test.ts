@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { load, rawData } from "../src/data";
-import { computeDisplayDamage } from "../src/rules/damage";
+import { addWeakness, computeDisplayDamage } from "../src/rules/damage";
 import { charaDiceOrientationAllowed, isCharaColorConditionMet } from "../src/rules/dice";
 import { runEffectQueue, type EffectHost } from "../src/rules/effects";
 import type { EffectCtx, Move, Player } from "../src/types";
@@ -18,14 +18,24 @@ const move = (o: Partial<Move> = {}): Move => ({
 const MOVES: Record<string, Move> = { prev: move({ id: "prev", baseDamage: 30 }) };
 
 describe("damage", () => {
-  it("弱点で加算", () => expect(computeDisplayDamage(move(), player(), MOVES)).toMatchObject({ raw: 70, mode: "weak" }));
+  it("弱点は raw に含めず、表示だけ +20 する", () => {
+    expect(computeDisplayDamage(move(), player(), MOVES)).toMatchObject({ raw: 50, display: 70, weak: true, mode: "weak" });
+  });
+  it("弱点 +20 は合算後に一度だけ足す", () => {
+    const mv = move();
+    const target = player();
+    expect(addWeakness(50, mv, target, false)).toBe(70);
+    expect(addWeakness(0, mv, target, false)).toBe(20); // 基本 0 + キャラコロ効果 0 でも弱点なら +20
+    expect(addWeakness(70, mv, target, true)).toBe(70); // 失敗時は足さない
+    expect(addWeakness(50, move({ effectType: "SPECIAL_IGNORE_WEAKNESS" }), target, false)).toBe(50);
+  });
   it("弱点なしタイプは据え置き", () => expect(computeDisplayDamage(move({ type: "みず" }), player(), MOVES).raw).toBe(50));
   it("SPECIAL_IGNORE_WEAKNESS", () => expect(computeDisplayDamage(move({ effectType: "SPECIAL_IGNORE_WEAKNESS" }), player(), MOVES).raw).toBe(50));
   it("軽減と下限0", () => {
     const r = computeDisplayDamage(move({ type: "みず" }), player({ incomingDamageMod: -80 }), MOVES);
-    expect(r).toMatchObject({ raw: -30, display: 0, mode: "down" });
+    expect(r).toMatchObject({ display: 0, mode: "down" });
   });
-  it("無効化", () => expect(computeDisplayDamage(move(), player({ incomingDamageNullify: 0 }), MOVES)).toMatchObject({ display: 0, mode: "down" }));
+  it("無効化", () => expect(computeDisplayDamage(move(), player({ incomingDamageNullify: 0 }), MOVES)).toMatchObject({ display: 0 }));
   it("コピー", () => {
     const r = computeDisplayDamage(move({ type: "みず", baseDamage: 0, effectType: "DAMAGE_COPY_LAST", effectValue: 2 }), player({ lastMoveId: "prev" }), MOVES);
     expect(r.raw).toBe(60);

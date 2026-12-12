@@ -79,7 +79,8 @@ export function runEffectQueue(host: EffectHost, queue: Effect[], idx: number, c
     return next();
   }
   if ((m = /^SPECIAL_REROLL_CHARA$/.exec(t))) {
-    mover.rerollChara += v;
+    // 「1 回ではなく 2 回」は合計の指定なので、加算ではなく上書き
+    mover.rerollChara = v;
     return next();
   }
   if ((m = /^(DAMAGE_SELF_BY_ENE|MOD_REDUCE_TAKEN_BY_ENE)_(.+)$/.exec(t))) {
@@ -155,4 +156,32 @@ export function runEffectQueue(host: EffectHost, queue: Effect[], idx: number, c
     default:
       return next();
   }
+}
+
+const KNOWN_EXACT = new Set([
+  "DAMAGE_EXTRA", "DAMAGE_SELF", "DAMAGE_SELF_ALL", "DAMAGE_MULTIPLY", "DAMAGE_COPY_LAST",
+  "SPECIAL_IGNORE_WEAKNESS", "SPECIAL_REPEAT", "SPECIAL_BIND_WAZA", "SPECIAL_EVOLUTION",
+  "SPECIAL_EXTRA_TURN", "SPECIAL_SWAP_CHIP", "SPECIAL_REROLL_ENEMY_ENE", "SPECIAL_CHOOSE_ENEMY_MOVE",
+  "SPECIAL_MOVE_FAIL", "SPECIAL_REROLL_CHARA",
+  "MOD_REDUCE_TAKEN", "MOD_NULLIFY_TAKEN", "MOD_DICE_ENEMY", "MOD_DICE_SELF", "MOD_DICE_STEAL",
+  "MOD_CHARADICE_ENEMY", "MOD_DICE-CHARADICE_ENEMY",
+  "DAMAGE_EXTRA_ENE", "DAMAGE_BY_ENEMY_3DICE", "DAMAGE_EXTRA_CHARADICE_REPEAT",
+  "DAMAGE_EXTRA_DICE_MISS_ENEMY", "DAMAGE_EXTRA_DICE_MISS_SELF",
+  "DAMAGE_EXTRA_IF_NO_DAMAGE_LAST", "DAMAGE_EXTRA_IF_TYPE_ドラゴン",
+  "DAMAGE_SELF_BY_ENE_くさ", "MOD_REDUCE_TAKEN_BY_ENE_みず",
+]);
+
+const KNOWN_PATTERNS = [
+  /^DAMAGE_EXTRA_\d+HP_LOW$/, /^MOD_REDUCE_TAKEN_\d+HP_LOW$/, /^MOD_NULLIFY_TAKEN_MAX_\d+$/,
+  /^DAMAGE_EXTRA_\d+CHARADICE$/, /^DAMAGE_BY_ENEMY_\d+DICE$/,
+  /^DAMAGE_EXTRA_CHARADICE_ENEMY_.+$/, /^DAMAGE_EXTRA_CHARADICE_\d+COMBO_ENEMY_.+$/,
+  /^FIX_CHARADICE_/, /^DAMAGE_EXTRA_DICE_SUCCESS_SELF_.+$/, /^DAMAGE_SELF_DICE_SUCCESS_SELF_.+$/,
+  /^SPECIAL_FAIL_ON_OPPONENT_CHARA_.+$/, /^MOD_NULLIFY_DAMAGE_ON_FACE_.+$/,
+  /^DAMAGE_EXTRA_IF_TYPE_.+$/, /^DAMAGE_SELF_BY_ENE_.+$/, /^MOD_REDUCE_TAKEN_BY_ENE_.+$/,
+];
+
+/** データに書かれた効果タイプを、実装が解釈できるか。typo をテストで見つけるためのもの。 */
+export function isKnownEffect(type: string): boolean {
+  if (!type) return true;
+  return KNOWN_EXACT.has(type) || KNOWN_PATTERNS.some((r) => r.test(type));
 }

@@ -1,6 +1,6 @@
 // @ts-nocheck  ponytail: UI 層は元の JS を移設しただけ。型付けは段階的に（ルール層は型付け済み）
 import { load, rawData } from "./data";
-import { applyNullifyThreshold, computeDisplayDamage as computeDamage } from "./rules/damage";
+import { addWeakness, applyNullifyThreshold, computeDisplayDamage as computeDamage } from "./rules/damage";
 import { charaDiceOrientationAllowed, isCharaColorConditionMet } from "./rules/dice";
 import { pushDiceModBadge, runEffectQueue as runQueue, type EffectHost } from "./rules/effects";
 import { applyEvolution, evolutionTarget } from "./rules/evolution";
@@ -1069,10 +1069,11 @@ function renderDiceOverlay() {
   if (isEvolution) {
     // 進化サイコロ（6 面中 4 面成功）とキャラコロ効果は同時に判定するので、4 通りを出す
     const ce = mv.chara[0];
+    const canChara = !!ce && hasChara && (!p.fixCharaDice || charaDiceOrientationAllowed(ce.orientations, p.fixCharaDice));
     const combos = [
-      { kind: "evolution", ce: ce, label: "進化成功 ＋ もう1回自分の番" },
+      ...(canChara ? [{ kind: "evolution", ce: ce, label: "進化成功 ＋ もう1回自分の番" }] : []),
       { kind: "evolution", ce: null, label: "進化成功 ＋ 効果なし" },
-      { kind: "success", ce: ce, label: "進化せず ＋ もう1回自分の番" },
+      ...(canChara ? [{ kind: "success", ce: ce, label: "進化せず ＋ もう1回自分の番" }] : []),
       { kind: "success", ce: null, label: "進化せず ＋ 効果なし" },
     ];
     combos.forEach(c => {
@@ -1089,7 +1090,7 @@ function renderDiceOverlay() {
     });
     btnList.appendChild(successOnlyBtn);
   }
-  mv.chara.forEach(ce => {
+  if (!isEvolution) mv.chara.forEach(ce => {
     const btn = document.createElement("button");
     const allowedByFix = !p.fixCharaDice || charaDiceOrientationAllowed(ce.orientations, p.fixCharaDice);
     const btnDisabled = !hasChara || !allowedByFix;
@@ -1382,7 +1383,11 @@ function showCharaDiceComboEnemyPrompt(n, orientations, effectValue, ctx, onPick
 
 function proceedToAnimateWithCtx(ctx) {
   const {moverKey: moverKey, mover: mover, oppKey: oppKey, opp: opp, mv: mv} = ctx;
-  let dmgToOpp = opp.incomingDamageNullify !== null && opp.incomingDamageNullify !== undefined ? Math.max(opp.incomingDamageNullify, 0) : Math.max(ctx.dmgToOpp, 0);
+  let dmgToOpp = ctx.dmgToOpp;
+  const nullified = opp.incomingDamageNullify !== null && opp.incomingDamageNullify !== undefined;
+  if (nullified) dmgToOpp = Math.max(opp.incomingDamageNullify, 0);
+  if (!nullified) dmgToOpp = addWeakness(dmgToOpp, mv, opp, !!ctx.isMiss);
+  dmgToOpp = Math.max(dmgToOpp, 0);
   // 「受けるダメージが N 以下なら無効」は、キャラコロ効果を足した最終値で判定する
   dmgToOpp = applyNullifyThreshold(dmgToOpp, opp.incomingDamageNullifyMax);
   const dmgToSelf = ctx.dmgToSelf;
@@ -1423,6 +1428,7 @@ function proceedToAnimateWithCtx(ctx) {
       mover.charaDiceBlockedDisplay = undefined;
       mover.fixCharaDiceDisplay = undefined;
       mover.tookDamageLastOpponentTurn = false;
+      mover.rerollChara = 0;
       // 相手の番が終わったので、こちらに予約されていた「ダメージ無効」を消す
       opp.nextDamageNullifyFaces = [];
       if (ctx.extraTurn) {
