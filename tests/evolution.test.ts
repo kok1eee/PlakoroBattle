@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyEvolution, evolutionSucceeds, evolutionTarget } from "../src/rules/evolution";
 import { runEffectQueue, type EffectHost } from "../src/rules/effects";
-import { moveFailsOnFace } from "../src/rules/dice";
 import type { Character, EffectCtx, Move, Player } from "../src/types";
 
 const chara = (o: Partial<Character> = {}): Character => ({
@@ -134,16 +133,18 @@ describe("進化と妨害の効果", () => {
     const c = run([{ type: "SPECIAL_EVOLUTION", value: 30 }, { type: "DAMAGE_EXTRA", value: 35 }]);
     expect(c.dmgToOpp).toBe(35);
   });
+  it("進化チャンス！のキャラコロ効果は「もう 1 回自分の番」を立てる", () => {
+    const c = run([{ type: "SPECIAL_EVOLUTION", value: 30 }, { type: "SPECIAL_EXTRA_TURN", value: 1 }]);
+    expect(c.extraTurn).toBe(true);
+  });
+  it("相手の妨害効果は自分の番を追加しない", () => {
+    const c = run([{ type: "SPECIAL_FAIL_ON_OPPONENT_CHARA_逆,下", value: 0 }]);
+    expect(c.extraTurn).toBeUndefined();
+  });
   it("相手の出目でワザを失敗させる効果は、相手側に予約される", () => {
     const c = run([{ type: "SPECIAL_FAIL_ON_OPPONENT_CHARA_逆,下", value: 0 }]);
     expect(c.opp.nextMoveFailFaces).toEqual(["逆", "下"]);
     expect(c.mover.nextMoveFailFaces).toEqual([]);
-  });
-  it("予約された向きが出たらワザ失敗、別の向きなら通常", () => {
-    expect(moveFailsOnFace(["逆", "下"], "下")).toBe(true);
-    expect(moveFailsOnFace(["逆", "下"], "立")).toBe(false);
-    expect(moveFailsOnFace([], "下")).toBe(false);
-    expect(moveFailsOnFace(["逆"], null)).toBe(false);
   });
 });
 

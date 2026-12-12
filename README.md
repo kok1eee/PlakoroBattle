@@ -57,7 +57,7 @@ bun run build      # dist/ に出力
 
 ```
 index.html / data-editor.html   Vite の入口
-data/plakoro-data.json          マスターデータ（唯一の正）
+data/plakoro-data.json          マスターデータ（唯一の正・キャラ21件・ワザ166件）
 src/data.ts                     JSON → ワザ/キャラへの正規化
 src/rules/                      DOM 非依存のルール（damage / dice / effects）
 src/app.ts                      UI と状態（元コードの移設）

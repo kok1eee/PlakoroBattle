@@ -3,6 +3,7 @@ import { load, rawData } from "./data";
 import { computeDisplayDamage as computeDamage } from "./rules/damage";
 import { charaDiceOrientationAllowed, isCharaColorConditionMet } from "./rules/dice";
 import { pushDiceModBadge, runEffectQueue as runQueue, type EffectHost } from "./rules/effects";
+import { applyEvolution, evolutionTarget } from "./rules/evolution";
 
 function computeDisplayDamage(mv, _mover, target) {
   return computeDamage(mv, target, MOVES);
@@ -201,7 +202,8 @@ let state = {
   revealed: false,
   effectPrompt: null,
   repeatUsesLeft: null,
-  repeatActive: false
+  repeatActive: false,
+  evoResume: null
 };
 
 function opponentKey(k) {
@@ -561,6 +563,17 @@ function buildMoveModal(sheet, m) {
   btn.onclick = () => {
     if (m.tempMoves.length !== 4) return;
     const p = state.players[m.playerKey];
+    if (m.evolve) {
+      // 進化直後はキャラと HP を変えない（進化の適用で更新済み）。ワザ 4 枚だけ決める
+      p.moveIds = m.tempMoves;
+      saveMoveHistoryForChar(m.tempChar.id, m.tempMoves);
+      state.modal = null;
+      const resume = state.evoResume;
+      state.evoResume = null;
+      render();
+      if (resume) resume();
+      return;
+    }
     p.character = m.tempChar;
     p.energyDice = m.tempChar.energyDice ?? 3;
     p.moveIds = m.tempMoves;
@@ -655,7 +668,9 @@ function buildMovesGrid(p, opp, interactive) {
   grid.className = "ms-grid";
   p.moveIds.forEach(mid => {
     const mv = MOVES[mid];
-    const isLastUsed = mid === p.committedLastMoveId;
+    // 同じ「ワザ名」は連続で使えない（進化すると別カードでも同名になるため名前で見る）
+    const lastMv = p.committedLastMoveId ? MOVES[p.committedLastMoveId] : null;
+    const isLastUsed = mid === p.committedLastMoveId || (!!lastMv && mv.name === lastMv.name);
     const isBanned = !!(p.committedBannedMoveIds && p.committedBannedMoveIds.includes(mid));
     const disabled = isLastUsed || isBanned;
     const dmgInfo = computeDisplayDamage(mv, p, opp);
@@ -725,7 +740,8 @@ function renderDiceOverlay() {
   const opp = state.players[opponentKey(state.turnPlayer)];
   const dmgInfo = computeDisplayDamage(mv, p, opp);
   const isFirstTurn = state.turnCount === 0;
-  const energyCount = Math.max(0, (isFirstTurn ? 2 : (p.energyDice ?? 3)) + (p.diceMod || 0));
+  const isEvolution = mv.effectType === "SPECIAL_EVOLUTION";
+  const energyCount = isEvolution ? 0 : Math.max(0, (isFirstTurn ? 2 : (p.energyDice ?? 3)) + (p.diceMod || 0));
   const hasChara = mv.chara && mv.chara.length > 0 && !p.charaDiceBlocked;
   const topRow = document.createElement("div");
   topRow.className = "dr-top-row";
@@ -752,7 +768,11 @@ function renderDiceOverlay() {
   if (diceModBadges.length > 0) {
     rollHtml += `<div class="dice-mod-badges">${diceModBadges.map(b => `<div class="dice-mod-badge${b.firstTurn ? " first-turn" : ""}"${b.firstTurn ? "" : ` style="background:${b.color};"`}>${b.label}</div>`).join("")}</div>`;
   }
-  if (hasChara) {
+  if (isEvolution) {
+    // 進化チャンス！はエネコロではなく進化サイコロを振る
+    rollHtml += `<div class="dr-inline-icon big"><img src="image/ICON/キャラコロ.png" class="img-icon" alt="キャラコロ"></div>`;
+    rollHtml += `<span class="dr-flow-word">と</span><div class="dr-inline-icon big"><span style="font-size:22px;font-weight:800;">進</span></div>`;
+  } else if (hasChara) {
     rollHtml += `<div class="dr-inline-icon big"><img src="image/ICON/キャラコロ.png" class="img-icon" alt="キャラコロ"></div>`;
     if (energyCount > 0) rollHtml += `<span class="dr-flow-word">と</span>`;
   }
@@ -783,11 +803,29 @@ function renderDiceOverlay() {
   successOnlyBtn.className = "dr-success-only-btn";
   const successDmgClass = dmgInfo.mode === "weak" ? "weak" : dmgInfo.mode === "up" ? "up" : dmgInfo.mode === "down" ? "down" : "";
   successOnlyBtn.innerHTML = `\n    <div class="dr-success-only-left">\n      <div class="dr-type-icon"><img src="image/ICON/${mv.type}.png" class="img-icon" alt="${mv.type}"></div>\n      <div class="dr-chara-btn-text">ワザのみ（キャラコロ効果なし）</div>\n    </div>\n    <div class="mc-dmg dr-success-only-dmg ${successDmgClass}">${dmgInfo.display}</div>`;
-  successOnlyBtn.onclick = () => resolveTurn({
-    kind: "success",
-    dmgInfo: dmgInfo
-  });
-  btnList.appendChild(successOnlyBtn);
+  if (isEvolution) {
+    // 進化サイコロ（6 面中 4 面成功）とキャラコロ効果は同時に判定するので、4 通りを出す
+    const ce = mv.chara[0];
+    const combos = [
+      { kind: "evolution", ce: ce, label: "進化成功 ＋ もう1回自分の番" },
+      { kind: "evolution", ce: null, label: "進化成功 ＋ 効果なし" },
+      { kind: "success", ce: ce, label: "進化せず ＋ もう1回自分の番" },
+      { kind: "success", ce: null, label: "進化せず ＋ 効果なし" },
+    ];
+    combos.forEach(c => {
+      const b = document.createElement("button");
+      b.className = "dr-success-only-btn";
+      b.innerHTML = `\n    <div class="dr-success-only-left">\n      <div class="dr-type-icon"><img src="image/ICON/${mv.type}.png" class="img-icon" alt="${mv.type}"></div>\n      <div class="dr-chara-btn-text">${c.label}</div>\n    </div>`;
+      b.onclick = () => resolveTurn({ kind: c.kind, ce: c.ce, dmgInfo: dmgInfo });
+      btnList.appendChild(b);
+    });
+  } else {
+    successOnlyBtn.onclick = () => resolveTurn({
+      kind: "success",
+      dmgInfo: dmgInfo
+    });
+    btnList.appendChild(successOnlyBtn);
+  }
   mv.chara.forEach(ce => {
     const btn = document.createElement("button");
     const allowedByFix = !p.fixCharaDice || charaDiceOrientationAllowed(ce.orientations, p.fixCharaDice);
@@ -814,7 +852,15 @@ function renderDiceOverlay() {
   failBox.className = "dr-fail-box";
   const failHeader = document.createElement("div");
   failHeader.className = "dr-col-header dr-header-fail";
-  failHeader.textContent = "エネ不足";
+  failHeader.textContent = (p.nextMoveFailFaces || []).length ? "相手の効果" : isEvolution ? "ワザ失敗" : "エネ不足";
+  if ((p.nextMoveFailFaces || []).length) {
+    const faceBtn = document.createElement("button");
+    faceBtn.className = "dr-fail-btn";
+    faceBtn.style.marginBottom = "8px";
+    faceBtn.innerHTML = `キャラコロが ${p.nextMoveFailFaces.join("/")} → ワザ失敗`;
+    faceBtn.onclick = () => resolveTurn({ kind: "fail" });
+    failBox.appendChild(faceBtn);
+  }
   failBox.appendChild(failHeader);
   const failBtn = document.createElement("button");
   failBtn.className = "dr-fail-btn";
@@ -847,12 +893,27 @@ function renderDiceOverlay() {
   return ov;
 }
 
+function charaById() {
+  return new Map(CHARACTERS.map(c => [c.id, c]));
+}
+
 function resolveTurn(result) {
   const moverKey = state.turnPlayer;
   const mover = state.players[moverKey];
   const oppKey = opponentKey(moverKey);
   const opp = state.players[oppKey];
   const mv = MOVES[state.selectedMove];
+  // 相手の効果「この向きが出たらワザ失敗」は、このワザ 1 回ぶんだけ効く（失敗は UI 側で選ぶ）
+  mover.nextMoveFailFaces = [];
+  let evolved = false;
+  if (mv.effectType === "SPECIAL_EVOLUTION" && result.kind === "evolution") {
+    const target = evolutionTarget(mover.character, charaById(), mv.effectValue || 30);
+    if (target) {
+      applyEvolution(mover, target);
+      evolved = true;
+      mover.locked = true;
+    }
+  }
   mover.lastMoveId = state.selectedMove;
   mover.lastMoveFailed = result.kind === "fail";
   mover.bannedMoveIds = [];
@@ -885,7 +946,7 @@ function resolveTurn(result) {
     type: mv.effectType,
     value: mv.effectValue
   });
-  if (result.kind === "chara" && result.ce && result.ce.type) {
+  if (result.ce && result.ce.type) {
     queue.push({
       type: result.ce.type,
       value: result.ce.value
@@ -901,6 +962,20 @@ function resolveTurn(result) {
     dmgToSelf: 0
   };
   runEffectQueue(queue, 0, ctx, () => {
+    if (evolved) {
+      const hist = loadMoveHistory()[mover.character.id];
+      const valid = Array.isArray(hist) && hist.length === 4 && hist.every(mid => mover.character.moves.includes(mid));
+      state.evoResume = () => proceedToAnimateWithCtx(ctx);
+      state.modal = {
+        type: "move",
+        playerKey: moverKey,
+        tempChar: mover.character,
+        tempMoves: valid ? [...hist] : mover.character.moves.slice(0, 4),
+        evolve: true
+      };
+      render();
+      return;
+    }
     proceedToAnimateWithCtx(ctx);
   });
 }
@@ -1064,6 +1139,16 @@ function proceedToAnimateWithCtx(ctx) {
       opp.committedBannedMoveSourceName = opp.bannedMoveSourceName;
       mover.charaDiceBlockedDisplay = undefined;
       mover.fixCharaDiceDisplay = undefined;
+      if (ctx.extraTurn) {
+        // 進化チャンス！のキャラコロ効果: 自分の番をもう一度行う
+        state.turnPlayer = moverKey;
+        state.turnCount++;
+        state.selectedMove = null;
+        state.phase = "moveSelect";
+        render();
+        showTurnCutIn(moverKey);
+        return;
+      }
       state.turnPlayer = oppKey;
       state.turnCount++;
       state.selectedMove = null;
@@ -1499,7 +1584,8 @@ function renderWinOverlay() {
       revealed: false,
       effectPrompt: null,
       repeatUsesLeft: null,
-      repeatActive: false
+      repeatActive: false,
+  evoResume: null
     };
     render();
   };
