@@ -1,0 +1,15 @@
+# Cloudflare Pages / Netlify 形式のヘッダ定義
+# ビルド時に dist 直下へコピーされる
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/image/*
+  Cache-Control: public, max-age=604800
+
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
