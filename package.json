@@ -7,7 +7,8 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit && tsc -p scripts --noEmit",
     "test": "vitest run",
-    "fetch:dex": "bun run scripts/fetch-dex.ts"
+    "fetch:dex": "bun run scripts/fetch-dex.ts",
+    "prob": "bun run scripts/probability.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
