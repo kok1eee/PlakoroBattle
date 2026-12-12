@@ -738,9 +738,28 @@ function buildCharModal(sheet, m) {
     sheet.appendChild(empty);
     return;
   }
+  // パック単位で絞る（画像を一度に取りに行かせない）
+  const PACK_ORDER = ["スタートセット", "進化セット", "たんけんボックス01", "たんけんボックス02", "プロモ", "その他"];
+  const packs = [...new Set(selectable.map(c => c.pack || "その他"))]
+    .sort((a, b) => PACK_ORDER.indexOf(a) - PACK_ORDER.indexOf(b));
+  const current = m.pack && packs.includes(m.pack) ? m.pack : packs[0];
+  m.pack = current;
+  const tabs = document.createElement("div");
+  tabs.style.cssText = "display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;";
+  packs.forEach(pk => {
+    const b = document.createElement("button");
+    const on = pk === current;
+    b.className = "btn";
+    b.style.cssText = `font-size:12px; padding:6px 12px; ${on ? "background:#AEFF3E; color:#2A2A2A;" : "background:#fff; color:var(--sub); border:2px solid var(--line); box-shadow:none;"}`;
+    b.textContent = `${pk}（${selectable.filter(c => (c.pack || "その他") === pk).length}）`;
+    b.onclick = () => { m.pack = pk; render(); };
+    tabs.appendChild(b);
+  });
+  sheet.appendChild(tabs);
+
   const grid = document.createElement("div");
   grid.className = "grid-2";
-  selectable.forEach(c => {
+  selectable.filter(c => (c.pack || "その他") === current).forEach(c => {
     const card = document.createElement("div");
     card.className = "pick-card";
     card.innerHTML = `\n      <div class="pick-top" style="background:${typeBgColor(c.type)}">\n        <div class="pick-type-icon">${typeIcon(c.type)}</div>\n        <div class="ic"><img src="${c.imageUrl || `image/CHARA/${c.name}.webp`}" class="img-icon" alt="${c.name}" loading="lazy" decoding="async"></div>\n      </div>\n      <div class="pick-bottom">\n        <div class="nm-row">\n          <span class="nm">${c.name}</span>\n          <span class="nm-wk">(弱点:${typeIcon(c.weakness, "img-icon nm-wk-icon")})</span>\n        </div>\n      </div>`;

@@ -61,6 +61,8 @@ export interface Character {
   hp: number;
   imageUrl: string;
   moves: string[];
+  /** 収録パック（一覧の絞り込み用） */
+  pack?: string;
   // 進化セット用。未設定なら従来どおり（進化しない・エネコロは 3 個）
   stage?: 1 | 2 | 3;
   evolvesTo?: string | null;

@@ -39,6 +39,16 @@ const byId = (a: string, b: string) => {
   return !isNaN(na) && !isNaN(nb) ? na - nb : a.localeCompare(b);
 };
 
+/** 収録パック。id と進化段階から決まる（データに列を増やさない） */
+export function packOf(c: { id: string; stage?: number }): string {
+  if (c.stage && c.stage > 1) return "進化セット";
+  if (c.id.startsWith("STC")) return "スタートセット";
+  if (c.id.startsWith("EBC01")) return "たんけんボックス01";
+  if (c.id.startsWith("TBC02")) return "たんけんボックス02";
+  if (c.id.startsWith("PRW")) return "プロモ";
+  return "その他";
+}
+
 export function buildCharacters(chara: RawChara[], moves: Record<string, Move>): Character[] {
   return chara.map((c) => ({
     id: c.id,
@@ -52,6 +62,7 @@ export function buildCharacters(chara: RawChara[], moves: Record<string, Move>):
     evolvesTo: c.evolves_to ?? null,
     energyDice: c.energy_dice,
     moves: Object.values(moves).filter((m) => m.chara_name === c.name).map((m) => m.id).sort(byId),
+    pack: packOf(c),
   }));
 }
 
