@@ -7,10 +7,12 @@
 //
 // 出典: https://w.atwiki.jp/purakoro/pages/192.html
 
+import { facesFor, FULL_CUSTOM } from "../src/rules/energy";
+
 export type DieFaces = number[];
 
 /** フルカスタム前提の 1 個のエネコロ（そのタイプの出る数） */
-export const STANDARD_ENERGY_DIE: DieFaces = [0, 1, 1, 1, 2, 2];
+export const STANDARD_ENERGY_DIE: DieFaces = facesFor(FULL_CUSTOM("くさ"), "くさ");
 
 /**
  * n 個振ったときの合計の分布。faces = 1 個の面の値の並び。
