@@ -1,13 +1,13 @@
   @font-face{
     font-family:'851Gkktt';
-    src:url('./fonts/851Gkktt_005.ttf') format('truetype');
+    src:url('./fonts/851Gkktt_005.woff2') format('woff2');
     font-weight:normal;
     font-style:normal;
     font-display:swap;
   }
   @font-face{
     font-family:'CorporateLogoBold';
-    src:url('./fonts/Corporate-Logo-Bold-ver3.otf') format('opentype');
+    src:url('./fonts/Corporate-Logo-Bold-ver3.woff2') format('woff2');
     font-weight:normal;
     font-style:normal;
     font-display:swap;
